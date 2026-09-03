@@ -1,0 +1,30 @@
+# --- macOS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Icon?
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+
+# --- Rust / Cargo (target 构建产物) ---
+# 忽略 study/ 及其中各子项目的编译产物
+/target/
+**/target/
+**/*.rs.bk
+
+# --- 编辑器 / IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.ionide
+
+# --- 其他临时文件 ---
+*.log
+flycheck0/
+*.tmp

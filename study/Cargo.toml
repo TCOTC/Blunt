@@ -1,0 +1,6 @@
+[workspace]
+resolver = "3"
+members = ["branches","functions", "loops","variables"]
+
+# 后续在 study/ 下新建练习项目时，在此追加一行即可，例如：
+# members = ["variables", "data_types", "functions"]
