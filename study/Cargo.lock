@@ -15,5 +15,13 @@ name = "loops"
 version = "0.1.0"
 
 [[package]]
+name = "rectangles"
+version = "0.1.0"
+
+[[package]]
+name = "structs"
+version = "0.1.0"
+
+[[package]]
 name = "variables"
 version = "0.1.0"
