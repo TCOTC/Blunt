@@ -7,3 +7,6 @@ publish = false
 [dependencies]
 memchr = "2"
 unicode-general-category = "1.1.0"
+
+[dev-dependencies]
+allocation-counter = "0.8.1"
