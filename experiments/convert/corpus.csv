@@ -216,7 +216,7 @@ case,section,forward,reverse,stable
 215,"Link reference definitions",exact,exact,true
 216,"Link reference definitions",exact,whitespace,true
 217,"Link reference definitions",exact,whitespace,true
-218,"Link reference definitions",exact,different,true
+218,"Link reference definitions",exact,exact,true
 219,"Paragraphs",exact,exact,true
 220,"Paragraphs",exact,whitespace,true
 221,"Paragraphs",exact,exact,true
@@ -237,8 +237,8 @@ case,section,forward,reverse,stable
 236,"Block quotes",exact,exact,true
 237,"Block quotes",exact,exact,true
 238,"Block quotes",exact,whitespace,true
-239,"Block quotes",exact,different,true
-240,"Block quotes",exact,different,true
+239,"Block quotes",exact,exact,true
+240,"Block quotes",exact,exact,true
 241,"Block quotes",exact,exact,true
 242,"Block quotes",exact,exact,true
 243,"Block quotes",exact,whitespace,true

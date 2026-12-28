@@ -3,7 +3,7 @@ mod markdown;
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd, html};
 use std::fmt::{self, Display, Write};
 
-pub use markdown::to_markdown;
+pub use markdown::{Fragment, to_markdown};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Error {

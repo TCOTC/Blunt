@@ -4,32 +4,44 @@ use markup5ever_rcdom::{Handle, NodeData, RcDom};
 use std::fmt::Write;
 
 pub fn to_markdown(source: &str) -> Result<String, Error> {
-    let dom = parse_fragment(
-        RcDom::default(),
-        Default::default(),
-        QualName::new(None, ns!(html), local_name!("body")),
-        vec![],
-        false,
-    )
-    .one(source);
-    let mut stack = vec![(dom.document.clone(), 0)];
-    while let Some((node, depth)) = stack.pop() {
-        if depth > 96 {
-            return Err(Error::Depth);
+    Fragment::parse(source)?.to_markdown()
+}
+
+pub struct Fragment(pub(crate) Handle);
+
+impl Fragment {
+    pub fn parse(source: &str) -> Result<Self, Error> {
+        let dom = parse_fragment(
+            RcDom::default(),
+            Default::default(),
+            QualName::new(None, ns!(html), local_name!("body")),
+            vec![],
+            false,
+        )
+        .one(source);
+        let mut stack = vec![(dom.document.clone(), 0)];
+        while let Some((node, depth)) = stack.pop() {
+            if depth > 96 {
+                return Err(Error::Depth);
+            }
+            for child in node.children.borrow().iter() {
+                stack.push((child.clone(), depth + 1));
+            }
         }
-        for child in node.children.borrow().iter() {
-            stack.push((child.clone(), depth + 1));
+        Ok(Self(dom.document))
+    }
+
+    pub fn to_markdown(&self) -> Result<String, Error> {
+        let mut out = Writer::default();
+        out.children(&self.0)?;
+        while out.text.ends_with('\n') {
+            out.text.pop();
         }
+        if !out.text.is_empty() {
+            out.text.push('\n');
+        }
+        Ok(out.text)
     }
-    let mut out = Writer::default();
-    out.children(&dom.document)?;
-    while out.text.ends_with('\n') {
-        out.text.pop();
-    }
-    if !out.text.is_empty() {
-        out.text.push('\n');
-    }
-    Ok(out.text)
 }
 
 fn tag(node: &Handle) -> &str {
@@ -322,9 +334,12 @@ impl Writer {
             "blockquote" => {
                 self.separate();
                 let inner = Self::inner(node)?;
-                for line in inner.text.trim_end_matches('\n').lines() {
-                    self.text.push_str("> ");
-                    self.text.push_str(line);
+                for line in inner.text.trim_end_matches('\n').split('\n') {
+                    self.text.push('>');
+                    if !line.is_empty() {
+                        self.text.push(' ');
+                        self.text.push_str(line);
+                    }
                     self.text.push('\n');
                 }
                 self.separate();
