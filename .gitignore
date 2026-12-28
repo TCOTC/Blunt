@@ -27,3 +27,5 @@ Icon?
 *.log
 flycheck0/
 *.tmp
+node_modules/
+/.tmp/
