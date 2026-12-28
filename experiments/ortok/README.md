@@ -19,3 +19,5 @@
 在本目录执行 `cargo test --locked --release --example commit` 及 `cargo run --locked --release --example commit`。使用 Ortok 公开的 `Document::paste` 与内存文档。按空格预切分，stream 包含收集源文、逐片查询稳定边界、配对、生成纯文本与富文本 JSON、粘贴和清理。prepared 仅粘贴预生成内容。decode 单测元数据解码与校验。markdown 走原有完整粘贴。各路径先核对 Slice，再逐轮核对文档、光标、撤销与重做。
 
 [首轮数据](commit.csv)为纳秒。mixed64 样本中位总耗时为 stream 3.14 毫秒、prepared 3.49 毫秒、markdown 4.38 毫秒。stream 与 prepared 的四分位区间重叠。单独解码约 0.10 毫秒，进一步优化需分解模型写入与行投影。样本限单段粗体和斜体，完整粘贴承担更多语法工作，界面呈现另测。
+
+[隔离试验](lab/README.md)分开测量正文写入、行投影和事务提交，并比较直接写入连续样式范围的方案。

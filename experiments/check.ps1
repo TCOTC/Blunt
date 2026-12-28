@@ -35,6 +35,7 @@ try {
     pnpm check
     pnpm check:pairs
     if ($References) { pnpm check:references }
+    if ($Ortok) { & (Join-Path $PSScriptRoot 'ortok/lab/run.ps1') }
 } finally {
     Pop-Location
 }
