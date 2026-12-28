@@ -34,10 +34,21 @@ fn matches_chinese_punctuation_escapes_and_newlines() {
 fn fences_suppress_inline_marks_and_restore_offsets() {
     assert_splits(
         "```\r\n**x**\r\n```\r\n**y**",
-        vec![Event::Fence(5..12), Event::Strong(19..20)],
+        vec![
+            Event::FenceStart(0..5),
+            Event::FenceEnd(12..17),
+            Event::Strong(19..20),
+        ],
     );
-    assert_splits("```\n**x**", vec![Event::Fence(4..9)]);
-    assert_splits("```\n```", vec![Event::Fence(4..4)]);
+    assert_splits(
+        "```\n**x**",
+        vec![Event::FenceStart(0..4), Event::FenceEnd(9..9)],
+    );
+    assert_splits(
+        "```\n```",
+        vec![Event::FenceStart(0..4), Event::FenceEnd(4..7)],
+    );
+    assert_splits("```", vec![Event::FenceStart(0..3), Event::FenceEnd(3..3)]);
 }
 
 #[test]

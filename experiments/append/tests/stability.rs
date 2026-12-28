@@ -3,7 +3,7 @@ use blunt_append::{Event, Stream};
 fn start(event: &Event) -> usize {
     match event {
         Event::Strong(range) => range.start - 2,
-        Event::Fence(range) => range.start,
+        Event::FenceStart(range) | Event::FenceEnd(range) => range.start,
         Event::Link { text, .. } => text.start - 1,
     }
 }
@@ -33,9 +33,18 @@ fn holds_partial_markers_and_releases_resolved_text() {
     assert_eq!(boundaries(["**未完", "\n", "ok"]), [0, 9, 11]);
     assert_eq!(
         boundaries(["`", "`", "`", "\r", "\n", "a\n", "```\n"]),
-        [0, 0, 0, 0, 0, 0, 11]
+        [0, 0, 0, 0, 5, 7, 11]
     );
     assert_eq!(boundaries(["`", "中", "🙂"]), [0, 4, 8]);
+}
+
+#[test]
+fn releases_code_except_a_possible_closing_line() {
+    assert_eq!(
+        boundaries(["```\n", "**x[", "\n`", "``", "a", "\n```", "\r", "\n", "*"]),
+        [4, 8, 9, 9, 13, 14, 14, 19, 19]
+    );
+    assert_eq!(boundaries(["[a][x]\n", "```\n", "code\n", "```\n"]), [0; 4]);
 }
 
 #[test]

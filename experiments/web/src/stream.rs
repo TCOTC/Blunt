@@ -10,7 +10,8 @@ pub struct Session {
 fn encode(out: &mut Vec<u32>, event: Event) {
     match event {
         Event::Strong(range) => out.extend([1, range.start as u32, range.end as u32]),
-        Event::Fence(range) => out.extend([2, range.start as u32, range.end as u32]),
+        Event::FenceStart(range) => out.extend([4, range.start as u32, range.end as u32]),
+        Event::FenceEnd(range) => out.extend([5, range.start as u32, range.end as u32]),
         Event::Link { text, url } => out.extend([
             3,
             text.start as u32,

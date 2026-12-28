@@ -6,7 +6,8 @@ use std::{
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Event {
     Strong(Range<usize>),
-    Fence(Range<usize>),
+    FenceStart(Range<usize>),
+    FenceEnd(Range<usize>),
     Link {
         text: Range<usize>,
         url: Range<usize>,
@@ -75,7 +76,7 @@ pub struct Stream {
     source: String,
     line: usize,
     strong: Strong,
-    fence_header: Option<Range<usize>>,
+    in_fence: bool,
     bracket: Option<usize>,
     references: References,
 }
@@ -86,10 +87,10 @@ impl Stream {
     }
 
     pub fn stable_end(&self) -> usize {
-        let end = if let Some(header) = &self.fence_header {
-            header.start
-        } else if matches!(&self.source[self.line..], "`" | "``" | "```" | "```\r") {
+        let end = if matches!(&self.source[self.line..], "`" | "``" | "```" | "```\r") {
             self.line
+        } else if self.in_fence {
+            self.source.len()
         } else {
             self.strong
                 .stable_end()
@@ -103,7 +104,7 @@ impl Stream {
 
     pub fn push(&mut self, chunk: &str, mut emit: impl FnMut(Event)) {
         for part in chunk.split_inclusive('\n') {
-            if self.fence_header.is_none() {
+            if !self.in_fence {
                 if self.bracket.is_none() {
                     self.bracket = part.find('[').map(|i| self.source.len() + i);
                 }
@@ -120,8 +121,8 @@ impl Stream {
         if self.line < self.source.len() {
             self.complete_line(&mut emit);
         }
-        if let Some(header) = self.fence_header {
-            emit(Event::Fence(header.end..self.source.len()));
+        if self.in_fence {
+            emit(Event::FenceEnd(self.line..self.line));
         }
         self.source
     }
@@ -135,15 +136,16 @@ impl Stream {
             .or_else(|| raw.strip_suffix('\n'))
             .unwrap_or(raw);
         if text == "```" {
-            if let Some(header) = self.fence_header.take() {
-                emit(Event::Fence(header.end..start));
+            if self.in_fence {
+                emit(Event::FenceEnd(start..self.line));
                 self.strong = Strong {
                     offset: self.line,
                     ..Strong::default()
                 };
             } else {
-                self.fence_header = Some(start..self.line);
+                emit(Event::FenceStart(start..self.line));
             }
+            self.in_fence = !self.in_fence;
         } else if self.bracket.take().is_some() {
             self.references.complete_line(text, start, emit);
         }

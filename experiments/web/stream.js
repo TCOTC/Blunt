@@ -43,12 +43,25 @@ function checkPreview() {
   }
 }
 
+function checkFence() {
+  const session = new Session()
+  expect(session.push("```\n"), [4, 0, 4])
+  expect(session.push("**🌏**\n``"), [])
+  expect([session.stable_end()], [13])
+  expect(session.push("`\r"), [])
+  expect([session.stable_end()], [13])
+  expect(session.push("\n后"), [5, 13, 18])
+  expect([session.stable_end()], [21])
+  expect(session.finish(), [])
+}
+
 export function checkStream() {
   const cases = [
     ["前**重要，**后", [1, 5, 14]],
     ["**🌏**", [1, 2, 6]],
     ["**未完", []],
-    ["```\r\n**x**\r\n```\r\n**y**", [2, 5, 12, 1, 19, 20]],
+    ["```\r\n**x**\r\n```\r\n**y**", [4, 0, 5, 5, 12, 17, 1, 19, 20]],
+    ["```\n🌏", [4, 0, 4, 5, 8, 8]],
     ["[a][x]\n[x]: url", [3, 1, 2, 12, 15]],
     ["[a][x][b][y]\n[x]: u\n[x]: v\n[c][x]", [3, 1, 2, 18, 19, 3, 28, 29, 18, 19]],
   ]
@@ -67,6 +80,7 @@ export function checkStream() {
   expect(session.push("*\n[x]: target\n"), [1, 9, 12, 3, 1, 2, 20, 26])
   expect([session.stable_end()], [27])
   expect(session.finish(), [])
+  checkFence()
   checkPreview()
   return `增量解析通过，双片切分 ${count} 处，逐字节输入、稳定边界、结束前修订和预览定稿通过。`
 }
