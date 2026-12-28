@@ -11,7 +11,6 @@ Icon?
 .Trashes
 
 # --- Rust / Cargo (target 构建产物) ---
-# 忽略 study/ 及其中各子项目的编译产物
 /target/
 **/target/
 **/*.rs.bk
