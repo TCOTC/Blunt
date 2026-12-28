@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import MarkdownIt from "markdown-it"
-import { initSync, render, Session } from "../web/target/web/blunt_web_check.js"
+import { initSync, render, Revisions, Session } from "../web/target/web/blunt_web_check.js"
 
 initSync({ module: readFileSync(new URL("../web/target/web/blunt_web_check_bg.wasm", import.meta.url)) })
 const md = new MarkdownIt("commonmark")
@@ -82,3 +82,39 @@ for (const [text, initial, linked = initial] of cases) {
   equal(revised.size, Number(initial !== linked))
 }
 console.log("Cross-paragraph link and emphasis cases matched")
+
+function flush(index, rows, limit) {
+  const bytes = index.flush(limit)
+  const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const decoder = new TextDecoder("utf-8", {fatal: true})
+  const ids = []
+  for (let start = 0; start < bytes.length;) {
+    const id = header.getUint32(start, true)
+    const len = header.getUint32(start + 4, true)
+    const end = start + 8 + len
+    equal(end <= bytes.length && id < rows.length, true)
+    rows[id] = decoder.decode(bytes.subarray(start + 8, end))
+    ids.push(id)
+    start = end
+  }
+  return ids
+}
+
+const index = new Revisions()
+const paragraphs = [...cases.map(([text]) => text), "见 [ab] [a b] [ a b]。"]
+const rows = paragraphs.map(text => index.paragraph(text))
+const doc = paragraphs.join("\n\n")
+const tail = definitions + "\n[A B]: /space"
+equal(rows.join(""), md.render(doc))
+for (const def of tail.split("\n")) equal(index.define(def), true)
+deepStrictEqual(flush(index, rows, 0), [])
+deepStrictEqual(flush(index, rows, 2), [0, 1])
+equal(index.define("[ab]: /joined"), true)
+const changes = []
+while (index.pending()) changes.push(...flush(index, rows, 2))
+deepStrictEqual(changes, [2, 3, 4, 5, 9])
+const complete = doc + "\n\n" + tail + "\n[ab]: /joined"
+equal(rows.join(""), md.render(complete))
+equal(rows.join(""), execFileSync(cmark, {input: complete, encoding: "utf8"}).replaceAll("\r\n", "\n"))
+index.free()
+console.log("Batched Wasm revisions agree with cmark and markdown-it")
