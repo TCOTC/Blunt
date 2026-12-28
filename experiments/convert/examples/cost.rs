@@ -12,9 +12,15 @@ fn sample(name: &str, md: &str) {
         "parse" => drop(black_box(Fragment::parse(black_box(&html)).unwrap())),
         "write" => drop(black_box(black_box(&fragment).to_markdown().unwrap())),
         "convert" => drop(black_box(to_markdown(black_box(&html)).unwrap())),
+        "tree" => drop(black_box(
+            Fragment::parse(black_box(&html))
+                .unwrap()
+                .to_markdown()
+                .unwrap(),
+        )),
         _ => unreachable!(),
     };
-    let stages = ["render", "parse", "write", "convert"];
+    let stages = ["render", "parse", "write", "convert", "tree"];
     #[cfg(feature = "measure-memory")]
     for stage in stages {
         let info = allocation_counter::measure(|| run(stage));
@@ -30,7 +36,7 @@ fn sample(name: &str, md: &str) {
     #[cfg(not(feature = "measure-memory"))]
     {
         let repeats = (131072 / md.len()).clamp(2, 512);
-        for round in 0..20 {
+        for round in 0..25 {
             for i in 0..stages.len() {
                 let stage = stages[(round + i) % stages.len()];
                 let start = std::time::Instant::now();
@@ -38,7 +44,7 @@ fn sample(name: &str, md: &str) {
                     run(stage);
                 }
                 let time = start.elapsed().as_nanos();
-                if round >= 4 {
+                if round >= 5 {
                     println!(
                         "{name},{stage},{},{},{round},{repeats},{time}",
                         md.len(),
@@ -70,6 +76,16 @@ fn main() {
         "**粗体** *字* `code` [词](/x) ".repeat(1024).trim_end(),
     );
     sample("list", &"- 列表项 **粗体** 和正文\n".repeat(1024));
+    sample(
+        "late",
+        &("开头 **粗体** 和 [链接](/doc) 结尾。\n\n".repeat(1024) + "## 末尾"),
+    );
+    sample("entity", &("普通文字🌏".repeat(4096) + " &amp; 结束"));
+    sample(
+        "late_nested",
+        &("开头 **粗体** 和 [链接](/doc) 结尾。\n\n".repeat(1024) + "尾 **粗体 *斜体* 结束**。"),
+    );
+    sample("nested", &"前 **粗体 *斜体* 粗体** 后。\n\n".repeat(1024));
     sample(
         "code",
         &format!("```rust\n{}```\n", "    let count = a + b;\n".repeat(2048)),

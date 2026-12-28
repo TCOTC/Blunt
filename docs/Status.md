@@ -1,6 +1,6 @@
 # 当前进度
 
-当前主线是 [Rust 双向转换](../experiments/convert/README.md)。已建立原生接口、命令行、往返测试和 HTML 结构分类。下一步复核原始 HTML、块边界与格式嵌套的反例，明确归一和损失报告规则。用 `./experiments/check.ps1 -RustOnly -References` 复测。
+当前主线是 [Rust 双向转换](../experiments/convert/README.md)。已修复空引用块，按字节定位转义符，受限段落可跳过 HTML 建树。已核对两条路径并测量回退成本。待定普通 Markdown 难以表达的格式如何保留。后续验证末尾嵌套回退与损失报告。用 `./experiments/check.ps1 -RustOnly -References` 复测。
 
 ## 相关研究
 

@@ -6,6 +6,7 @@ publish = false
 
 [dependencies]
 html5ever = "0.40"
+memchr = "2"
 markup5ever_rcdom = "0.40"
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
 pulldown-cmark-escape = "0.11"

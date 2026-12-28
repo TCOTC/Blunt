@@ -1,4 +1,4 @@
-use blunt_convert::{to_html, to_markdown};
+use blunt_convert::{Fragment, to_html, to_markdown};
 use html5ever::{QualName, local_name, ns, parse_fragment, tendril::TendrilSink};
 use markup5ever_rcdom::{Handle, NodeData, RcDom};
 
@@ -116,7 +116,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let md = part(".");
         let expected = part(&fence);
         let forward = to_html(&md).map_or("rejected", |html| compare(&expected, &html));
-        let (reverse, stable) = match to_markdown(&expected) {
+        let candidate = to_markdown(&expected);
+        let reference = Fragment::parse(&expected).and_then(|dom| dom.to_markdown());
+        assert_eq!(
+            candidate, reference,
+            "样例 {count} 的直接输出与建树结果不同"
+        );
+        let (reverse, stable) = match candidate {
             Err(_) => ("unsupported", false),
             Ok(rebuilt) => match to_html(&rebuilt) {
                 Err(_) => ("rejected", false),

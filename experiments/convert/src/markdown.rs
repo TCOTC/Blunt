@@ -1,9 +1,14 @@
+mod simple;
+
 use super::{Error, allowed};
 use html5ever::{QualName, local_name, ns, parse_fragment, tendril::TendrilSink};
 use markup5ever_rcdom::{Handle, NodeData, RcDom};
 use std::fmt::Write;
 
 pub fn to_markdown(source: &str) -> Result<String, Error> {
+    if let Some(text) = simple::paragraphs(source) {
+        return Ok(text);
+    }
     Fragment::parse(source)?.to_markdown()
 }
 
@@ -34,13 +39,7 @@ impl Fragment {
     pub fn to_markdown(&self) -> Result<String, Error> {
         let mut out = Writer::default();
         out.children(&self.0)?;
-        while out.text.ends_with('\n') {
-            out.text.pop();
-        }
-        if !out.text.is_empty() {
-            out.text.push('\n');
-        }
-        Ok(out.text)
+        Ok(out.finish())
     }
 }
 
@@ -72,7 +71,7 @@ fn literal(node: &Handle, out: &mut String) {
     }
 }
 
-fn ticks(s: &str, min: usize) -> String {
+fn ticks(s: &str, min: usize) -> usize {
     let mut longest = min - 1;
     let mut run = 0;
     for b in s.bytes() {
@@ -83,7 +82,7 @@ fn ticks(s: &str, min: usize) -> String {
             run = 0;
         }
     }
-    "`".repeat(longest + 1)
+    longest + 1
 }
 
 fn escaped(s: &str, out: &mut String, extra: &str) {
@@ -106,6 +105,98 @@ struct Writer {
 }
 
 impl Writer {
+    fn finish(mut self) -> String {
+        while self.text.ends_with('\n') {
+            self.text.pop();
+        }
+        if !self.text.is_empty() {
+            self.text.push('\n');
+        }
+        self.text
+    }
+
+    fn marked(&mut self, name: &str, nested: &Self) -> Result<(), Error> {
+        let delimiter = match name {
+            "em" | "i" if self.underscore => "_",
+            "b" | "strong" if self.underscore => "__",
+            "em" | "i" => "*",
+            "b" | "strong" => "**",
+            _ => "~~",
+        };
+        if nested.text.contains("\n\n") {
+            return Err(Error::Unsupported(name.to_owned()));
+        }
+        self.space |= nested.leading;
+        if !nested.text.is_empty() {
+            self.gap();
+            let boundary = |c: char| delimiter.starts_with('_') || !c.is_alphanumeric();
+            if nested.text.starts_with(boundary) && self.text.ends_with(char::is_alphanumeric) {
+                let previous = self.text.pop().unwrap();
+                write!(self.text, "&#x{:X};", previous as u32).unwrap();
+            }
+            self.text.push_str(delimiter);
+            self.text.push_str(&nested.text);
+            self.text.push_str(delimiter);
+            self.protect_next = nested.text.ends_with(boundary);
+        }
+        self.space |= nested.space;
+        Ok(())
+    }
+
+    fn inline_code(&mut self, content: &str) -> Result<(), Error> {
+        if content.is_empty() {
+            return Err(Error::Unsupported("code".into()));
+        }
+        let fence = ticks(content, 1);
+        let pad = content.starts_with('`')
+            || content.ends_with('`')
+            || (content.starts_with(' ')
+                && content.ends_with(' ')
+                && !content.trim_matches(' ').is_empty());
+        self.gap();
+        self.text.extend(std::iter::repeat_n('`', fence));
+        if pad {
+            self.text.push(' ');
+        }
+        self.text.push_str(content);
+        if pad {
+            self.text.push(' ');
+        }
+        self.text.extend(std::iter::repeat_n('`', fence));
+        Ok(())
+    }
+
+    fn link(
+        &mut self,
+        image: bool,
+        label: &str,
+        url: &str,
+        title: Option<&str>,
+    ) -> Result<(), Error> {
+        if !allowed(url) || url.contains(['\n', '\r']) {
+            return Err(Error::Destination);
+        }
+        self.gap();
+        if !image && self.text.ends_with('!') {
+            self.text.insert(self.text.len() - 1, '\\');
+        }
+        if image {
+            self.text.push('!');
+        }
+        self.text.push('[');
+        self.text.push_str(label);
+        self.text.push_str("](<");
+        pulldown_cmark_escape::escape_href(&mut self.text, url).unwrap();
+        self.text.push('>');
+        if let Some(title) = title.filter(|s| !s.is_empty()) {
+            self.text.push_str(" \"");
+            escaped(title, &mut self.text, "\\\"&");
+            self.text.push('"');
+        }
+        self.text.push(')');
+        Ok(())
+    }
+
     fn separate(&mut self) {
         self.space = false;
         self.protect_next = false;
@@ -243,65 +334,22 @@ impl Writer {
                 self.text.push_str("\\\n");
             }
             "em" | "i" | "strong" | "b" | "s" | "del" | "strike" => {
-                let delimiter = match name {
-                    "em" | "i" if self.underscore => "_",
-                    "b" | "strong" if self.underscore => "__",
-                    "em" | "i" => "*",
-                    "b" | "strong" => "**",
-                    _ => "~~",
-                };
                 let mut nested = Self {
                     underscore: !self.underscore,
                     ..Self::default()
                 };
                 nested.children(node)?;
-                if nested.text.contains("\n\n") {
-                    return Err(Error::Unsupported(name.to_owned()));
-                }
-                self.space |= nested.leading;
-                if !nested.text.is_empty() {
-                    self.gap();
-                    let boundary = |c: char| delimiter.starts_with('_') || !c.is_alphanumeric();
-                    if nested.text.starts_with(boundary)
-                        && self.text.ends_with(char::is_alphanumeric)
-                    {
-                        let previous = self.text.pop().unwrap();
-                        write!(self.text, "&#x{:X};", previous as u32).unwrap();
-                    }
-                    self.text.push_str(delimiter);
-                    self.text.push_str(&nested.text);
-                    self.text.push_str(delimiter);
-                    self.protect_next = nested.text.ends_with(boundary);
-                }
-                self.space |= nested.space;
+                self.marked(name, &nested)?;
             }
             "code" => {
                 let mut content = String::new();
                 literal(node, &mut content);
-                if content.is_empty() {
-                    return Err(Error::Unsupported("code".into()));
-                }
-                let fence = ticks(&content, 1);
-                let pad = content.starts_with('`')
-                    || content.ends_with('`')
-                    || (content.starts_with(' ')
-                        && content.ends_with(' ')
-                        && !content.trim_matches(' ').is_empty());
-                self.gap();
-                self.text.push_str(&fence);
-                if pad {
-                    self.text.push(' ');
-                }
-                self.text.push_str(&content);
-                if pad {
-                    self.text.push(' ');
-                }
-                self.text.push_str(&fence);
+                self.inline_code(&content)?;
             }
             "pre" => {
                 let mut content = String::new();
                 literal(node, &mut content);
-                let fence = ticks(&content, 3);
+                let fence = "`".repeat(ticks(&content, 3));
                 let class = node
                     .children
                     .borrow()
@@ -328,35 +376,18 @@ impl Writer {
                 let Some(url) = attr(node, if image { "src" } else { "href" }) else {
                     return self.children(node);
                 };
-                if !allowed(&url) || url.contains(['\n', '\r']) {
-                    return Err(Error::Destination);
-                }
-                self.gap();
-                if !image && self.text.ends_with('!') {
-                    self.text.insert(self.text.len() - 1, '\\');
-                }
-                if image {
-                    self.text.push('!');
-                }
-                self.text.push('[');
-                if image {
+                let label = if image {
+                    let mut text = String::new();
                     escaped(
                         &attr(node, "alt").unwrap_or_default(),
-                        &mut self.text,
+                        &mut text,
                         "\\[]`*_&<>~",
                     );
+                    text
                 } else {
-                    self.text.push_str(&Self::inner(node)?.text);
-                }
-                self.text.push_str("](<");
-                pulldown_cmark_escape::escape_href(&mut self.text, &url).unwrap();
-                self.text.push('>');
-                if let Some(title) = attr(node, "title").filter(|s| !s.is_empty()) {
-                    self.text.push_str(" \"");
-                    escaped(&title, &mut self.text, "\\\"&");
-                    self.text.push('"');
-                }
-                self.text.push(')');
+                    Self::inner(node)?.text
+                };
+                self.link(image, &label, &url, attr(node, "title").as_deref())?;
             }
             "blockquote" => {
                 self.separate();
