@@ -26,6 +26,7 @@ p::after { content: ""; display: inline-block; vertical-align: -.12em; height: 1
 .primary p { line-height: 1.8 }
 .primary p:empty::after { animation: pulse 1.3s ease-in-out infinite }
 .incoming { animation: reveal 145ms ease-out both }
+.done .incoming { animation-duration: 65ms }
 @keyframes reveal { from { opacity: 0 } to { opacity: 1 } }
 @keyframes pulse { 50% { opacity: .2 } }
 @media (prefers-reduced-motion: reduce) {
@@ -79,13 +80,13 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
 const segmenter = new Intl.Segmenter("zh", { granularity: "grapheme" })
 const long = "当模型正在生成一段很长的解释时，读者最先关心的往往是下一句话写了什么。即使我们还不能判断这段话是否需要加粗，文字本身也已经到了。"
 const ending = "接下来再看一个例子。"
-let timer, lastTick, received, credit, finishRate
+let timer, lastTick, received, credit
 let lead, body, source, end, closed
 let bold
 let shown = 0, target = 0
 let characters
 
-function appendConfirmed(until, animate) {
+function appendConfirmed(until, animate, delay = 0) {
   while (shown < until) {
     const formatted = closed && shown >= lead.length && shown < lead.length + body.length
     const boundary = shown < lead.length ? lead.length : formatted ? lead.length + body.length : until
@@ -99,6 +100,7 @@ function appendConfirmed(until, animate) {
     if (animate) {
       const span = document.createElement("span")
       span.className = "incoming"
+      if (delay) span.style.animationDelay = delay + "ms"
       span.textContent = text
       span.onanimationend = () => {
         span.replaceWith(text)
@@ -118,6 +120,20 @@ function displayRate(pending, inputRate) {
   return pace + Math.max(0, pending - reserve) / 0.38
 }
 
+function finish() {
+  document.body.classList.add("done")
+  if (reducedMotion.matches) {
+    appendConfirmed(target, false)
+  } else {
+    const batch = Math.ceil((target - shown) / 4)
+    for (let delay = 0; shown < target; delay += 16) {
+      appendConfirmed(Math.min(target, shown + batch), true, delay)
+    }
+  }
+  updateDelay()
+  pause()
+}
+
 function tick() {
   const now = performance.now()
   const seconds = (now - lastTick) / 1000
@@ -129,11 +145,10 @@ function tick() {
     position.value = Math.floor(received)
     show()
   }
-  const done = position.value === position.max
+  if (position.value === position.max) return finish()
   const pending = target - shown
   if (pending > 0) {
-    if (done && !finishRate) finishRate = Math.max(inputRate, 24, pending / 0.26)
-    credit += seconds * (finishRate || displayRate(pending, inputRate))
+    credit += seconds * displayRate(pending, inputRate)
     const count = Math.min(pending, Math.floor(credit))
     if (count) {
       appendConfirmed(shown + count, !reducedMotion.matches)
@@ -141,10 +156,6 @@ function tick() {
     }
   }
   if (shown === target) credit = 0
-  if (done && shown === target) {
-    document.body.classList.add("done")
-    pause()
-  }
   if (advanced || target - shown !== pending) updateDelay()
 }
 
@@ -215,7 +226,7 @@ function reset() {
 
 function seek() {
   received = Number(position.value)
-  credit = finishRate = shown = 0
+  credit = shown = 0
   bold = undefined
   confirmed.replaceChildren()
   show()
@@ -243,7 +254,7 @@ select("finish").onclick = () => {
   position.value = position.max
   received = Number(position.max)
   show()
-  if (timer === undefined) start()
+  finish()
 }
 sample.onchange = reset
 speed.onchange = show
