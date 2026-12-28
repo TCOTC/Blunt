@@ -22,6 +22,15 @@ output { color: #546560; font-size: 14px }
 p { margin: 7px 0 0; min-height: 1.65em; overflow-wrap: anywhere; font-size: 18px }
 p::after { content: ""; display: inline-block; vertical-align: -.12em; height: 1em; border-right: 2px solid #258879 }
 .done p::after { display: none }
+.primary { border-color: #8ab7aa }
+.primary p { line-height: 1.8 }
+.primary p:empty::after { animation: pulse 1.3s ease-in-out infinite }
+.incoming { animation: reveal 145ms ease-out both }
+@keyframes reveal { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pulse { 50% { opacity: .2 } }
+@media (prefers-reduced-motion: reduce) {
+  .primary p:empty::after, .incoming { animation: none }
+}
 details { margin-top: 16px; color: #546560; font-size: 14px }
 summary { cursor: pointer }
 pre { white-space: pre-wrap; background: #e7ece9; padding: 12px; border-radius: 6px }
@@ -45,10 +54,13 @@ pre { white-space: pre-wrap; background: #e7ece9; padding: 12px; border-radius: 
   </div>
   <div class="timeline"><input type="range" id="position" min="0" aria-label="已接收字符"><output id="elapsed"></output></div>
   <div class="note" id="status" aria-live="off"></div>
-  <section><div class="heading"><h2>等到确定再显示</h2><output id="delay"></output></div><p></p></section>
-  <section><div class="heading"><h2>文字先显示，闭合后加粗</h2><output>先隐藏标记</output></div><p></p></section>
-  <section><div class="heading"><h2>先按加粗预览</h2><output>结束时按原文定稿</output></div><p></p></section>
-  <section><div class="heading"><h2>每次按完整文本解析</h2><output>保留未配对的星号</output></div><p></p></section>
+  <section class="primary"><div class="heading"><h2>等到确定再显示</h2><output id="delay"></output></div><p id="confirmed"></p></section>
+  <details id="compare">
+    <summary>对比其他显示方式</summary>
+    <section><div class="heading"><h2>文字先显示，闭合后加粗</h2><output>先隐藏标记</output></div><p></p></section>
+    <section><div class="heading"><h2>先按加粗预览</h2><output>结束时按原文定稿</output></div><p></p></section>
+    <section><div class="heading"><h2>每次按完整文本解析</h2><output>保留未配对的星号</output></div><p></p></section>
+  </details>
   <details><summary>查看当前原文与实验说明</summary>
     <pre></pre>
     以固定速度逐字符模拟同一段 AI 输出。此处只演示一个双星号跨度，等待时间由分片到达时间决定，与解析器运行时间分开计算。
@@ -60,11 +72,71 @@ const sample = select("sample")
 const speed = select("speed")
 const position = select("position")
 const play = select("play")
-const views = document.querySelectorAll("section p")
+const confirmed = select("confirmed")
+const compare = select("compare")
+const views = compare.querySelectorAll("section p")
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
+const segmenter = new Intl.Segmenter("zh", { granularity: "grapheme" })
 const long = "当模型正在生成一段很长的解释时，读者最先关心的往往是下一句话写了什么。即使我们还不能判断这段话是否需要加粗，文字本身也已经到了。"
 const ending = "接下来再看一个例子。"
 let timer
 let lead, body, source, end, closed
+let revealTimer, started, duration, first, bold
+let shown = 0, target = 0
+let characters
+
+function appendConfirmed(until, animate) {
+  while (shown < until) {
+    const formatted = closed && shown >= lead.length && shown < lead.length + body.length
+    const boundary = shown < lead.length ? lead.length : formatted ? lead.length + body.length : until
+    const next = Math.min(boundary, until)
+    if (formatted && !bold) {
+      bold = document.createElement("strong")
+      confirmed.append(bold)
+    }
+    const parent = formatted ? bold : confirmed
+    const text = characters.slice(shown, next).join("")
+    if (animate) {
+      const span = document.createElement("span")
+      span.className = "incoming"
+      span.textContent = text
+      span.onanimationend = () => {
+        span.replaceWith(text)
+        parent.normalize()
+      }
+      parent.append(span)
+    } else {
+      parent.append(text)
+    }
+    shown = next
+  }
+}
+
+function reveal() {
+  revealTimer = undefined
+  const progress = Math.min(1, (performance.now() - started) / duration)
+  appendConfirmed(first + Math.ceil((target - first) * progress), true)
+  if (shown < target) revealTimer = setTimeout(reveal, 16)
+}
+
+function updateConfirmed(length, matched, done, seek) {
+  target = matched ? length - 4 : done ? length : Math.min(length, lead.length)
+  if (seek || target < shown || reducedMotion.matches) {
+    clearTimeout(revealTimer)
+    revealTimer = undefined
+    if (seek || target < shown) {
+      confirmed.replaceChildren()
+      bold = undefined
+      shown = 0
+    }
+    appendConfirmed(target, false)
+  } else if (shown < target && revealTimer === undefined) {
+    first = shown
+    started = performance.now()
+    duration = Math.min(480, (target - shown) * 24)
+    revealTimer = setTimeout(reveal, 16)
+  }
+}
 
 function pause() {
   clearInterval(timer)
@@ -72,7 +144,7 @@ function pause() {
   play.textContent = position.value === position.max ? "重播" : "播放"
 }
 
-function show() {
+function show(seek = false) {
   const length = Math.min(+position.value, source.length)
   const done = position.value === position.max
   const raw = source.slice(0, length)
@@ -90,21 +162,26 @@ function show() {
     select("status").textContent = done ? "已定稿 · 两个星号保留为原文" : ["等待输入", "已收到 *", "已收到 ** · 等待后续内容"][length]
     select("delay").textContent = done ? "显示原文" : length ? "暂存标记" : "等待输入"
   }
+  updateConfirmed(length, matched, done, seek)
+  if (compare.open) showAlternatives(raw, visible, matched, done, starsOnly)
+  if (done) pause()
+  else if (timer === undefined) play.textContent = "播放"
+}
+
+function showAlternatives(raw, visible, matched, done, starsOnly) {
   for (const [i, view] of views.entries()) {
-    if (starsOnly && length === 1 && i === 3) {
+    if (starsOnly && raw === "*" && i === 2) {
       view.textContent = "•"
-    } else if (matched || (i === 2 && !done && visible)) {
+    } else if (matched || (i === 1 && !done && visible)) {
       const strong = document.createElement("strong")
       strong.textContent = visible
       view.replaceChildren(lead, strong, raw.slice(end))
-    } else if (done || i === 3) {
+    } else if (done || i === 2) {
       view.textContent = raw
     } else {
-      view.textContent = raw.slice(0, lead.length) + (i === 1 ? visible : "")
+      view.textContent = raw.slice(0, lead.length) + visible
     }
   }
-  if (done) pause()
-  else if (timer === undefined) play.textContent = "播放"
 }
 
 function reset() {
@@ -114,15 +191,20 @@ function reset() {
   closed = sample.value === "long" || sample.value === "short"
   if (closed && body.endsWith("。")) body = body.slice(0, -1)
   source = lead + "**" + body + (closed ? "**。" + ending : "")
+  const finalText = closed ? lead + body + "。" + ending : source
+  characters = Array.from(segmenter.segment(finalText), part => part.segment)
   end = lead.length + body.length + 4
   position.max = source.length + (closed ? 0 : 1)
   position.value = lead.length + 2 + Math.ceil(body.length / 2)
   pause()
-  show()
+  show(true)
 }
 
 function start() {
-  if (position.value === position.max) position.value = 0
+  if (position.value === position.max) {
+    position.value = 0
+    show(true)
+  }
   play.textContent = "暂停"
   timer = setInterval(() => { position.stepUp(); show() }, 1000 / speed.value)
 }
@@ -133,7 +215,8 @@ speed.onchange = () => {
   if (timer !== undefined) { pause(); start() }
   show()
 }
-position.oninput = () => { pause(); show() }
+position.oninput = () => { pause(); show(true) }
+compare.ontoggle = () => show()
 reset()
 </script>
 </html>
