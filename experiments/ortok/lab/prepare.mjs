@@ -33,7 +33,13 @@ const config = workspace.slice(workspace.indexOf("[workspace.package]"),workspac
   .replace(/^gpui.*\n/gm,"")
 const manifest = source("../Cargo.toml").replace("../../../Ortok/crates/notes","crates/notes")
   .replace("../append","../../experiments/append").replace("../emphasis","../../experiments/emphasis")
-write("Cargo.toml", manifest + '\n[workspace]\nmembers = ["crates/notes"]\nresolver = "3"\n\n' + config)
+const compose = process.argv.includes("--compose")
+const example = compose ? '\n[[example]]\nname = "compose"\npath = "compare/compose.rs"\n' : ""
+write("Cargo.toml", manifest + example + '\n[workspace]\nmembers = ["crates/notes"]\nresolver = "3"\n\n' + config)
+if (compose) {
+  mkdirSync(join(lab,"compare"),{recursive:true})
+  write("compare/compose.rs",source("compose.rs"))
+}
 write("Cargo.lock",source("../Cargo.lock"))
 mkdirSync(join(lab,"examples/support"),{recursive:true})
 mkdirSync(join(lab,"tests"),{recursive:true})
