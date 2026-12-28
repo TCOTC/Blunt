@@ -30,8 +30,8 @@ export class StrongPreview {
     if (chunk) {
       this.received = raw.length
       this.written += encoder.encodeInto(chunk, this.bytes.subarray(this.written)).written
-      const events = this.session.push(chunk)
-      if (events.length) {
+      const events = this.session.push_sparse(chunk)
+      if (events) {
         if (events.length !== 3 || events[0] !== 1 || this.span) throw new Error("示例仅支持单处加粗")
         this.span = events.subarray(1)
       }

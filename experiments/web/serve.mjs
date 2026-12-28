@@ -27,6 +27,7 @@ for (const [path, mime] of [
   ["index.html", "text/html; charset=utf-8"],
   ["stream.js", "text/javascript"],
   ["preview.js", "text/javascript"],
+  ["transfer.js", "text/javascript"],
   ["target/web/blunt_web_check.js", "text/javascript"],
   ["target/web/blunt_web_check_bg.wasm", "application/wasm"],
 ]) {

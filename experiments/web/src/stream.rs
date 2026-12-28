@@ -35,6 +35,11 @@ impl Session {
         output
     }
 
+    pub fn push_sparse(&mut self, chunk: &str) -> Option<Vec<u32>> {
+        let events = self.push(chunk);
+        (!events.is_empty()).then_some(events)
+    }
+
     pub fn stable_end(&self) -> usize {
         self.stream.stable_end()
     }
