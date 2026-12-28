@@ -3,9 +3,14 @@
 version = 4
 
 [[package]]
+name = "blunt-append"
+version = "0.1.0"
+
+[[package]]
 name = "blunt-web-check"
 version = "0.1.0"
 dependencies = [
+ "blunt-append",
  "markdown",
  "wasm-bindgen",
 ]

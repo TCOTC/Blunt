@@ -17,6 +17,9 @@ importers:
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
+      remend:
+        specifier: 1.5.3
+        version: 1.5.3
       streaming-markdown:
         specifier: 0.2.15
         version: 0.2.15
@@ -164,6 +167,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  remend@1.5.3:
+    resolution: {integrity: sha512-xoheGGccgQeXCZ9QxMOtew2R9SvYylVAbCQwSrWeNJrMpZ7FViSE/HPqZceDrVqXGs/NyBxTjLyyzCMpx/1oTw==}
+
   streaming-markdown@0.2.15:
     resolution: {integrity: sha512-eSWjdvLSTznl2+FIzuxw1TRXwhjZiY1RfSygGCMpcNY8CrsaUM2zHtxe/JFcPoXCQxeO3TSJ72QMDIN5B/Ui1w==}
     engines: {node: '>=20'}
@@ -255,6 +261,8 @@ snapshots:
 
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
+
+  remend@1.5.3: {}
 
   streaming-markdown@0.2.15: {}
 

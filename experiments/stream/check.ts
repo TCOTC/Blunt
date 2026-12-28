@@ -2,6 +2,7 @@ import { deepStrictEqual, equal } from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { TreeFragment, type Input, type Tree } from "@lezer/common"
 import { parser } from "@lezer/markdown"
+import remend from "remend"
 import * as smd from "streaming-markdown"
 
 type Volume = { chunk: number; read: number }
@@ -56,7 +57,7 @@ function measure(source: string, step: number) {
 
 type Event = ["open", number] | ["end"] | ["text", string] | ["attr", number, string]
 
-function trace(chunks: string[]) {
+function trace(chunks: string[], finish = true) {
   const events: Event[] = []
   const renderer: smd.Renderer<Event[]> = {
     data: events,
@@ -77,7 +78,7 @@ function trace(chunks: string[]) {
   }
   const state = smd.parser(renderer)
   for (const chunk of chunks) smd.parser_write(state, chunk)
-  smd.parser_end(state)
+  if (finish) smd.parser_end(state)
   return events
 }
 
@@ -85,6 +86,15 @@ const links = {
   inline: "见[文档](doc.md)。",
   late: "见[文档][id]。\n\n[id]: doc.md",
 }
+
+const incomplete = "这里是**重点"
+equal(remend(incomplete), incomplete + "**")
+deepStrictEqual(trace([incomplete], false), [
+  ["open", smd.PARAGRAPH], ["text", "这里是"], ["open", smd.STRONG_AST], ["text", "重"],
+])
+deepStrictEqual(trace([incomplete]), [
+  ["open", smd.PARAGRAPH], ["text", "这里是"], ["open", smd.STRONG_AST], ["text", "重点"],
+])
 
 for (const sample of [...Object.values(links), "中文**加粗**🌏", "```ts\nconst x = 1\n```", "名称 | 结果\n--- | ---"]) {
   const whole = trace([sample])

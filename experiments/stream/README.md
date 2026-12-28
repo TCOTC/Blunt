@@ -12,6 +12,10 @@
 - [Streamdown](https://github.com/vercel/streamdown/blob/3cb4202e9ee92632a9b3e986fb8cfb0639403bd1/packages/streamdown/lib/parse-blocks.tsx) 的 `reuseParsedBlocks` 核对前缀并重新分解尾部。含链接定义时保留整篇以便引用解析。需分别计量前缀检查、分块和渲染。
 - [markdown-rs](https://github.com/wooorm/markdown-rs/blob/1506572f9b406431402928f3a8b3df0b4ae2d8f5/src/parser.rs) 在进一步分词前收集定义，可作为[跨端实验](../web/README.md)的全文参照。
 
+## 未闭合加粗
+
+输入 `这里是**重点`，markdown-rs 全文渲染保留星号。[Streamdown](https://github.com/vercel/streamdown/blob/3cb4202e9ee92632a9b3e986fb8cfb0639403bd1/packages/streamdown/lib/streamdown.tsx) 的 Remend 临时补齐星号。streaming-markdown 先发出加粗的「重」，下一片或结束时补「点」。[Ant Design X](https://github.com/ant-design/x/blob/a68136307c78a5a41ede9c071cdc53bc6ff2fefb/packages/x-markdown/src/XMarkdown/hooks/useStreaming.ts) 提供暂存占位与临时补齐，结束后传递原文。前两种流式行为见测试，Ant Design X 依据源码。
+
 ## 复现
 
 在本目录使用 Node.js 26.15.1、pnpm 12.30.1 执行 `pnpm install --frozen-lockfile --ignore-scripts` 和 `pnpm check`。用 `node check.ts` 输出新观测。依赖版本见锁文件。Lezer 与 streaming-markdown 的发布包源码已与所引提交核对。

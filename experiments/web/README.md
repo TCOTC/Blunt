@@ -1,6 +1,7 @@
 # 原生与浏览器输出对照
 
-比较同一 Rust 函数在原生端与 Chrome 中的 HTML 输出。使用 markdown 默认 GFM 配置，样本见 `serve.mjs`。浏览器遍历 UTF-8 切分位置，分段解码并拼回全文后再解析，仅验证跨端一致性。类型声明见 `target/web/blunt_web_check.d.ts`。
+- 完整解析用 markdown 默认 GFM 配置，对照原生与 Chrome 的 HTML 输出。浏览器分段解码后拼回全文，样本见 `serve.mjs`。
+- [追加原型](../append/README.md)在浏览器内通过 Wasm 会话消费增量文本，按 UTF-8 字节区间返回事件。[测试](stream.js)遍历双片切分和逐字节输入，独立校验预期事件、闭合时机与定稿前的引用修订。类型声明见 `target/web/blunt_web_check.d.ts`。
 
 ## 复现
 
@@ -24,6 +25,6 @@ node serve.mjs
 
 ## 首次观察
 
-Windows x64，rustc 1.101.0，wasm-bindgen 0.2.105，Node.js 26.15.1，markdown 1.0.0，Chrome。全部样本的全文与重组结果均一致。
+Windows x64，rustc 1.101.0，wasm-bindgen 0.2.105，Node.js 26.15.1，markdown 1.0.0，Chrome。全文、重组及追加事件检查均通过。
 
 编译目标见 [Rust 文档](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html)，加载方式见 [wasm-bindgen 浏览器示例](https://wasm-bindgen.github.io/wasm-bindgen/examples/without-a-bundler.html)。

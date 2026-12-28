@@ -27,6 +27,8 @@
       results.push(name + " 通过")
     }
     results.push("通过全部样本，已验证的 UTF-8 切分位置共 " + splits + " 处。")
+    const { checkStream } = await import("./stream.js")
+    results.push(checkStream())
     result.textContent = results.join("\n")
   } catch (error) {
     result.textContent = "验证失败 " + error.message

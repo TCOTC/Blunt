@@ -9,6 +9,7 @@
     "@lezer/common": "1.5.7",
     "@lezer/markdown": "1.8.3",
     "@types/node": "26.6.12",
+    "remend": "1.5.3",
     "streaming-markdown": "0.2.15",
     "typescript": "7.1.2"
   }
