@@ -21,3 +21,10 @@
 [首轮数据](commit.csv)为纳秒。mixed64 样本中位总耗时为 stream 3.14 毫秒、prepared 3.49 毫秒、markdown 4.38 毫秒。stream 与 prepared 的四分位区间重叠。单独解码约 0.10 毫秒，进一步优化需分解模型写入与行投影。样本限单段粗体和斜体，完整粘贴承担更多语法工作，界面呈现另测。
 
 [隔离试验](lab/README.md)分开测量正文写入、行投影和事务提交，并比较直接写入连续样式范围的方案。
+
+## Ortok 正式路径复测
+
+对照同级 Ortok 的不同提交，分别在本目录执行 `cargo run --locked --release --example commit` 或 `cargo run --locked --release --example inline`。固定发布构建，轮换两个版本的执行顺序，按样本汇总预热后的单次耗时取中位数。结果限本机内存文档。
+
+- [空段落](production.csv)用 commit 对比 baseline `281160d` 与 candidate `2d9b3bd`。mixed64 的 Markdown 粘贴从 4.01 降至 2.38 毫秒，预生成元数据从 3.19 降至 1.51 毫秒，各轮方向一致。sparse 的 stream 从 258 升至 266 微秒，其中转换从 22 升至 25 微秒、模型写入从 202 升至 204 微秒。分轮方向不一，稀疏样本收益未确定。
+- [段内替换](inline.csv)用 [inline](examples/inline.rs) 对比 before `2d9b3bd` 与 after `e0a10b9`。从快照恢复反向选区，核对整段、光标和撤销重做。跳过后文复制与 UTF-16 计数后，密集格式后文从 477 降至 293 微秒，长前文从 167 降至 139 微秒。短段从 66 升至 68 微秒，分轮方向不一。
