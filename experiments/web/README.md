@@ -38,6 +38,10 @@ Windows x64，rustc 1.101.0，wasm-bindgen 0.2.105，Node.js 26.15.1，markdown 
 
 ## 强调语法对照
 
+完成 Wasm 构建后，在 `experiments/stream` 运行 `pnpm check:pairs`。以未转义的星号为范围，核对[原生轨迹](../emphasis/examples/trace.rs)与 [Wasm](pairs.js) 每个码点后的稳定字节边界、事件数和最终标记，另用 markdown-it 中日韩插件核对行内 HTML。普通事件以开标记起点、闭标记起点及宽度表示。合并事件以整段相配星号的左右起点与总长度表示，按从内向外先粗体再斜体展开。
+
+在本机对照页控制台执行 `(await import('/burst.js')).burst()` 复测[集中闭合](burst.csv)。预建会话后计时到结束事件数组返回，单位微秒，按 repeats 折算。Chrome 中，连续星号形成 65536 层粗体时返回量由 786432 字节降到 12 字节。开标记之间有正文时，两种表示返回量相同。计时排除了 JS 展开与绘制，零值低于计时分辨率。
+
 在 Blunt 根目录使用 [CommonMark 0.31.2](https://github.com/commonmark/commonmark-spec/tree/9103e341a973013013bb1a80e13567007c5cef6f) 的测试工具核对现有 GFM 全文渲染。差异集中在示例 475 至 477，HTML 被转义。比较的是现有库的渲染输出，追加原型另行验证。
 
 ```powershell

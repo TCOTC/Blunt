@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import { eastAsianWidthType } from "get-east-asian-width"
 import MarkdownIt from "markdown-it"
 import { SPACE, PUNCT, CJK, IDEOGRAPHIC_SELECTOR, SEPARATOR, QUOTE } from "./classes.mjs"
@@ -57,9 +57,10 @@ if (process.argv.includes("--sizes")) {
     console.log([i, time, pages.byteLength + bytes.byteLength].join(","))
     if (i === samples - 1) {
       if (pages.BYTES_PER_ELEMENT !== 1) throw new Error("需要扩展页索引格式")
-      mkdirSync(new URL("./target/", import.meta.url), { recursive: true })
       const output = Buffer.concat([Buffer.from([1,shift,1]), pages, bytes])
-      writeFileSync(new URL("./target/cjk.bin", import.meta.url), output)
+      const path = new URL("./cjk.bin", import.meta.url)
+      if (process.argv.includes("--write")) writeFileSync(path, output)
+      else if (!output.equals(readFileSync(path))) throw new Error("分类表与当前生成环境不一致")
     }
   }
 }

@@ -1,5 +1,7 @@
 use unicode_general_category::{GeneralCategory, get_general_category};
 
+mod cjk;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Mark {
     pub open: usize,
@@ -7,11 +9,34 @@ pub struct Mark {
     pub width: usize,
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub struct PairRun {
+    pub open: usize,
+    pub close: usize,
+    pub len: usize,
+}
+
+impl PairRun {
+    fn expand(self, mut emit: impl FnMut(Mark)) {
+        let mut consumed = 0;
+        while consumed < self.len {
+            let width = 2.min(self.len - consumed);
+            emit(Mark {
+                open: self.open + self.len - consumed - width,
+                close: self.close + consumed,
+                width,
+            });
+            consumed += width;
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default)]
 pub enum Policy {
     #[default]
     Flanking,
     IgnorePunctuation,
+    Cjk,
 }
 
 fn whitespace(c: char) -> bool {
@@ -31,7 +56,10 @@ fn punctuation(c: char) -> bool {
 }
 
 impl Policy {
-    fn directions(self, before: char, after: char) -> (bool, bool) {
+    fn directions(self, before: char, after: char, base: Option<char>) -> (bool, bool) {
+        if matches!(self, Self::Cjk) {
+            return cjk::directions(before, after, base);
+        }
         let left_space = whitespace(before);
         let right_space = whitespace(after);
         if left_space || right_space || matches!(self, Self::IgnorePunctuation) {
@@ -61,6 +89,7 @@ pub struct Parser<const SEARCH: u8> {
     policy: Policy,
     offset: usize,
     before: Option<char>,
+    base: Option<char>,
     pending: usize,
     stack: Vec<Opener>,
     positions: [usize; 6],
@@ -80,7 +109,15 @@ impl<const SEARCH: u8> Parser<SEARCH> {
             .map_or(self.offset - self.pending, |o| o.start)
     }
 
-    pub fn push(&mut self, mut chunk: &str, mut emit: impl FnMut(Mark)) {
+    pub fn stack_bytes(&self) -> usize {
+        self.stack.capacity() * size_of::<Opener>()
+    }
+
+    pub fn push(&mut self, chunk: &str, mut emit: impl FnMut(Mark)) {
+        self.push_runs(chunk, |pair| pair.expand(&mut emit));
+    }
+
+    pub fn push_runs(&mut self, mut chunk: &str, mut emit: impl FnMut(PairRun)) {
         const { assert!(matches!(SEARCH, SCAN | BOUNDED | INDEXED)) };
         while !chunk.is_empty() {
             let stars = chunk.as_bytes().iter().take_while(|&&b| b == b'*').count();
@@ -90,26 +127,42 @@ impl<const SEARCH: u8> Parser<SEARCH> {
             let Some(next) = chunk.chars().next() else {
                 break;
             };
-            if self.pending != 0 {
+            let follows_run = self.pending != 0;
+            if follows_run {
                 self.resolve(next, &mut emit);
             }
             let len = chunk.find('*').unwrap_or(chunk.len());
-            self.before = chunk[..len].chars().next_back();
+            let mut chars = chunk[..len].chars().rev();
+            let last = chars.next();
+            self.base = if matches!(last, Some('\u{fe00}'..='\u{fe0e}')) {
+                chars
+                    .next()
+                    .or(if follows_run { Some('*') } else { self.before })
+            } else {
+                None
+            };
+            self.before = last;
             self.offset += len;
             chunk = &chunk[len..];
         }
     }
 
-    pub fn finish(mut self, mut emit: impl FnMut(Mark)) {
+    pub fn finish(self, mut emit: impl FnMut(Mark)) {
+        self.finish_runs(|pair| pair.expand(&mut emit));
+    }
+
+    pub fn finish_runs(mut self, mut emit: impl FnMut(PairRun)) {
         if self.pending != 0 {
             self.resolve(' ', &mut emit);
         }
     }
 
-    fn resolve(&mut self, after: char, emit: &mut impl FnMut(Mark)) {
+    fn resolve(&mut self, after: char, emit: &mut impl FnMut(PairRun)) {
         let len = std::mem::take(&mut self.pending);
         let mut cursor = self.offset - len;
-        let (open, close) = self.policy.directions(self.before.unwrap_or(' '), after);
+        let (open, close) = self
+            .policy
+            .directions(self.before.unwrap_or(' '), after, self.base);
         if close {
             while cursor < self.offset {
                 let Some(index) = self.matching_opener(len % 3, open, cursor) else {
@@ -119,12 +172,12 @@ impl<const SEARCH: u8> Parser<SEARCH> {
                     self.pop();
                 }
                 let opener = &mut self.stack[index];
-                let width = 2.min(opener.end - opener.start).min(self.offset - cursor);
+                let width = (opener.end - opener.start).min(self.offset - cursor);
                 opener.end -= width;
-                emit(Mark {
+                emit(PairRun {
                     open: opener.end,
                     close: cursor,
-                    width,
+                    len: width,
                 });
                 cursor += width;
                 if opener.end == opener.start {

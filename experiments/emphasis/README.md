@@ -13,7 +13,9 @@
 
 ## 证据
 
-[差异测试](tests/paragraph.rs)以[强调对照](../stream/Delimiters.md)相同的 cmark 构建作参照。短文本穷举、连续星号和固定种子组合通过 HTML 比较，逐码点与整段事件一致，各策略边界一致。仅 Flanking 路径参与 cmark 对照。IgnorePunctuation 是消融选项，中日韩规则待评估。
+[差异测试](tests/paragraph.rs)以[强调对照](../stream/Delimiters.md)相同的 cmark 构建作参照。短文本穷举、连续星号和固定种子组合通过 HTML 比较，逐码点与整段事件一致，各策略边界一致。仅 Flanking 路径参与 cmark 对照。IgnorePunctuation 是消融选项，Cjk 使用[分类表](../stream/Cjk.md)并参与[跨端配对](../web/README.md)。
+
+同一对星号串每次消耗后，原始长度余数与方向都不变。一次消耗较短一方的剩余长度，宿主可选接收整段或逐层事件。若逐层展开与参照结果不同，或稀疏标记的传输明显退化，需重新评估该表示。
 
 [整体耗时](lookup.csv)记录 Windows x64、Ryzen 7 7840H、rustc 1.101.0 发布构建。按 64 字节分片，轮换顺序，纳秒列除以 repeats 得单篇耗时。72 KiB 失配样本中，scan、bounded、indexed 的中位数分别约为 21.1、0.27、0.26 毫秒。普通成对样本均约为 0.14 毫秒。
 

@@ -13,6 +13,8 @@
 
 Windows x64，Ryzen 7 7840H，Node.js 26.15.1，Unicode 17.0。按[标记对照](Delimiters.md)准备参照工具，把上述插件仓库放入 `.tmp/markdown-cjk-friendly`。在本目录按锁文件安装开发依赖，执行 `pnpm check:references`。单独测量时依次执行以下命令。各项耗时以微秒记录。
 
+[分类表](cjk.bin)由 JS、原生与 Wasm 共用。生成器默认检查字节一致性。更新时执行 `node build-classes.mjs --write`，再跑引用对照和[跨端配对](../web/README.md)。
+
 ```powershell
 node build-classes.mjs --sizes
 node build-classes.mjs --bench

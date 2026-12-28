@@ -66,6 +66,7 @@ fn punctuation_changes_the_scope_of_a_match() {
     for (policy, expected) in [
         (Policy::Flanking, "**文，**字"),
         (Policy::IgnorePunctuation, "<strong>文，</strong>字"),
+        (Policy::Cjk, "<strong>文，</strong>字"),
     ] {
         let text = "**文，**字";
         let (marks, bounds) = parse(["**文，**", "字"], policy);
@@ -85,9 +86,13 @@ fn all_partitions_agree() {
         "**a\nb**",
         "***x***",
         "a * * b",
+        "”\u{fe01}**!**𠮷",
+        "a**\u{fe00}**文",
+        "字\u{e0100}**!**字",
+        "*****字*****",
     ] {
         let breaks: Vec<_> = text.char_indices().skip(1).map(|(i, _)| i).collect();
-        for policy in [Policy::Flanking, Policy::IgnorePunctuation] {
+        for policy in [Policy::Flanking, Policy::IgnorePunctuation, Policy::Cjk] {
             let expected = parse([text], policy).0;
             for mask in 0..(1 << breaks.len()) {
                 let mut start = 0;

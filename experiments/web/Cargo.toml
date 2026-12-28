@@ -12,6 +12,7 @@ markdown = "1"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 blunt-append = { path = "../append" }
+blunt-emphasis = { path = "../emphasis" }
 wasm-bindgen = "=0.2.105"
 
 [[bin]]

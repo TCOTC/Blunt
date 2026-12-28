@@ -7,7 +7,7 @@ import { loadTable, useTable } from "./classes.mjs"
 const plain = new MarkdownIt("commonmark")
 const cjk = new MarkdownIt("commonmark").use(cjkFriendly)
 const table = new MarkdownIt("commonmark")
-const binary = readFileSync(new URL("./target/cjk.bin", import.meta.url))
+const binary = readFileSync(new URL("./cjk.bin", import.meta.url))
 throws(() => loadTable(binary.subarray(0, -1)), /字符表长度不符/)
 throws(() => loadTable(binary.subarray(1)), /字符表格式不符/)
 const data = loadTable(binary)
