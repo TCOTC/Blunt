@@ -1,3 +1,4 @@
+mod inline;
 mod markdown;
 
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd, html};
@@ -54,14 +55,23 @@ impl Write for Output {
 }
 
 pub fn to_html(source: &str) -> Result<String, Error> {
+    let options = Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES;
+    let parser = Parser::new_ext(source, options);
+    if memchr::memchr(b'<', source.as_bytes()).is_some() {
+        render(source, inline::resolve(source, parser.into_offset_iter()))
+    } else {
+        render(source, parser)
+    }
+}
+
+fn render<'a>(source: &str, input: impl Iterator<Item = Event<'a>>) -> Result<String, Error> {
     let mut output = Output {
         html: String::with_capacity(source.len()),
         budget: source.len().saturating_mul(32).max(1024 * 1024),
     };
-    let options = Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES;
     let mut error = None;
     let mut references = source.len().max(100_000);
-    let events = Parser::new_ext(source, options).map_while(|event| {
+    let events = input.map_while(|event| {
         if let Event::Start(
             Tag::Link {
                 link_type,
@@ -95,7 +105,7 @@ pub fn to_html(source: &str) -> Result<String, Error> {
         Some(match event {
             Event::Start(Tag::HtmlBlock) => Event::Start(Tag::Paragraph),
             Event::End(TagEnd::HtmlBlock) => Event::End(TagEnd::Paragraph),
-            Event::Html(text) | Event::InlineHtml(text) => Event::Text(text),
+            Event::Html(text) => Event::Text(text),
             other => other,
         })
     });

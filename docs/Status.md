@@ -1,6 +1,6 @@
 # 当前进度
 
-当前主线是 [Rust 双向转换](../experiments/convert/README.md)。已修复空引用块，按字节定位转义符，受限段落可跳过 HTML 建树。已核对两条路径并测量回退成本。待定普通 Markdown 难以表达的格式如何保留。后续验证末尾嵌套回退与损失报告。用 `./experiments/check.ps1 -RustOnly -References` 复测。
+当前主线是 [Rust 双向转换](../experiments/convert/README.md)。已确认保留行内语义标签。[行内嵌套调研](../experiments/convert/Nesting.md)已复测各库。原型暂允许标签内 Markdown，默认策略待定。下一步在语法配对前验证标签边界，覆盖反引号、链接、中文和嵌套回退成本。用 `./experiments/check.ps1 -RustOnly -References` 复测。
 
 ## 相关研究
 

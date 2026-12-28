@@ -62,6 +62,10 @@ fn main() {
     #[cfg(not(feature = "measure-memory"))]
     println!("sample,stage,md_bytes,html_bytes,round,repeats,ns");
     sample("short", "开头 **粗体** 和 [链接](/doc) 结尾。");
+    sample(
+        "keys",
+        &"按 <kbd>Ctrl</kbd> 和 <kbd>C</kbd>，x<sup>2</sup>。\n\n".repeat(1024),
+    );
     sample("plain", &"普通文字🌏".repeat(4096));
     sample(
         "paragraphs",

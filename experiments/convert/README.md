@@ -11,11 +11,13 @@
 '<p>见 <strong>文档</strong>。</p>' | cargo run --locked --release -- to-markdown
 ```
 
-[正向基线](src/lib.rs)使用 pulldown-cmark，开启表格和删除线，原始 HTML 按文本转义，代码块末尾统一换行。按当前依赖的引用展开预算做保守检查，另设输出字节上限。链接允许相对地址、HTTP、HTTPS 和 mailto。应用仍需按宿主环境处理不可信内容。
+[正向基线](src/lib.rs)使用 pulldown-cmark，开启表格和删除线。[行内嵌套试验](Nesting.md)保留支持范围内的无属性配对标签，其余原始 HTML 按文本转义。代码块末尾统一换行。按当前依赖的引用展开预算做保守检查，另设输出字节上限。链接允许相对地址、HTTP、HTTPS 和 mailto。应用仍需按宿主环境处理不可信内容。
 
 [反向原型](src/markdown.rs)用 html5ever 解析正文片段，自行输出段落、标题、行内格式、链接、图片、列表、引用、代码和带表头的矩形表格。普通空白按行内文本折叠，脚本和样式内容跳过，超出范围的元素可返回错误。引用改写为行内链接。为使中文标点旁的强调可被基线识别，必要时把相邻文字写成字符引用。这些是实验选择，待自研语法验证。
 
 ## 对照
+
+行内 HTML 试验要求保留标签的名称、边界和嵌套。若代码、转义、属性、未闭合标签、跨段标记产生意外元素，或普通 Markdown 明显变慢，则修改实现。对照独立标签、相邻键帽、交叉强调、中文和表格。
 
 把 [CommonMark 仓库](https://github.com/commonmark/commonmark-spec/tree/9103e341a973013013bb1a80e13567007c5cef6f) 的指定快照放在 Blunt 的 `.tmp/commonmark-spec`。用 `cargo run --locked --release --example corpus -- --verify` 核对[分类记录](corpus.csv)，去掉 `--verify` 可检查新结果。变更分类时逐例检查原因。
 

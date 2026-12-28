@@ -1,6 +1,6 @@
 mod simple;
 
-use super::{Error, allowed};
+use super::{Error, allowed, inline};
 use html5ever::{QualName, local_name, ns, parse_fragment, tendril::TendrilSink};
 use markup5ever_rcdom::{Handle, NodeData, RcDom};
 use std::fmt::Write;
@@ -166,6 +166,18 @@ impl Writer {
         Ok(())
     }
 
+    fn semantic(&mut self, element: &inline::Element, content: &str) -> Result<(), Error> {
+        if content.contains("\n\n") {
+            return Err(Error::Unsupported(element.name.to_owned()));
+        }
+        self.gap();
+        self.text.push_str(element.open);
+        self.text.push_str(content);
+        self.text.push_str(element.close);
+        self.protect_next = false;
+        Ok(())
+    }
+
     fn link(
         &mut self,
         image: bool,
@@ -304,6 +316,10 @@ impl Writer {
 
     fn element(&mut self, node: &Handle) -> Result<(), Error> {
         let name = tag(node);
+        if let Some(element) = inline::lookup(name) {
+            let inner = Self::inner(node)?;
+            return self.semantic(element, &inner.text);
+        }
         match name {
             "html" | "body" | "span" => self.children(node)?,
             "script" | "style" | "template" | "title" | "meta" | "link" => {}

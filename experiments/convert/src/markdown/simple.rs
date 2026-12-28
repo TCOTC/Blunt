@@ -1,4 +1,5 @@
 use super::Writer;
+use crate::inline;
 use memchr::memchr3;
 
 pub(super) fn paragraphs(mut input: &str) -> Option<String> {
@@ -20,6 +21,7 @@ pub(super) fn paragraphs(mut input: &str) -> Option<String> {
                 out.separate();
                 break;
             }
+            let mut semantic = None;
             let (name, close, body, href) = if let Some(rest) = tag.strip_prefix("<strong>") {
                 ("strong", "</strong>", rest, None)
             } else if let Some(rest) = tag.strip_prefix("<em>") {
@@ -28,10 +30,14 @@ pub(super) fn paragraphs(mut input: &str) -> Option<String> {
                 ("del", "</del>", rest, None)
             } else if let Some(rest) = tag.strip_prefix("<code>") {
                 ("code", "</code>", rest, None)
-            } else {
-                let rest = tag.strip_prefix("<a href=\"")?;
+            } else if let Some(rest) = tag.strip_prefix("<a href=\"") {
                 let (url, rest) = rest.split_once('"')?;
                 ("a", "</a>", rest.strip_prefix('>')?, Some(url))
+            } else {
+                let (name, rest) = tag.strip_prefix('<')?.split_once('>')?;
+                let element = inline::lookup(name)?;
+                semantic = Some(element);
+                (element.name, element.close, rest, None)
             };
             let (content, end) = body.split_at(body.find('<')?);
             input = end.strip_prefix(close)?;
@@ -45,6 +51,8 @@ pub(super) fn paragraphs(mut input: &str) -> Option<String> {
             label.plain(content);
             if let Some(url) = href {
                 out.link(false, &label.text, url, None).ok()?;
+            } else if let Some(element) = semantic {
+                out.semantic(element, &label.text).ok()?;
             } else {
                 out.marked(name, &label).ok()?;
             }
@@ -65,7 +73,7 @@ mod tests {
 
     #[test]
     fn conservative_recognition() {
-        let input = "<p>中文🙂<strong>标题</strong>：<em>文</em> <del>旧</del> <code>fn()</code> <a href=\"/a\">下一页</a></p>\n<p>结尾</p>";
+        let input = "<p>中文🙂<strong>标题</strong>：<em>文</em> <del>旧</del> <code>fn()</code> <a href=\"/a\">下一页</a></p>\n<p><kbd>X</kbd> H<sub>2</sub>O</p>";
         assert!(paragraphs(input).is_some());
         compare(input);
         for (at, c) in input.char_indices() {

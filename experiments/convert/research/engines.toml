@@ -1,0 +1,12 @@
+[package]
+name = "inline-lab"
+version = "0.0.0"
+edition = "2024"
+
+[[bin]]
+name = "engines"
+path = "engines.rs"
+
+[dependencies]
+pulldown-cmark = {version="=0.13.6", default-features=false, features=["html"]}
+markdown = "=1.0.0"
