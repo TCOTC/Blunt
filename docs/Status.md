@@ -1,5 +1,5 @@
 # 当前进度
 
-[追加实验](../experiments/append/README.md)已通过[浏览器增量验证](../experiments/web/README.md)。[Ortok 模型](../experiments/ortok/README.md)显示高频写入成本明显。原型只覆盖实验语法。
+[浏览器增量](../experiments/web/README.md)和 [Ortok 模型实验](../experiments/ortok/README.md)已验证有限语法路径。[预览对照](../experiments/preview/index.html)已检查。未闭合时的展示与结束策略仍在讨论。
 
-下一步对照[未闭合标记](../experiments/stream/README.md)的预览策略，测量内容等待和定稿修订。用户正在考虑仅显示确定内容，策略待定。
+下一步分开设计暂定显示和正式语义，核对跨行、转义、不等长配对与原文恢复。相关证据见[流式解析](Streaming.md)。
