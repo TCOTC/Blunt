@@ -3,7 +3,7 @@ use blunt_append::{Event, Stream};
 fn start(event: &Event) -> usize {
     match event {
         Event::Strong(range) => range.start - 2,
-        Event::FenceStart(range) | Event::FenceEnd(range) => range.start,
+        Event::FenceStart(range) | Event::FenceEnd(range) | Event::Definition(range) => range.start,
         Event::Link { text, .. } => text.start - 1,
     }
 }
@@ -12,11 +12,16 @@ fn boundaries<'a>(parts: impl IntoIterator<Item = &'a str>) -> Vec<usize> {
     let mut stream = Stream::default();
     let mut results = Vec::new();
     let mut stable = 0;
+    let mut display = 0;
     for part in parts {
         stream.push(part, |event| {
             assert!(start(&event) >= stable, "{event:?} before {stable}")
         });
         let next = stream.stable_end();
+        assert!(display <= stream.display_end());
+        display = stream.display_end();
+        assert!(next <= stream.display_end());
+        assert!(stream.source().is_char_boundary(stream.display_end()));
         assert!(next >= stable, "retreated at {:?}", stream.source());
         assert!(stream.source().is_char_boundary(next));
         results.push(next);

@@ -57,22 +57,30 @@ fn definitions_patch_only_matching_labels_once() {
     assert_splits(
         text,
         vec![
+            Event::Definition(13..20),
             Event::Link {
                 text: 1..2,
+                end: 6,
                 url: 18..19,
             },
+            Event::Definition(20..27),
             Event::Link {
                 text: 28..29,
+                end: 33,
                 url: 18..19,
             },
         ],
     );
     assert_splits(
         "[a][x]\n[x]: url",
-        vec![Event::Link {
-            text: 1..2,
-            url: 12..15,
-        }],
+        vec![
+            Event::Definition(7..15),
+            Event::Link {
+                text: 1..2,
+                end: 6,
+                url: 12..15,
+            },
+        ],
     );
 }
 
@@ -87,8 +95,10 @@ fn updates_arrive_before_finish() {
         events,
         vec![
             Event::Strong(9..12),
+            Event::Definition(15..27),
             Event::Link {
                 text: 1..2,
+                end: 6,
                 url: 20..26
             }
         ]

@@ -8,8 +8,10 @@ pub enum Event {
     Strong(Range<usize>),
     FenceStart(Range<usize>),
     FenceEnd(Range<usize>),
+    Definition(Range<usize>),
     Link {
         text: Range<usize>,
+        end: usize,
         url: Range<usize>,
     },
 }
@@ -59,9 +61,14 @@ impl Strong {
     }
 }
 
+struct Occurrence {
+    text: Range<usize>,
+    end: usize,
+}
+
 #[derive(Default)]
 struct Label {
-    pending: Vec<Range<usize>>,
+    pending: Vec<Occurrence>,
     url: Option<Range<usize>>,
 }
 
@@ -86,16 +93,20 @@ impl Stream {
         &self.source
     }
 
-    pub fn stable_end(&self) -> usize {
-        let end = if matches!(&self.source[self.line..], "`" | "``" | "```" | "```\r") {
+    pub fn display_end(&self) -> usize {
+        if matches!(&self.source[self.line..], "`" | "``" | "```" | "```\r") {
             self.line
         } else if self.in_fence {
             self.source.len()
         } else {
-            self.strong
-                .stable_end()
-                .min(self.bracket.unwrap_or(self.source.len()))
-        };
+            self.strong.stable_end()
+        }
+    }
+
+    pub fn stable_end(&self) -> usize {
+        let end = self
+            .display_end()
+            .min(self.bracket.unwrap_or(self.source.len()));
         self.references
             .unresolved
             .first()
@@ -147,28 +158,32 @@ impl Stream {
             }
             self.in_fence = !self.in_fence;
         } else if self.bracket.take().is_some() {
-            self.references.complete_line(text, start, emit);
+            self.references.complete_line(text, start..self.line, emit);
         }
     }
 }
 
 impl References {
-    fn complete_line(&mut self, text: &str, base: usize, emit: &mut impl FnMut(Event)) {
-        if let Some((label, url)) = text.strip_prefix('[').and_then(|s| s.split_once("]: "))
-            && !label.is_empty()
+    fn complete_line(&mut self, text: &str, line: Range<usize>, emit: &mut impl FnMut(Event)) {
+        if let Some((label, destination)) = text.strip_prefix('[').and_then(|s| s.split_once("]:"))
+            && !label.trim().is_empty()
             && !label.contains(['[', ']'])
+            && let url = destination.trim()
             && !url.is_empty()
+            && !url.contains(char::is_whitespace)
         {
+            let start = line.start + text.len() - destination.trim_start().len();
             let entry = self.labels.entry(label.to_owned()).or_default();
+            emit(Event::Definition(line));
             if entry.url.is_none() {
-                let end = base + text.len();
-                let url = end - url.len()..end;
+                let url = start..start + url.len();
                 if let Some(first) = entry.pending.first() {
-                    self.unresolved.remove(&(first.start - 1));
+                    self.unresolved.remove(&(first.text.start - 1));
                 }
-                for text in std::mem::take(&mut entry.pending) {
+                for occurrence in std::mem::take(&mut entry.pending) {
                     emit(Event::Link {
-                        text,
+                        text: occurrence.text,
+                        end: occurrence.end,
                         url: url.clone(),
                     });
                 }
@@ -177,48 +192,94 @@ impl References {
             return;
         }
 
+        let mut code = code_spans(text).into_iter().peekable();
+        let bytes = text.as_bytes();
         let mut open = None;
-        let mut title = None;
-        for (i, byte) in text.bytes().enumerate() {
-            match byte {
+        let mut title: Option<Range<usize>> = None;
+        let mut i = 0;
+        while i < bytes.len() {
+            if let Some(span) = code.next_if(|span| span.start == i) {
+                i = span.end;
+                continue;
+            }
+            match bytes[i] {
+                b'\\' if bytes.get(i + 1).is_some_and(u8::is_ascii_punctuation) => i += 1,
                 b'[' => {
-                    if open.is_some()
-                        || title
-                            .as_ref()
-                            .is_some_and(|r: &Range<usize>| r.end + 1 != i)
-                    {
+                    if open.is_some() {
                         title = None;
                     }
                     open = Some(i + 1);
                 }
                 b']' => {
-                    let Some(start) = open.take() else { continue };
-                    if start == i {
-                        title = None;
-                    } else if let Some(range) = title.take() {
-                        let label = &text[start..i];
-                        let text = base + range.start..base + range.end;
-                        let entry = match self.labels.get_mut(label) {
-                            Some(entry) => entry,
-                            None => self.labels.entry(label.to_owned()).or_default(),
-                        };
-                        if let Some(url) = &entry.url {
-                            emit(Event::Link {
-                                text,
-                                url: url.clone(),
-                            });
+                    let Some(start) = open.take() else {
+                        i += 1;
+                        continue;
+                    };
+                    let content = start..i;
+                    let next = bytes.get(i + 1);
+                    let (body, label) = if let Some(body) = title.take() {
+                        let label = if content.is_empty() {
+                            body.clone()
                         } else {
-                            if entry.pending.is_empty() {
-                                self.unresolved.insert(text.start - 1);
-                            }
-                            entry.pending.push(text);
-                        }
+                            content
+                        };
+                        (body, label)
+                    } else if !content.is_empty() && next == Some(&b'[') {
+                        title = Some(content);
+                        i += 1;
+                        continue;
+                    } else if content.is_empty() || next == Some(&b'(') {
+                        i += 1;
+                        continue;
                     } else {
-                        title = Some(start..i);
+                        (content.clone(), content)
+                    };
+                    if !text[label.clone()].trim().is_empty() {
+                        let occurrence = Occurrence {
+                            text: line.start + body.start..line.start + body.end,
+                            end: line.start + i + 1,
+                        };
+                        self.reference(&text[label], occurrence, emit);
                     }
                 }
                 _ => {}
             }
+            i += 1;
         }
     }
+
+    fn reference(&mut self, label: &str, occurrence: Occurrence, emit: &mut impl FnMut(Event)) {
+        let entry = match self.labels.get_mut(label) {
+            Some(entry) => entry,
+            None => self.labels.entry(label.to_owned()).or_default(),
+        };
+        if let Some(url) = &entry.url {
+            emit(Event::Link {
+                text: occurrence.text,
+                end: occurrence.end,
+                url: url.clone(),
+            });
+        } else {
+            if entry.pending.is_empty() {
+                self.unresolved.insert(occurrence.text.start - 1);
+            }
+            entry.pending.push(occurrence);
+        }
+    }
+}
+
+fn code_spans(text: &str) -> Vec<Range<usize>> {
+    use blunt_emphasis::inline::{Event::Code, Inline};
+    let mut spans = Vec::new();
+    if text.contains('`') {
+        let mut parser = Inline::default();
+        let mut collect = |event| {
+            if let Code { open, close, width } = event {
+                spans.push(open..close + width);
+            }
+        };
+        parser.push(text, &mut collect);
+        parser.finish(collect);
+    }
+    spans
 }

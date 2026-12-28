@@ -5,6 +5,9 @@ version = 4
 [[package]]
 name = "blunt-append"
 version = "0.1.0"
+dependencies = [
+ "blunt-emphasis",
+]
 
 [[package]]
 name = "blunt-emphasis"

@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs"
 import { initSync, InlineSession } from "../web/target/web/blunt_web_check.js"
 
 initSync({ module: readFileSync(new URL("../web/target/web/blunt_web_check_bg.wasm", import.meta.url)) })
+const { checkStream } = await import("../web/stream.js")
+console.log(checkStream())
 const encoder = new TextEncoder()
 for (const text of ["", "见**重点🙂**后文", "```𠮷``文``", "前\\*🙂`**x**`后", "e\u0301*文，*字", "\uFEFF**🙂**"]) {
   const bytes = encoder.encode(text)

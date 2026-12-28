@@ -6,7 +6,7 @@ fn peak_wait(parts: &[&str]) -> usize {
     let mut peak = 0;
     for part in parts {
         stream.push(part, |_| {});
-        peak = peak.max(stream.source().len() - stream.stable_end());
+        peak = peak.max(stream.source().len() - stream.display_end());
     }
     peak
 }
@@ -20,7 +20,7 @@ fn run<const QUERY: bool>(parts: &[&str], repeats: usize) -> u128 {
                 black_box(event);
             });
             if QUERY {
-                black_box(stream.stable_end());
+                black_box(stream.display_end());
             }
         }
         black_box(stream.finish(|event| {

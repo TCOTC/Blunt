@@ -62,8 +62,8 @@ export function checkStream() {
     ["**未完", []],
     ["```\r\n**x**\r\n```\r\n**y**", [4, 0, 5, 5, 12, 17, 1, 19, 20]],
     ["```\n🌏", [4, 0, 4, 5, 8, 8]],
-    ["[a][x]\n[x]: url", [3, 1, 2, 12, 15]],
-    ["[a][x][b][y]\n[x]: u\n[x]: v\n[c][x]", [3, 1, 2, 18, 19, 3, 28, 29, 18, 19]],
+    ["[a][x]\n[x]: url", [6, 7, 15, 3, 1, 2, 6, 12, 15]],
+    ["[a][x][b][y]\n[x]: u\n[x]: v\n[c][x]", [6, 13, 20, 3, 1, 2, 6, 18, 19, 6, 20, 27, 3, 28, 29, 33, 18, 19]],
   ]
   let count = 0
   for (const [source, expected] of cases) {
@@ -77,7 +77,8 @@ export function checkStream() {
   const session = new Session()
   expect(session.push("[a][x]\n**字*"), [])
   expect([session.stable_end()], [0])
-  expect(session.push("*\n[x]: target\n"), [1, 9, 12, 3, 1, 2, 20, 26])
+  expect([session.display_end()], [7])
+  expect(session.push("*\n[x]: target\n"), [1, 9, 12, 6, 15, 27, 3, 1, 2, 6, 20, 26])
   expect([session.stable_end()], [27])
   expect(session.finish(), [])
   checkFence()

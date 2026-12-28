@@ -12,10 +12,12 @@ fn encode(out: &mut Vec<u32>, event: Event) {
         Event::Strong(range) => out.extend([1, range.start as u32, range.end as u32]),
         Event::FenceStart(range) => out.extend([4, range.start as u32, range.end as u32]),
         Event::FenceEnd(range) => out.extend([5, range.start as u32, range.end as u32]),
-        Event::Link { text, url } => out.extend([
+        Event::Definition(range) => out.extend([6, range.start as u32, range.end as u32]),
+        Event::Link { text, end, url } => out.extend([
             3,
             text.start as u32,
             text.end as u32,
+            end as u32,
             url.start as u32,
             url.end as u32,
         ]),
@@ -42,6 +44,10 @@ impl Session {
 
     pub fn stable_end(&self) -> usize {
         self.stream.stable_end()
+    }
+
+    pub fn display_end(&self) -> usize {
+        self.stream.display_end()
     }
 
     pub fn finish(self) -> Vec<u32> {
