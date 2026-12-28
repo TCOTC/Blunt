@@ -139,3 +139,25 @@ fn main() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn plain_stream_finishes_without_copying_the_source() -> Result<()> {
+    use blunt_emphasis::{Policy, styled::Composer};
+
+    let mut input = Composer::new(Policy::Cjk);
+    for part in ["中文", "🌏", "正文"] {
+        input.push(part);
+    }
+    let mut output = None;
+    let allocation = allocation_counter::measure(|| output = Some(input.finish()));
+    let output = output.unwrap();
+    assert_eq!(allocation.count_total, 0);
+    assert!(output.bold.is_empty() && output.italic.is_empty());
+    let mut doc = body()?;
+    doc.input(&output.text)?;
+    doc.end_input();
+    ensure!(doc.rows()[1].text == "中文🌏正文" && doc.rows()[1].spans.is_empty());
+    doc.replay(false)?;
+    ensure!(doc.rows()[1].text.is_empty());
+    Ok(())
+}
