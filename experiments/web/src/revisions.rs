@@ -4,6 +4,13 @@ use unicase::UniCase;
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
 
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
+pub fn render_references(source: &str) -> String {
+    let mut text = String::new();
+    html::push_html(&mut text, Parser::new(source));
+    text
+}
+
 struct Target {
     url: String,
     title: String,
@@ -122,18 +129,35 @@ impl Revisions {
     }
 
     pub fn flush(&mut self, limit: usize) -> Result<Vec<u8>, String> {
-        let mut output = Vec::new();
-        self.visited = self.queue.len().min(limit);
+        self.flush_range(0, self.next, limit)
+    }
+
+    pub fn flush_range(&mut self, start: u32, end: u32, limit: usize) -> Result<Vec<u8>, String> {
+        self.visited = 0;
+        if start >= end || limit == 0 || self.queue.is_empty() {
+            return Ok(Vec::new());
+        }
         if self.unsorted {
             self.queue.sort_unstable_by(|a, b| b.cmp(a));
             self.unsorted = false;
         }
-        for _ in 0..self.visited {
-            let id = *self.queue.last().expect("pending revision");
+        let last = if start == 0 {
+            self.queue.len()
+        } else {
+            self.queue.partition_point(|&id| id >= start)
+        };
+        let mut output = Vec::new();
+        for &id in self.queue[..last].iter().rev().take(limit) {
+            if id >= end {
+                break;
+            }
             let row = self.paragraphs.get_mut(&id).expect("queued paragraph");
             let (html, missing) = resolve(&row.source, &self.definitions);
-            let len = u32::try_from(html.len()).map_err(|_| "段落输出过长")?;
-            self.queue.pop();
+            let Ok(len) = u32::try_from(html.len()) else {
+                self.queue.drain(last - self.visited..last);
+                return Err("段落输出过长".into());
+            };
+            self.visited += 1;
             for key in row.missing.difference(&missing) {
                 if let Some(ids) = self.waiting.get_mut(key) {
                     ids.remove(&id);
@@ -158,6 +182,7 @@ impl Revisions {
                 row.missing = missing;
             }
         }
+        self.queue.drain(last - self.visited..last);
         Ok(output)
     }
 }

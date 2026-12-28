@@ -18,7 +18,11 @@ fn whitespace_in_a_label_separates_words() {
 
 fn apply(index: &mut Revisions, rows: &mut [String]) -> Vec<usize> {
     let bytes = index.flush(usize::MAX).unwrap();
-    let mut rest = &bytes[..];
+    patch(&bytes, rows)
+}
+
+fn patch(bytes: &[u8], rows: &mut [String]) -> Vec<usize> {
+    let mut rest = bytes;
     let mut changed = vec![];
     while !rest.is_empty() {
         let id = u32::from_le_bytes(rest[..4].try_into().unwrap()) as usize;
@@ -30,6 +34,36 @@ fn apply(index: &mut Revisions, rows: &mut [String]) -> Vec<usize> {
         rest = &rest[8 + len..];
     }
     changed
+}
+
+#[test]
+fn visible_range_can_move_while_definitions_arrive() {
+    let mut index = Revisions::new();
+    let input = ["[x]", "[y]", "[x]", "普通", "[x] [y]", "[x]", "[x]", "[y]"];
+    let mut rows: Vec<_> = input.iter().map(|s| index.paragraph(s).unwrap()).collect();
+    assert!(index.define("[x]: /a"));
+    for (a, b, n) in [(5, 4, 8), (1, 2, 1), (3, 6, 0), (8, 9, 2)] {
+        assert!(index.flush_range(a, b, n).unwrap().is_empty());
+        assert_eq!(index.visited(), 0);
+        assert_eq!(index.pending(), 5);
+    }
+    assert_eq!(
+        patch(&index.flush_range(3, 7, 2).unwrap(), &mut rows),
+        [4, 5]
+    );
+    assert!(index.define("[y]: /b"));
+    assert_eq!(patch(&index.flush_range(4, 6, 8).unwrap(), &mut rows), [4]);
+    assert_eq!(
+        patch(&index.flush_range(6, u32::MAX, 8).unwrap(), &mut rows),
+        [6, 7]
+    );
+    assert_eq!(apply(&mut index, &mut rows), [0, 1, 2]);
+    assert_eq!(index.retained(), 0);
+    assert_eq!(index.pending(), 0);
+    assert_eq!(
+        rows.concat(),
+        render(&(input.join("\n\n") + "\n\n[x]: /a\n[y]: /b"))
+    );
 }
 
 #[test]

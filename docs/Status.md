@@ -10,4 +10,4 @@
 
 [分片状态组合](../experiments/emphasis/Transitions.md)已在 [Ortok 输入轨迹](../experiments/ortok/Typing.md)复测，局部查询优先保留固定内存方案。跨位置改写与稀疏格式提交的尾延迟待查。
 
-[引用修订](../experiments/web/Revisions.md)用 Rust 与 Wasm 验证按段合并，密集命中时全文重算更快。下一步验证集中修订的显示成本与取消策略。
+[引用修订](../experiments/web/Revisions.md)已在 Chrome 对照视口优先、离屏调度、阅读位置补偿与取消。密集命中优先研究仅挂载可见段落。下一步验证单个超长段落的修订延迟与分批中断，复核链接扩展成本。

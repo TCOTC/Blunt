@@ -1,8 +1,9 @@
-import { deepStrictEqual, equal } from "node:assert/strict"
+import { deepStrictEqual, equal, rejects } from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import MarkdownIt from "markdown-it"
+import { readRevisions, scheduleRevisions } from "../web/revisions.js"
 import { initSync, render, Revisions, Session } from "../web/target/web/blunt_web_check.js"
 
 initSync({ module: readFileSync(new URL("../web/target/web/blunt_web_check_bg.wasm", import.meta.url)) })
@@ -85,18 +86,12 @@ console.log("Cross-paragraph link and emphasis cases matched")
 
 function flush(index, rows, limit) {
   const bytes = index.flush(limit)
-  const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const decoder = new TextDecoder("utf-8", {fatal: true})
   const ids = []
-  for (let start = 0; start < bytes.length;) {
-    const id = header.getUint32(start, true)
-    const len = header.getUint32(start + 4, true)
-    const end = start + 8 + len
-    equal(end <= bytes.length && id < rows.length, true)
-    rows[id] = decoder.decode(bytes.subarray(start + 8, end))
+  readRevisions(bytes, (id, html) => {
+    equal(id < rows.length, true)
+    rows[id] = html
     ids.push(id)
-    start = end
-  }
+  })
   return ids
 }
 
@@ -118,3 +113,60 @@ equal(rows.join(""), md.render(complete))
 equal(rows.join(""), execFileSync(cmark, {input: complete, encoding: "utf8"}).replaceAll("\r\n", "\n"))
 index.free()
 console.log("Batched Wasm revisions agree with cmark and markdown-it")
+
+async function exercise(mode) {
+  const index = new Revisions()
+  const controller = new AbortController()
+  const pending = []
+  const writes = []
+  let released = 0
+  const release = index.free.bind(index)
+  index.free = () => {
+    released++
+    release()
+  }
+  for (let i = 0; i < 32; i++) index.paragraph("见 [文][x]。")
+  equal(index.define("[x]: /one"), true)
+  if (mode === "before") controller.abort()
+  const result = scheduleRevisions(index, () => {
+    if (mode === "view") controller.abort()
+    if (mode === "move" && writes.length) return {start:12, end:14, deferRest:true}
+    return {start:28, end:32, deferRest:mode === "move"}
+  }, (front, rest) => {
+    if (mode === "error") throw new Error("提交失败")
+    readRevisions(front, id => writes.push(id))
+    if (rest) readRevisions(rest, id => writes.push(id))
+    if (mode === "move" && writes.length < 7) equal(rest, null)
+    if (mode === "commit") controller.abort()
+  }, mode === "limit" ? 0 : 6, controller.signal, run => {
+    pending.push(run)
+    return () => {}
+  })
+  if (mode === "queued") controller.abort()
+  while (pending.length) {
+    pending.shift()()
+    if (mode === "between") controller.abort()
+  }
+  if (mode === "limit") {
+    await rejects(result, RangeError)
+  } else if (mode === "error") {
+    await rejects(result, /提交失败/)
+  } else {
+    equal(await result, mode === "finish" || mode === "move")
+  }
+  controller.abort()
+  equal(released, 1)
+  const ids = [28, 29, 30, 31, ...Array.from({length:28}, (_, i) => i)]
+  if (mode === "move") {
+    deepStrictEqual(writes, [28, 29, 30, 31, 12, 13, ...ids.slice(4).filter(id => id !== 12 && id !== 13)])
+  } else if (mode === "finish") {
+    deepStrictEqual(writes, ids)
+  } else {
+    deepStrictEqual(writes, ["commit", "between"].includes(mode) ? ids.slice(0, 6) : [])
+  }
+}
+
+for (const mode of ["limit", "before", "queued", "view", "commit", "between", "error", "move", "finish"]) {
+  await exercise(mode)
+}
+console.log("Visible revisions, cancellation and release verified")

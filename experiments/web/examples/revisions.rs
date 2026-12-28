@@ -1,12 +1,5 @@
-use blunt_web_check::revisions::Revisions;
-use pulldown_cmark::{Parser, html};
+use blunt_web_check::revisions::{Revisions, render_references};
 use std::{hint::black_box, time::Instant};
-
-fn full(source: &str) -> String {
-    let mut text = String::new();
-    html::push_html(&mut text, Parser::new(black_box(source)));
-    text
-}
 
 fn measure(stride: usize) {
     let rows: Vec<_> = (0..1024)
@@ -42,10 +35,10 @@ fn measure(stride: usize) {
                 times[1] = update.elapsed().as_nanos();
                 assert_eq!(index.visited(), rows.len() / stride);
             } else {
-                original = full(&source);
+                original = render_references(black_box(&source));
                 times[2] = start.elapsed().as_nanos();
                 let update = Instant::now();
-                complete = full(&final_source);
+                complete = render_references(black_box(&final_source));
                 times[3] = update.elapsed().as_nanos();
             }
         }
