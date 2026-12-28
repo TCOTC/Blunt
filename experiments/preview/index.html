@@ -34,6 +34,7 @@ pre { white-space: pre-wrap; background: #e7ece9; padding: 12px; border-radius: 
       <option value="long">长句后闭合</option>
       <option value="short">短语后闭合</option>
       <option value="open">结束时仍未闭合</option>
+      <option value="stars">只有两个星号</option>
     </select>
     <select id="speed" aria-label="模拟速度">
       <option value="5">每秒 5 字符</option>
@@ -60,21 +61,20 @@ const speed = select("speed")
 const position = select("position")
 const play = select("play")
 const views = document.querySelectorAll("section p")
-const lead = "要记住的是，"
 const long = "当模型正在生成一段很长的解释时，读者最先关心的往往是下一句话写了什么。即使我们还不能判断这段话是否需要加粗，文字本身也已经到了。"
 const ending = "接下来再看一个例子。"
 let timer
-let body, source, end, closed
+let lead, body, source, end, closed
 
 function pause() {
   clearInterval(timer)
   timer = undefined
-  play.textContent = +position.value === source.length ? "重播" : "播放"
+  play.textContent = position.value === position.max ? "重播" : "播放"
 }
 
 function show() {
-  const length = +position.value
-  const done = length === source.length
+  const length = Math.min(+position.value, source.length)
+  const done = position.value === position.max
   const raw = source.slice(0, length)
   const visible = body.slice(0, Math.max(0, length - lead.length - 2))
   const matched = closed && length >= end
@@ -84,8 +84,16 @@ function show() {
   select("status").textContent = done ? "已定稿" : matched ? "已闭合" : length <= lead.length ? "正在接收正文" : "尚未闭合"
   const waiting = !done && !matched && visible.length > 0
   select("delay").textContent = waiting ? "已暂存 " + visible.length + " 字，首字等待 " + ((length - lead.length - 3) / speed.value).toFixed(1) + " 秒" : "已显示全部正文"
+  const starsOnly = sample.value === "stars"
+  if (starsOnly) {
+    select("elapsed").textContent = length + " / 2 字符"
+    select("status").textContent = done ? "已定稿 · 两个星号保留为原文" : ["等待输入", "已收到 *", "已收到 ** · 等待后续内容"][length]
+    select("delay").textContent = done ? "显示原文" : length ? "暂存标记" : "等待输入"
+  }
   for (const [i, view] of views.entries()) {
-    if (matched || (i === 2 && !done && visible)) {
+    if (starsOnly && length === 1 && i === 3) {
+      view.textContent = "•"
+    } else if (matched || (i === 2 && !done && visible)) {
       const strong = document.createElement("strong")
       strong.textContent = visible
       view.replaceChildren(lead, strong, raw.slice(end))
@@ -100,24 +108,26 @@ function show() {
 }
 
 function reset() {
-  body = sample.value === "short" ? "先看正文" : long
-  closed = sample.value !== "open"
+  const starsOnly = sample.value === "stars"
+  lead = starsOnly ? "" : "要记住的是，"
+  body = starsOnly ? "" : sample.value === "short" ? "先看正文" : long
+  closed = sample.value === "long" || sample.value === "short"
   if (closed && body.endsWith("。")) body = body.slice(0, -1)
   source = lead + "**" + body + (closed ? "**。" + ending : "")
   end = lead.length + body.length + 4
-  position.max = source.length
+  position.max = source.length + (closed ? 0 : 1)
   position.value = lead.length + 2 + Math.ceil(body.length / 2)
   pause()
   show()
 }
 
 function start() {
-  if (+position.value === source.length) position.value = 0
+  if (position.value === position.max) position.value = 0
   play.textContent = "暂停"
   timer = setInterval(() => { position.stepUp(); show() }, 1000 / speed.value)
 }
 play.onclick = () => timer === undefined ? start() : pause()
-select("finish").onclick = () => {position.value = source.length; show()}
+select("finish").onclick = () => {position.value = position.max; show()}
 sample.onchange = reset
 speed.onchange = () => {
   if (timer !== undefined) { pause(); start() }
