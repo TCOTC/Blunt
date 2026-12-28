@@ -127,28 +127,55 @@ impl Writer {
         self.space = false;
     }
 
-    fn plain(&mut self, input: &str) {
-        for c in input.chars() {
-            if matches!(c, ' ' | '\n' | '\r' | '\t' | '\x0c') {
-                self.leading |= self.text.is_empty();
-                self.space = true;
-                continue;
-            }
-            self.gap();
-            if std::mem::take(&mut self.protect_next) && c.is_alphanumeric() {
-                write!(self.text, "&#x{:X};", c as u32).unwrap();
-                continue;
-            }
-            if "\\`*_[]<>~&|".contains(c)
-                || (matches!(c, '#' | '+' | '-' | '=')
-                    && (self.text.is_empty() || self.text.ends_with('\n')))
-                || (matches!(c, '.' | ')')
-                    && self.text.as_bytes().last().is_some_and(u8::is_ascii_digit))
-            {
-                self.text.push('\\');
-            }
-            self.text.push(c);
+    fn literal_run(&mut self, mut run: &str) {
+        if run.is_empty() {
+            return;
         }
+        self.gap();
+        if std::mem::take(&mut self.protect_next) {
+            let c = run.chars().next().unwrap();
+            if c.is_alphanumeric() {
+                write!(self.text, "&#x{:X};", c as u32).unwrap();
+                run = &run[c.len_utf8()..];
+            }
+        }
+        if (self.text.is_empty() || self.text.ends_with('\n'))
+            && run.starts_with(['#', '+', '-', '='])
+        {
+            self.text.push('\\');
+        }
+        if self.text.is_empty() && run.len() >= 64 {
+            self.text.reserve(run.len() + 2);
+        }
+        self.text.push_str(run);
+    }
+
+    fn plain(&mut self, input: &str) {
+        let mut start = 0;
+        for (i, byte) in input.bytes().enumerate() {
+            match byte {
+                b' ' | b'\n' | b'\r' | b'\t' | 12 => {
+                    self.literal_run(&input[start..i]);
+                    self.leading |= self.text.is_empty();
+                    self.space = true;
+                }
+                b'\\' | b'`' | b'*' | b'_' | b'[' | b']' | b'<' | b'>' | b'~' | b'&' | b'|'
+                | b'.' | b')' => {
+                    self.literal_run(&input[start..i]);
+                    self.gap();
+                    self.protect_next = false;
+                    if !matches!(byte, b'.' | b')')
+                        || self.text.as_bytes().last().is_some_and(u8::is_ascii_digit)
+                    {
+                        self.text.push('\\');
+                    }
+                    self.text.push(byte as char);
+                }
+                _ => continue,
+            }
+            start = i + 1;
+        }
+        self.literal_run(&input[start..]);
     }
 
     fn children(&mut self, node: &Handle) -> Result<(), Error> {
