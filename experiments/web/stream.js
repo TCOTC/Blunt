@@ -1,4 +1,5 @@
 import { Session } from "./target/web/blunt_web_check.js"
+import { StrongPreview } from "./preview.js"
 
 function expect(actual, expected) {
   if (actual.length !== expected.length || actual.some((v, i) => v !== expected[i])) {
@@ -16,6 +17,30 @@ function parse(parts) {
   }
   events.push(...session.push(decoder.decode()), ...session.finish())
   return events
+}
+
+function checkPreview() {
+  const segmenter = new Intl.Segmenter("zh", { granularity: "grapheme" })
+  for (const [source, expected, bold] of [
+    ["前**重点🌏**后", "前重点🌏后", "重点🌏"],
+    ["前**未完", "前**未完", ""],
+    ["**", "**", ""],
+  ]) {
+    const preview = new StrongPreview(source.length, segmenter)
+    let raw = ""
+    for (const char of source) {
+      raw += char
+      preview.advance(raw, false)
+      const matched = bold && raw.includes("**" + bold + "**")
+      const text = matched ? raw.replaceAll("**", "") : raw.split("*")[0]
+      if (preview.characters.join("") !== text) throw new Error("预览边界错误 " + raw)
+    }
+    preview.advance(raw, true)
+    preview.advance(raw, true)
+    const strong = preview.characters.slice(preview.strongStart, preview.strongEnd).join("")
+    if (preview.characters.join("") !== expected || strong !== bold) throw new Error("预览定稿错误")
+    preview.dispose()
+  }
 }
 
 export function checkStream() {
@@ -38,7 +63,10 @@ export function checkStream() {
   }
   const session = new Session()
   expect(session.push("[a][x]\n**字*"), [])
+  expect([session.stable_end()], [0])
   expect(session.push("*\n[x]: target\n"), [1, 9, 12, 3, 1, 2, 20, 26])
+  expect([session.stable_end()], [27])
   expect(session.finish(), [])
-  return `增量解析通过，双片切分 ${count} 处，逐字节输入与结束前修订通过。`
+  checkPreview()
+  return `增量解析通过，双片切分 ${count} 处，逐字节输入、稳定边界、结束前修订和预览定稿通过。`
 }

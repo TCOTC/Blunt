@@ -78,18 +78,20 @@ const compare = select("compare")
 const views = compare.querySelectorAll("section p")
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
 const segmenter = new Intl.Segmenter("zh", { granularity: "grapheme" })
+const live = location.pathname === "/preview" ? await import("./preview.js") : null
+if (live) document.querySelector("header small").textContent = "Blunt　/　Wasm 流式预览"
 const long = "当模型正在生成一段很长的解释时，读者最先关心的往往是下一句话写了什么。即使我们还不能判断这段话是否需要加粗，文字本身也已经到了。"
 const ending = "接下来再看一个例子。"
 let timer, lastTick, received, credit
 let lead, body, source, end, closed
 let bold
 let shown = 0, target = 0
-let characters
+let characters, preview, strongStart, strongEnd
 
 function appendConfirmed(until, animate, delay = 0) {
   while (shown < until) {
-    const formatted = closed && shown >= lead.length && shown < lead.length + body.length
-    const boundary = shown < lead.length ? lead.length : formatted ? lead.length + body.length : until
+    const formatted = shown >= strongStart && shown < strongEnd
+    const boundary = shown < strongStart ? strongStart : formatted ? strongEnd : until
     const next = Math.min(boundary, until)
     if (formatted && !bold) {
       bold = document.createElement("strong")
@@ -180,8 +182,17 @@ function show() {
   const done = position.value === position.max
   const raw = source.slice(0, length)
   const visible = body.slice(0, Math.max(0, length - lead.length - 2))
-  const matched = closed && length >= end
-  target = matched ? length - 4 : done ? length : Math.min(length, lead.length)
+  if (preview) {
+    preview.advance(raw, done)
+    strongStart = preview.strongStart
+    strongEnd = preview.strongEnd
+    target = characters.length
+  } else {
+    strongStart = closed && length >= end ? lead.length : Infinity
+    strongEnd = strongStart + body.length
+    target = strongStart < Infinity ? length - 4 : done ? length : Math.min(length, lead.length)
+  }
+  const matched = strongStart < Infinity
   document.querySelector("pre").textContent = raw
   select("elapsed").textContent = (length / speed.value).toFixed(1) + " / " + (source.length / speed.value).toFixed(1) + " 秒"
   select("status").textContent = done ? "已定稿" : matched ? "已闭合" : length <= lead.length ? "正在接收正文" : "尚未闭合"
@@ -216,8 +227,10 @@ function reset() {
   closed = sample.value === "long" || sample.value === "short"
   if (closed && body.endsWith("。")) body = body.slice(0, -1)
   source = lead + "**" + body + (closed ? "**。" + ending : "")
-  const finalText = closed ? lead + body + "。" + ending : source
-  characters = Array.from(segmenter.segment(finalText), part => part.segment)
+  if (!live) {
+    const finalText = closed ? lead + body + "。" + ending : source
+    characters = Array.from(segmenter.segment(finalText), part => part.segment)
+  }
   end = lead.length + body.length + 4
   position.max = source.length + (closed ? 0 : 1)
   position.value = starsOnly ? 2 : 0
@@ -225,6 +238,11 @@ function reset() {
 }
 
 function seek() {
+  if (live) {
+    preview?.dispose()
+    preview = new live.StrongPreview(source.length, segmenter)
+    characters = preview.characters
+  }
   received = Number(position.value)
   credit = shown = 0
   bold = undefined

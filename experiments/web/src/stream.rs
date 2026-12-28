@@ -34,6 +34,10 @@ impl Session {
         output
     }
 
+    pub fn stable_end(&self) -> usize {
+        self.stream.stable_end()
+    }
+
     pub fn finish(self) -> Vec<u32> {
         let mut output = vec![];
         self.stream.finish(|event| encode(&mut output, event));

@@ -2,6 +2,7 @@
 
 - 完整解析用 markdown 默认 GFM 配置，对照原生与 Chrome 的 HTML 输出。浏览器分段解码后拼回全文，样本见 `serve.mjs`。
 - [追加原型](../append/README.md)在浏览器内通过 Wasm 会话消费增量文本，按 UTF-8 字节区间返回事件。[测试](stream.js)遍历双片切分和逐字节输入，独立校验预期事件、闭合时机与定稿前的引用修订。类型声明见 `target/web/blunt_web_check.d.ts`。
+- 首页的流式预览链接使用相同的[预览页](../preview/index.html)，由 [Wasm 适配器](preview.js)按稳定边界和加粗事件排入文字。直接打开 HTML 可对照原先的模拟逻辑。适配器限于示例中的单处加粗，回拖进度时重新建立会话。
 
 ## 复现
 
