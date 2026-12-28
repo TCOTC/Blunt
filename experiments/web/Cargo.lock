@@ -10,6 +10,7 @@ version = "0.1.0"
 name = "blunt-emphasis"
 version = "0.1.0"
 dependencies = [
+ "memchr",
  "unicode-general-category",
 ]
 
@@ -43,6 +44,12 @@ checksum = "a5cab8f2cadc416a82d2e783a1946388b31654d391d1c7d92cc1f03e295b1deb"
 dependencies = [
  "unicode-id",
 ]
+
+[[package]]
+name = "memchr"
+version = "2.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "once_cell"

@@ -158,6 +158,7 @@ version = "0.1.0"
 name = "blunt-emphasis"
 version = "0.1.0"
 dependencies = [
+ "memchr",
  "unicode-general-category",
 ]
 

@@ -5,4 +5,5 @@ edition = "2024"
 publish = false
 
 [dependencies]
+memchr = "2"
 unicode-general-category = "1.1.0"

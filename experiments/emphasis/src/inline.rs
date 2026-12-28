@@ -108,13 +108,23 @@ impl Inline {
                 self.ticks = 1;
                 continue;
             }
-            let len = rest.find(['`', '\\']).unwrap_or(rest.len());
+            let len = if rest.len() < 16 {
+                rest.as_bytes()
+                    .iter()
+                    .position(|&b| matches!(b, b'`' | b'\\'))
+            } else {
+                memchr::memchr2(b'`', b'\\', rest.as_bytes())
+            }
+            .unwrap_or(rest.len());
             if len != 0 {
                 self.emphasis
                     .push_runs(&rest[..len], |pair| emit(Event::Emphasis(pair)));
                 self.cursor += len;
-                continue;
+                if len == rest.len() {
+                    return;
+                }
             }
+            let rest = &rest[len..];
             let marker = rest.as_bytes()[0] as char;
             if self.emphasis.pending != 0 {
                 self.emphasis
