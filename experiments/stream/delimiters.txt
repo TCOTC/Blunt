@@ -1,0 +1,7 @@
+engine,trials,final_strong,lost_pair,lost_first,lost_run
+cmark,14040,7524,5112,4896,0
+markdown-it,14040,7524,5112,4896,0
+cjk,14040,9240,4449,4392,0
+markdown-rs,14040,7524,5112,4896,0
+["**文***字**","<p><strong>文</strong><em>字</em>*</p>","<p><strong>文</strong><em>字</em>*</p>","<p><strong>文</strong><em>字</em>*</p>","<p><strong>文</strong>*字**</p>"]
+["**文****字**","<p><strong>文****字</strong></p>","<p><strong>文****字</strong></p>","<p><strong>文****字</strong></p>","<p><strong>文****字</strong></p>"]

@@ -8,7 +8,10 @@
   "devDependencies": {
     "@lezer/common": "1.5.7",
     "@lezer/markdown": "1.8.3",
+    "@types/markdown-it": "14.2.0",
     "@types/node": "26.6.12",
+    "markdown-it": "15.2.2",
+    "markdown-it-cjk-friendly": "3.0.0",
     "remend": "1.5.3",
     "streaming-markdown": "0.2.15",
     "typescript": "7.1.2"
