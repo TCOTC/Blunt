@@ -2,6 +2,6 @@
 
 [预览策略](Streaming.md)已确认。[追加原型](../experiments/append/README.md)提供稳定前缀，[浏览器预览](../experiments/web/README.md)已接入 Wasm 事件。Chrome 逐位置核对短语、长句、未闭合及孤立星号通过。长句等待配对时仍会停顿。
 
-[标记对照](../experiments/stream/Delimiters.md)复现连续星号使固定等待长度失效。[独立配对试验](../experiments/emphasis/README.md)验证嵌套星号与稳定边界，暂用分类索引，预览仍沿用先前的双星号试验规则。
+[独立配对试验](../experiments/emphasis/README.md)使用分类索引和紧凑栈，原生与 Wasm 共享[中日韩分类表](../experiments/stream/Cjk.md)，嵌套事件与边界已对照。预览仍沿用双星号试验规则。复测见[入口](../README.md)。
 
-[中日韩分类表](../experiments/stream/Cjk.md)通过 JS 语义对照，构建时生成。下一步在原生与 Wasm 配对试验中对照同一分类表，测量紧凑栈布局、峰值内存及集中闭合的事件传输。后续验证后置定义、取消及断流，区分解析、排队、绘制和 [Ortok 写入](../experiments/ortok/README.md)的成本。
+[Ortok 混合格式定稿](../experiments/ortok/README.md)已用真实内存模型验证，密集格式下写入路径占主要成本。下一步隔离模型写入与行投影，比较直接提交及剪贴板路径，核查峰值内存。语法研究继续处理转义、代码跨度、后置定义及取消和断流。
