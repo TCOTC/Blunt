@@ -2,4 +2,6 @@
 
 [预览策略](Streaming.md)已确认。[追加原型](../experiments/append/README.md)提供稳定前缀，[浏览器预览](../experiments/web/README.md)已接入 Wasm 事件。Chrome 逐位置核对短语、长句、未闭合及孤立星号通过。长句等待配对时仍会停顿。
 
-围栏起止事件可提前放行代码。浏览器预览采用空事件返回空值。[强调对照](../experiments/stream/emphasis.mjs)复现中文标点、跨行、相邻标记的改判。下一步对照 cmark、markdown-it 和中文友好规则，评估语义差异、所需后文及等待代价。后续验证后置定义、取消及断流，区分解析、排队、绘制和 [Ortok 写入](../experiments/ortok/README.md)的成本。
+[标记对照](../experiments/stream/Delimiters.md)复现连续星号使固定等待长度失效。[独立配对试验](../experiments/emphasis/README.md)验证嵌套星号与稳定边界，暂用分类索引，预览仍沿用先前的双星号试验规则。
+
+下一步评估中日韩规则的影响范围和分类成本，测量紧凑栈布局、峰值内存及集中闭合的事件传输。后续验证后置定义、取消及断流，区分解析、排队、绘制和 [Ortok 写入](../experiments/ortok/README.md)的成本。
