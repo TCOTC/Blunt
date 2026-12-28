@@ -86,6 +86,10 @@ const links = {
   inline: "见[文档](doc.md)。",
   late: "见[文档][id]。\n\n[id]: doc.md",
 }
+const definitions = ["见[文档][1]。", "见[1][]。", "见[1]。"].flatMap(text => [
+  text + "\n\n[1]: doc.md",
+  "[1]: doc.md\n\n" + text,
+])
 
 const incomplete = "这里是**重点"
 equal(remend(incomplete), incomplete + "**")
@@ -96,7 +100,7 @@ deepStrictEqual(trace([incomplete]), [
   ["open", smd.PARAGRAPH], ["text", "这里是"], ["open", smd.STRONG_AST], ["text", "重点"],
 ])
 
-for (const sample of [...Object.values(links), "中文**加粗**🌏", "```ts\nconst x = 1\n```", "名称 | 结果\n--- | ---"]) {
+for (const sample of [...Object.values(links), ...definitions, "中文**加粗**🌏", "```ts\nconst x = 1\n```", "名称 | 结果\n--- | ---"]) {
   const whole = trace([sample])
   const chars = [...sample]
   deepStrictEqual(trace(chars), whole, sample)
@@ -132,6 +136,7 @@ if (process.argv.includes("--verify")) {
   const expected = readFileSync(new URL("reads.csv", import.meta.url), "utf8")
   equal(csv, expected.replaceAll("\r\n", "\n").trimEnd())
   equal(hrefCount(links.late), 0)
+  for (const sample of definitions) equal(hrefCount(sample), 0, sample)
   console.log("Recorded observations reproduced")
 } else {
   console.log(csv)

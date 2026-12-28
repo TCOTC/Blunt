@@ -5,7 +5,7 @@
 问题是复用语法树能否减少已输入正文的重复读取。若相同前缀的正文读取量与从头解析相同，该样本即为反例。
 
 - [Lezer Markdown](https://code.haverbeke.berlin/lezer/markdown/src/commit/cf3779e7578855184944dcabb427b4142648ce38/src/markdown.ts) 的 `FragmentCursor` 向前查找空行，按块复用。短段落可跳过，单个长段落、软换行段落与未闭合围栏的正文读取量等于从头解析。围栏内加入空行能缩短回查，正文仍被重读。
-- [streaming-markdown](https://github.com/thetarnav/streaming-markdown/blob/5c331f58870b9f823c9384b76b23c9ff7596a9a4/smd.js) 的 `parser_write` 续用状态。样本合并相邻文本后，整段、逐码点与各处切成两片的事件一致。内联链接发出目标地址，后置定义样本未发出该地址。分片一致性和语法覆盖须分开验收。
+- [streaming-markdown](https://github.com/thetarnav/streaming-markdown/blob/5c331f58870b9f823c9384b76b23c9ff7596a9a4/smd.js) 的 `parser_write` 续用状态。样本合并相邻文本后，整段、逐码点与各处切成两片的事件一致。内联链接发出目标地址。完整、折叠和简写引用的前置与后置定义样本中，目标地址事件数均为零。分片一致性和语法覆盖须分开验收。
 
 ## 源码对照
 
