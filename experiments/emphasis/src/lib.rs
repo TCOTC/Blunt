@@ -1,6 +1,7 @@
 use unicode_general_category::{GeneralCategory, get_general_category};
 
 mod cjk;
+pub mod inline;
 pub mod styled;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -18,7 +19,7 @@ pub struct PairRun {
 }
 
 impl PairRun {
-    fn expand(self, mut emit: impl FnMut(Mark)) {
+    pub fn expand(self, mut emit: impl FnMut(Mark)) {
         let mut consumed = 0;
         while consumed < self.len {
             let width = 2.min(self.len - consumed);

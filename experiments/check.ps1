@@ -20,16 +20,15 @@ try {
     if ($Ortok) {
         cargo test --locked --release --example commit
     }
-    if ($References) {
-        Set-Location -LiteralPath (Join-Path $PSScriptRoot 'emphasis')
-        cargo test --locked --release --test paragraph -- --ignored
-    }
-
     Set-Location -LiteralPath (Join-Path $PSScriptRoot 'web')
     cargo build --locked --release
     cargo clippy --locked --release --lib --target wasm32-unknown-unknown -- -D warnings
     cargo build --locked --release --lib --target wasm32-unknown-unknown
     wasm-bindgen --target web --out-dir target/web target/wasm32-unknown-unknown/release/blunt_web_check.wasm
+    if ($References) {
+        Set-Location -LiteralPath (Join-Path $PSScriptRoot 'emphasis')
+        cargo test --locked --release --test paragraph --test inline -- --ignored
+    }
 
     Set-Location -LiteralPath (Join-Path $PSScriptRoot 'stream')
     pnpm check
