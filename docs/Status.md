@@ -8,4 +8,6 @@
 
 [行内屏蔽试验](../experiments/emphasis/Inline.md)已核对转义、晚到的反引号与强调。Wasm 按需读取与原生轨迹一致，字节中断续传与取消释放通过。外层失配会集中产生结束事件。
 
-[引用修订](../experiments/web/Revisions.md)用 Rust 与 Wasm 验证按段合并，密集命中时全文重算更快。[分片状态组合](../experiments/emphasis/Transitions.md)已核对转义和计数，优先研究长段反复编辑。下一步在真实编辑轨迹复测，并验证集中修订的显示成本与取消策略。
+[分片状态组合](../experiments/emphasis/Transitions.md)已在 [Ortok 输入轨迹](../experiments/ortok/Typing.md)复测，局部查询优先保留固定内存方案。跨位置改写与稀疏格式提交的尾延迟待查。
+
+[引用修订](../experiments/web/Revisions.md)用 Rust 与 Wasm 验证按段合并，密集命中时全文重算更快。下一步验证集中修订的显示成本与取消策略。

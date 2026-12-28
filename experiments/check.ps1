@@ -18,7 +18,7 @@ try {
         cargo test --locked --release
     }
     if ($Ortok) {
-        cargo test --locked --release --example commit
+        cargo test --locked --release --example commit --example typing
     }
     Set-Location -LiteralPath (Join-Path $PSScriptRoot 'web')
     cargo build --locked --release
