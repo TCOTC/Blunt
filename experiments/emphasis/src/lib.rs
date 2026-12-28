@@ -3,6 +3,7 @@ use unicode_general_category::{GeneralCategory, get_general_category};
 mod cjk;
 pub mod inline;
 pub mod styled;
+pub mod transitions;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Mark {
