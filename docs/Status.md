@@ -1,5 +1,5 @@
 # 当前进度
 
-用户已选定[等待确认后渐显](Streaming.md)。[预览页](../experiments/preview/index.html)已在 Chrome 核对长句、短语、未闭合和孤立双星号。页面使用预设样本。[浏览器增量](../experiments/web/README.md)与 [Ortok 模型实验](../experiments/ortok/README.md)分别验证有限语法路径。
+[预览页](../experiments/preview/index.html)已在 Chrome 验证短语、长句、未闭合、孤立星号和暂停。用户选择的[预览策略](Streaming.md)通过已确认文字调节节奏。长时间未消歧时仍会停顿。
 
-下一步研究解析器如何通知界面可稳定显示的范围，覆盖跨行、不等长配对、后置定义与结束信号。分开测量等待与绘制开销。
+下一步将模拟输入替换为[浏览器增量事件](../experiments/web/README.md)。研究稳定显示边界、跨行、不等长配对与后置定义，区分解析、排队、绘制和 [Ortok 写入](../experiments/ortok/README.md)的成本。

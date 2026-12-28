@@ -40,8 +40,8 @@ pre { white-space: pre-wrap; background: #e7ece9; padding: 12px; border-radius: 
   <header><h1>等待闭合的时间</h1><small>Blunt　/　流式预览实验</small></header>
   <div class="controls">
     <select id="sample" aria-label="示例">
-      <option value="long">长句后闭合</option>
       <option value="short">短语后闭合</option>
+      <option value="long">长句后闭合</option>
       <option value="open">结束时仍未闭合</option>
       <option value="stars">只有两个星号</option>
     </select>
@@ -63,7 +63,7 @@ pre { white-space: pre-wrap; background: #e7ece9; padding: 12px; border-radius: 
   </details>
   <details><summary>查看当前原文与实验说明</summary>
     <pre></pre>
-    以固定速度逐字符模拟同一段 AI 输出。此处只演示一个双星号跨度，等待时间由分片到达时间决定，与解析器运行时间分开计算。
+    按所选速度模拟接收。预览保留少量已确认文字，在语法未确定时继续显示。积压增多时加速，生成结束后尽快显示余下内容。
   </details>
 </main>
 <script type="module">
@@ -79,9 +79,9 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
 const segmenter = new Intl.Segmenter("zh", { granularity: "grapheme" })
 const long = "当模型正在生成一段很长的解释时，读者最先关心的往往是下一句话写了什么。即使我们还不能判断这段话是否需要加粗，文字本身也已经到了。"
 const ending = "接下来再看一个例子。"
-let timer
+let timer, lastTick, received, credit, finishRate
 let lead, body, source, end, closed
-let revealTimer, started, duration, first, bold
+let bold
 let shown = 0, target = 0
 let characters
 
@@ -112,60 +112,74 @@ function appendConfirmed(until, animate) {
   }
 }
 
-function reveal() {
-  revealTimer = undefined
-  const progress = Math.min(1, (performance.now() - started) / duration)
-  appendConfirmed(first + Math.ceil((target - first) * progress), true)
-  if (shown < target) revealTimer = setTimeout(reveal, 16)
+function displayRate(pending, inputRate) {
+  const reserve = Math.max(4, Math.min(12, Math.ceil(inputRate * 0.5)))
+  const pace = inputRate * (0.55 + 0.45 * Math.min(1, pending / reserve))
+  return pace + Math.max(0, pending - reserve) / 0.38
 }
 
-function updateConfirmed(length, matched, done, seek) {
-  target = matched ? length - 4 : done ? length : Math.min(length, lead.length)
-  if (seek || target < shown || reducedMotion.matches) {
-    clearTimeout(revealTimer)
-    revealTimer = undefined
-    if (seek || target < shown) {
-      confirmed.replaceChildren()
-      bold = undefined
-      shown = 0
-    }
-    appendConfirmed(target, false)
-  } else if (shown < target && revealTimer === undefined) {
-    first = shown
-    started = performance.now()
-    duration = Math.min(480, (target - shown) * 24)
-    revealTimer = setTimeout(reveal, 16)
+function tick() {
+  const now = performance.now()
+  const seconds = (now - lastTick) / 1000
+  lastTick = now
+  const inputRate = Number(speed.value)
+  received = Math.min(Number(position.max), received + seconds * inputRate)
+  const advanced = Math.floor(received) !== Number(position.value)
+  if (advanced) {
+    position.value = Math.floor(received)
+    show()
   }
+  const done = position.value === position.max
+  const pending = target - shown
+  if (pending > 0) {
+    if (done && !finishRate) finishRate = Math.max(inputRate, 24, pending / 0.26)
+    credit += seconds * (finishRate || displayRate(pending, inputRate))
+    const count = Math.min(pending, Math.floor(credit))
+    if (count) {
+      appendConfirmed(shown + count, !reducedMotion.matches)
+      credit -= count
+    }
+  }
+  if (shown === target) credit = 0
+  if (done && shown === target) {
+    document.body.classList.add("done")
+    pause()
+  }
+  if (advanced || target - shown !== pending) updateDelay()
 }
 
 function pause() {
   clearInterval(timer)
   timer = undefined
-  play.textContent = position.value === position.max ? "重播" : "播放"
+  play.textContent = position.value === position.max && shown === target ? "重播" : "播放"
 }
 
-function show(seek = false) {
+function updateDelay() {
+  const held = Math.max(0, Math.min(+position.value, source.length) - lead.length)
+  const waiting = target === lead.length && held > 0 && position.value !== position.max
+  const buffered = target - shown
+  const info = []
+  if (buffered) info.push("待显示 " + buffered + " 字")
+  if (waiting) info.push("等待确认 " + held + " 字符")
+  select("delay").textContent = info.join(" · ") || (shown ? "已同步" : "等待输入")
+}
+
+function show() {
   const length = Math.min(+position.value, source.length)
   const done = position.value === position.max
   const raw = source.slice(0, length)
   const visible = body.slice(0, Math.max(0, length - lead.length - 2))
   const matched = closed && length >= end
-  document.body.classList.toggle("done", done)
+  target = matched ? length - 4 : done ? length : Math.min(length, lead.length)
   document.querySelector("pre").textContent = raw
   select("elapsed").textContent = (length / speed.value).toFixed(1) + " / " + (source.length / speed.value).toFixed(1) + " 秒"
   select("status").textContent = done ? "已定稿" : matched ? "已闭合" : length <= lead.length ? "正在接收正文" : "尚未闭合"
-  const waiting = !done && !matched && visible.length > 0
-  select("delay").textContent = waiting ? "已暂存 " + visible.length + " 字，首字等待 " + ((length - lead.length - 3) / speed.value).toFixed(1) + " 秒" : "已显示全部正文"
   const starsOnly = sample.value === "stars"
   if (starsOnly) {
     select("elapsed").textContent = length + " / 2 字符"
     select("status").textContent = done ? "已定稿 · 两个星号保留为原文" : ["等待输入", "已收到 *", "已收到 ** · 等待后续内容"][length]
-    select("delay").textContent = done ? "显示原文" : length ? "暂存标记" : "等待输入"
   }
-  updateConfirmed(length, matched, done, seek)
   if (compare.open) showAlternatives(raw, visible, matched, done, starsOnly)
-  if (done) pause()
-  else if (timer === undefined) play.textContent = "播放"
 }
 
 function showAlternatives(raw, visible, matched, done, starsOnly) {
@@ -186,7 +200,7 @@ function showAlternatives(raw, visible, matched, done, starsOnly) {
 
 function reset() {
   const starsOnly = sample.value === "stars"
-  lead = starsOnly ? "" : "要记住的是，"
+  lead = starsOnly ? "" : "关于阅读习惯，我想分享这样一个建议。"
   body = starsOnly ? "" : sample.value === "short" ? "先看正文" : long
   closed = sample.value === "long" || sample.value === "short"
   if (closed && body.endsWith("。")) body = body.slice(0, -1)
@@ -195,27 +209,45 @@ function reset() {
   characters = Array.from(segmenter.segment(finalText), part => part.segment)
   end = lead.length + body.length + 4
   position.max = source.length + (closed ? 0 : 1)
-  position.value = lead.length + 2 + Math.ceil(body.length / 2)
+  position.value = starsOnly ? 2 : 0
+  seek()
+}
+
+function seek() {
+  received = Number(position.value)
+  credit = finishRate = shown = 0
+  bold = undefined
+  confirmed.replaceChildren()
+  show()
+  appendConfirmed(target, false)
+  document.body.classList.toggle("done", position.value === position.max)
+  updateDelay()
   pause()
-  show(true)
 }
 
 function start() {
-  if (position.value === position.max) {
-    position.value = 0
-    show(true)
-  }
+  lastTick = performance.now()
   play.textContent = "暂停"
-  timer = setInterval(() => { position.stepUp(); show() }, 1000 / speed.value)
+  timer = setInterval(tick, 16)
 }
-play.onclick = () => timer === undefined ? start() : pause()
-select("finish").onclick = () => {position.value = position.max; show()}
-sample.onchange = reset
-speed.onchange = () => {
-  if (timer !== undefined) { pause(); start() }
+play.onclick = () => {
+  if (timer !== undefined) return pause()
+  if (position.value === position.max && shown === target) {
+    position.value = 0
+    seek()
+  }
+  start()
+}
+select("finish").onclick = () => {
+  if (position.value === position.max && shown === target) return
+  position.value = position.max
+  received = Number(position.max)
   show()
+  if (timer === undefined) start()
 }
-position.oninput = () => { pause(); show(true) }
+sample.onchange = reset
+speed.onchange = show
+position.oninput = seek
 compare.ontoggle = () => show()
 reset()
 </script>
