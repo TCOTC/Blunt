@@ -20,6 +20,9 @@ importers:
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
+      get-east-asian-width:
+        specifier: 1.7.0
+        version: 1.7.0
       markdown-it:
         specifier: 15.2.2
         version: 15.2.2

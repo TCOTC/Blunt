@@ -3,13 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "tsc && node check.ts --verify"
+    "check": "tsc && node check.ts --verify",
+    "check:references": "node emphasis.mjs && node delimiters.mjs --verify && node build-classes.mjs && node cjk.mjs --verify --unicode"
   },
   "devDependencies": {
     "@lezer/common": "1.5.7",
     "@lezer/markdown": "1.8.3",
     "@types/markdown-it": "14.2.0",
     "@types/node": "26.6.12",
+    "get-east-asian-width": "1.7.0",
     "markdown-it": "15.2.2",
     "markdown-it-cjk-friendly": "3.0.0",
     "remend": "1.5.3",
