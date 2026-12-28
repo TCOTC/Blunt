@@ -1,0 +1,653 @@
+case,section,forward,reverse,stable
+1,"Tabs",exact,exact,true
+2,"Tabs",exact,exact,true
+3,"Tabs",exact,exact,true
+4,"Tabs",exact,exact,true
+5,"Tabs",exact,exact,true
+6,"Tabs",exact,exact,true
+7,"Tabs",exact,exact,true
+8,"Tabs",exact,exact,true
+9,"Tabs",exact,exact,true
+10,"Tabs",exact,exact,true
+11,"Tabs",exact,exact,true
+12,"Backslash escapes",dom,dom,true
+13,"Backslash escapes",exact,whitespace,true
+14,"Backslash escapes",dom,whitespace,true
+15,"Backslash escapes",exact,exact,true
+16,"Backslash escapes",exact,exact,true
+17,"Backslash escapes",exact,exact,true
+18,"Backslash escapes",exact,exact,true
+19,"Backslash escapes",exact,exact,true
+20,"Backslash escapes",exact,exact,true
+21,"Backslash escapes",different,different,true
+22,"Backslash escapes",exact,exact,true
+23,"Backslash escapes",exact,exact,true
+24,"Backslash escapes",exact,exact,true
+25,"Entity and numeric character references",exact,whitespace,true
+26,"Entity and numeric character references",exact,exact,true
+27,"Entity and numeric character references",dom,dom,true
+28,"Entity and numeric character references",exact,whitespace,true
+29,"Entity and numeric character references",exact,exact,true
+30,"Entity and numeric character references",exact,exact,true
+31,"Entity and numeric character references",different,different,true
+32,"Entity and numeric character references",exact,exact,true
+33,"Entity and numeric character references",exact,exact,true
+34,"Entity and numeric character references",exact,exact,true
+35,"Entity and numeric character references",exact,exact,true
+36,"Entity and numeric character references",exact,exact,true
+37,"Entity and numeric character references",exact,whitespace,true
+38,"Entity and numeric character references",exact,exact,true
+39,"Entity and numeric character references",exact,whitespace,true
+40,"Entity and numeric character references",exact,different,true
+41,"Entity and numeric character references",dom,dom,true
+42,"Precedence",exact,exact,true
+43,"Thematic breaks",exact,exact,true
+44,"Thematic breaks",exact,exact,true
+45,"Thematic breaks",exact,exact,true
+46,"Thematic breaks",exact,whitespace,true
+47,"Thematic breaks",exact,exact,true
+48,"Thematic breaks",exact,exact,true
+49,"Thematic breaks",exact,whitespace,true
+50,"Thematic breaks",exact,exact,true
+51,"Thematic breaks",exact,exact,true
+52,"Thematic breaks",exact,exact,true
+53,"Thematic breaks",exact,exact,true
+54,"Thematic breaks",exact,exact,true
+55,"Thematic breaks",exact,exact,true
+56,"Thematic breaks",exact,exact,true
+57,"Thematic breaks",exact,exact,true
+58,"Thematic breaks",exact,exact,true
+59,"Thematic breaks",exact,exact,true
+60,"Thematic breaks",exact,exact,true
+61,"Thematic breaks",exact,exact,true
+62,"ATX headings",exact,exact,true
+63,"ATX headings",exact,exact,true
+64,"ATX headings",exact,exact,true
+65,"ATX headings",exact,exact,true
+66,"ATX headings",exact,exact,true
+67,"ATX headings",exact,exact,true
+68,"ATX headings",exact,exact,true
+69,"ATX headings",exact,exact,true
+70,"ATX headings",exact,whitespace,true
+71,"ATX headings",exact,exact,true
+72,"ATX headings",exact,exact,true
+73,"ATX headings",exact,exact,true
+74,"ATX headings",exact,exact,true
+75,"ATX headings",exact,exact,true
+76,"ATX headings",exact,exact,true
+77,"ATX headings",exact,exact,true
+78,"ATX headings",exact,exact,true
+79,"ATX headings",exact,exact,true
+80,"Setext headings",exact,exact,true
+81,"Setext headings",exact,whitespace,true
+82,"Setext headings",exact,whitespace,true
+83,"Setext headings",exact,exact,true
+84,"Setext headings",exact,exact,true
+85,"Setext headings",exact,exact,true
+86,"Setext headings",exact,exact,true
+87,"Setext headings",exact,whitespace,true
+88,"Setext headings",exact,whitespace,true
+89,"Setext headings",exact,exact,true
+90,"Setext headings",exact,exact,true
+91,"Setext headings",dom,dom,true
+92,"Setext headings",exact,exact,true
+93,"Setext headings",exact,whitespace,true
+94,"Setext headings",exact,exact,true
+95,"Setext headings",exact,whitespace,true
+96,"Setext headings",exact,exact,true
+97,"Setext headings",exact,exact,true
+98,"Setext headings",exact,exact,true
+99,"Setext headings",exact,exact,true
+100,"Setext headings",exact,exact,true
+101,"Setext headings",exact,exact,true
+102,"Setext headings",exact,exact,true
+103,"Setext headings",exact,exact,true
+104,"Setext headings",exact,whitespace,true
+105,"Setext headings",exact,whitespace,true
+106,"Setext headings",exact,whitespace,true
+107,"Indented code blocks",exact,exact,true
+108,"Indented code blocks",exact,exact,true
+109,"Indented code blocks",exact,exact,true
+110,"Indented code blocks",exact,exact,true
+111,"Indented code blocks",exact,exact,true
+112,"Indented code blocks",exact,exact,true
+113,"Indented code blocks",exact,whitespace,true
+114,"Indented code blocks",exact,exact,true
+115,"Indented code blocks",exact,exact,true
+116,"Indented code blocks",exact,exact,true
+117,"Indented code blocks",exact,exact,true
+118,"Indented code blocks",exact,exact,true
+119,"Fenced code blocks",exact,exact,true
+120,"Fenced code blocks",exact,exact,true
+121,"Fenced code blocks",exact,exact,true
+122,"Fenced code blocks",exact,exact,true
+123,"Fenced code blocks",exact,exact,true
+124,"Fenced code blocks",exact,exact,true
+125,"Fenced code blocks",exact,exact,true
+126,"Fenced code blocks",exact,exact,true
+127,"Fenced code blocks",exact,exact,true
+128,"Fenced code blocks",exact,exact,true
+129,"Fenced code blocks",exact,exact,true
+130,"Fenced code blocks",exact,exact,true
+131,"Fenced code blocks",exact,exact,true
+132,"Fenced code blocks",exact,exact,true
+133,"Fenced code blocks",exact,exact,true
+134,"Fenced code blocks",exact,exact,true
+135,"Fenced code blocks",exact,exact,true
+136,"Fenced code blocks",exact,exact,true
+137,"Fenced code blocks",exact,exact,true
+138,"Fenced code blocks",exact,whitespace,true
+139,"Fenced code blocks",exact,exact,true
+140,"Fenced code blocks",exact,exact,true
+141,"Fenced code blocks",exact,exact,true
+142,"Fenced code blocks",exact,exact,true
+143,"Fenced code blocks",exact,exact,true
+144,"Fenced code blocks",exact,exact,true
+145,"Fenced code blocks",exact,whitespace,true
+146,"Fenced code blocks",exact,exact,true
+147,"Fenced code blocks",exact,exact,true
+148,"HTML blocks",different,unsupported,false
+149,"HTML blocks",different,unsupported,false
+150,"HTML blocks",different,unsupported,false
+151,"HTML blocks",different,different,true
+152,"HTML blocks",different,different,true
+153,"HTML blocks",different,different,true
+154,"HTML blocks",different,different,true
+155,"HTML blocks",different,different,true
+156,"HTML blocks",different,dom,true
+157,"HTML blocks",different,dom,true
+158,"HTML blocks",different,dom,true
+159,"HTML blocks",different,different,true
+160,"HTML blocks",different,unsupported,false
+161,"HTML blocks",different,different,true
+162,"HTML blocks",different,different,true
+163,"HTML blocks",different,unsupported,false
+164,"HTML blocks",different,different,true
+165,"HTML blocks",different,different,true
+166,"HTML blocks",different,different,true
+167,"HTML blocks",different,unsupported,false
+168,"HTML blocks",different,exact,true
+169,"HTML blocks",different,different,true
+170,"HTML blocks",different,different,true
+171,"HTML blocks",different,unsupported,false
+172,"HTML blocks",different,different,true
+173,"HTML blocks",different,different,true
+174,"HTML blocks",different,different,true
+175,"HTML blocks",different,different,true
+176,"HTML blocks",different,different,true
+177,"HTML blocks",different,different,true
+178,"HTML blocks",different,different,true
+179,"HTML blocks",different,different,true
+180,"HTML blocks",different,different,true
+181,"HTML blocks",different,different,true
+182,"HTML blocks",different,different,true
+183,"HTML blocks",different,different,true
+184,"HTML blocks",different,different,true
+185,"HTML blocks",different,different,true
+186,"HTML blocks",different,different,true
+187,"HTML blocks",different,different,true
+188,"HTML blocks",different,different,true
+189,"HTML blocks",different,different,true
+190,"HTML blocks",different,unsupported,false
+191,"HTML blocks",different,unsupported,false
+192,"Link reference definitions",exact,exact,true
+193,"Link reference definitions",exact,exact,true
+194,"Link reference definitions",exact,exact,true
+195,"Link reference definitions",exact,exact,true
+196,"Link reference definitions",exact,exact,true
+197,"Link reference definitions",exact,exact,true
+198,"Link reference definitions",exact,exact,true
+199,"Link reference definitions",exact,exact,true
+200,"Link reference definitions",exact,exact,true
+201,"Link reference definitions",different,unsupported,false
+202,"Link reference definitions",exact,exact,true
+203,"Link reference definitions",exact,exact,true
+204,"Link reference definitions",exact,exact,true
+205,"Link reference definitions",exact,exact,true
+206,"Link reference definitions",exact,exact,true
+207,"Link reference definitions",exact,exact,true
+208,"Link reference definitions",exact,exact,true
+209,"Link reference definitions",dom,dom,true
+210,"Link reference definitions",dom,dom,true
+211,"Link reference definitions",dom,dom,true
+212,"Link reference definitions",exact,exact,true
+213,"Link reference definitions",exact,whitespace,true
+214,"Link reference definitions",exact,exact,true
+215,"Link reference definitions",exact,exact,true
+216,"Link reference definitions",exact,whitespace,true
+217,"Link reference definitions",exact,whitespace,true
+218,"Link reference definitions",exact,different,true
+219,"Paragraphs",exact,exact,true
+220,"Paragraphs",exact,whitespace,true
+221,"Paragraphs",exact,exact,true
+222,"Paragraphs",exact,whitespace,true
+223,"Paragraphs",exact,whitespace,true
+224,"Paragraphs",exact,whitespace,true
+225,"Paragraphs",exact,exact,true
+226,"Paragraphs",exact,exact,true
+227,"Blank lines",exact,exact,true
+228,"Block quotes",exact,whitespace,true
+229,"Block quotes",exact,whitespace,true
+230,"Block quotes",exact,whitespace,true
+231,"Block quotes",exact,exact,true
+232,"Block quotes",exact,whitespace,true
+233,"Block quotes",exact,whitespace,true
+234,"Block quotes",exact,exact,true
+235,"Block quotes",exact,exact,true
+236,"Block quotes",exact,exact,true
+237,"Block quotes",exact,exact,true
+238,"Block quotes",exact,whitespace,true
+239,"Block quotes",exact,different,true
+240,"Block quotes",exact,different,true
+241,"Block quotes",exact,exact,true
+242,"Block quotes",exact,exact,true
+243,"Block quotes",exact,whitespace,true
+244,"Block quotes",exact,exact,true
+245,"Block quotes",exact,exact,true
+246,"Block quotes",exact,exact,true
+247,"Block quotes",exact,whitespace,true
+248,"Block quotes",exact,exact,true
+249,"Block quotes",exact,exact,true
+250,"Block quotes",exact,whitespace,true
+251,"Block quotes",exact,whitespace,true
+252,"Block quotes",exact,exact,true
+253,"List items",exact,whitespace,true
+254,"List items",exact,whitespace,true
+255,"List items",exact,exact,true
+256,"List items",exact,exact,true
+257,"List items",exact,exact,true
+258,"List items",exact,exact,true
+259,"List items",exact,exact,true
+260,"List items",exact,exact,true
+261,"List items",exact,exact,true
+262,"List items",exact,exact,true
+263,"List items",exact,exact,true
+264,"List items",exact,exact,true
+265,"List items",exact,exact,true
+266,"List items",exact,exact,true
+267,"List items",exact,exact,true
+268,"List items",exact,exact,true
+269,"List items",exact,exact,true
+270,"List items",exact,exact,true
+271,"List items",exact,exact,true
+272,"List items",exact,exact,true
+273,"List items",exact,exact,true
+274,"List items",exact,exact,true
+275,"List items",exact,exact,true
+276,"List items",exact,exact,true
+277,"List items",exact,exact,true
+278,"List items",exact,exact,true
+279,"List items",exact,exact,true
+280,"List items",exact,exact,true
+281,"List items",exact,exact,true
+282,"List items",exact,exact,true
+283,"List items",exact,exact,true
+284,"List items",exact,exact,true
+285,"List items",exact,whitespace,true
+286,"List items",exact,whitespace,true
+287,"List items",exact,whitespace,true
+288,"List items",exact,whitespace,true
+289,"List items",exact,exact,true
+290,"List items",exact,whitespace,true
+291,"List items",exact,whitespace,true
+292,"List items",exact,whitespace,true
+293,"List items",exact,whitespace,true
+294,"List items",exact,exact,true
+295,"List items",exact,exact,true
+296,"List items",exact,exact,true
+297,"List items",exact,exact,true
+298,"List items",exact,exact,true
+299,"List items",exact,exact,true
+300,"List items",exact,exact,true
+301,"Lists",exact,exact,true
+302,"Lists",exact,exact,true
+303,"Lists",exact,exact,true
+304,"Lists",exact,whitespace,true
+305,"Lists",exact,exact,true
+306,"Lists",exact,exact,true
+307,"Lists",exact,exact,true
+308,"Lists",different,different,true
+309,"Lists",different,different,true
+310,"Lists",exact,exact,true
+311,"Lists",exact,exact,true
+312,"Lists",exact,whitespace,true
+313,"Lists",exact,exact,true
+314,"Lists",exact,exact,true
+315,"Lists",exact,exact,true
+316,"Lists",exact,exact,true
+317,"Lists",exact,exact,true
+318,"Lists",exact,exact,true
+319,"Lists",exact,exact,true
+320,"Lists",exact,exact,true
+321,"Lists",exact,exact,true
+322,"Lists",exact,exact,true
+323,"Lists",exact,exact,true
+324,"Lists",exact,exact,true
+325,"Lists",exact,exact,true
+326,"Lists",exact,exact,true
+327,"Inlines",exact,exact,true
+328,"Code spans",exact,exact,true
+329,"Code spans",exact,exact,true
+330,"Code spans",exact,exact,true
+331,"Code spans",exact,exact,true
+332,"Code spans",exact,exact,true
+333,"Code spans",exact,exact,true
+334,"Code spans",exact,whitespace,true
+335,"Code spans",exact,exact,true
+336,"Code spans",exact,exact,true
+337,"Code spans",exact,exact,true
+338,"Code spans",exact,exact,true
+339,"Code spans",exact,exact,true
+340,"Code spans",exact,exact,true
+341,"Code spans",exact,exact,true
+342,"Code spans",exact,exact,true
+343,"Code spans",dom,dom,true
+344,"Code spans",different,different,true
+345,"Code spans",exact,exact,true
+346,"Code spans",exact,exact,true
+347,"Code spans",exact,exact,true
+348,"Code spans",exact,exact,true
+349,"Code spans",exact,exact,true
+350,"Emphasis and strong emphasis",exact,exact,true
+351,"Emphasis and strong emphasis",exact,exact,true
+352,"Emphasis and strong emphasis",dom,dom,true
+353,"Emphasis and strong emphasis",exact,exact,true
+354,"Emphasis and strong emphasis",exact,exact,true
+355,"Emphasis and strong emphasis",exact,exact,true
+356,"Emphasis and strong emphasis",exact,exact,true
+357,"Emphasis and strong emphasis",exact,exact,true
+358,"Emphasis and strong emphasis",exact,exact,true
+359,"Emphasis and strong emphasis",dom,dom,true
+360,"Emphasis and strong emphasis",exact,exact,true
+361,"Emphasis and strong emphasis",exact,exact,true
+362,"Emphasis and strong emphasis",exact,exact,true
+363,"Emphasis and strong emphasis",dom,dom,true
+364,"Emphasis and strong emphasis",exact,exact,true
+365,"Emphasis and strong emphasis",exact,exact,true
+366,"Emphasis and strong emphasis",exact,exact,true
+367,"Emphasis and strong emphasis",exact,whitespace,true
+368,"Emphasis and strong emphasis",exact,exact,true
+369,"Emphasis and strong emphasis",exact,exact,true
+370,"Emphasis and strong emphasis",exact,exact,true
+371,"Emphasis and strong emphasis",exact,exact,true
+372,"Emphasis and strong emphasis",exact,exact,true
+373,"Emphasis and strong emphasis",exact,exact,true
+374,"Emphasis and strong emphasis",exact,exact,true
+375,"Emphasis and strong emphasis",exact,exact,true
+376,"Emphasis and strong emphasis",exact,exact,true
+377,"Emphasis and strong emphasis",exact,exact,true
+378,"Emphasis and strong emphasis",exact,exact,true
+379,"Emphasis and strong emphasis",exact,exact,true
+380,"Emphasis and strong emphasis",dom,dom,true
+381,"Emphasis and strong emphasis",exact,exact,true
+382,"Emphasis and strong emphasis",exact,exact,true
+383,"Emphasis and strong emphasis",exact,exact,true
+384,"Emphasis and strong emphasis",exact,whitespace,true
+385,"Emphasis and strong emphasis",dom,dom,true
+386,"Emphasis and strong emphasis",exact,exact,true
+387,"Emphasis and strong emphasis",exact,exact,true
+388,"Emphasis and strong emphasis",exact,exact,true
+389,"Emphasis and strong emphasis",exact,exact,true
+390,"Emphasis and strong emphasis",exact,exact,true
+391,"Emphasis and strong emphasis",exact,exact,true
+392,"Emphasis and strong emphasis",exact,exact,true
+393,"Emphasis and strong emphasis",exact,exact,true
+394,"Emphasis and strong emphasis",exact,whitespace,true
+395,"Emphasis and strong emphasis",dom,dom,true
+396,"Emphasis and strong emphasis",exact,exact,true
+397,"Emphasis and strong emphasis",exact,exact,true
+398,"Emphasis and strong emphasis",exact,exact,true
+399,"Emphasis and strong emphasis",exact,exact,true
+400,"Emphasis and strong emphasis",exact,exact,true
+401,"Emphasis and strong emphasis",exact,exact,true
+402,"Emphasis and strong emphasis",exact,exact,true
+403,"Emphasis and strong emphasis",exact,exact,true
+404,"Emphasis and strong emphasis",exact,exact,true
+405,"Emphasis and strong emphasis",exact,whitespace,true
+406,"Emphasis and strong emphasis",exact,exact,true
+407,"Emphasis and strong emphasis",exact,exact,true
+408,"Emphasis and strong emphasis",exact,exact,true
+409,"Emphasis and strong emphasis",exact,exact,true
+410,"Emphasis and strong emphasis",exact,exact,true
+411,"Emphasis and strong emphasis",exact,exact,true
+412,"Emphasis and strong emphasis",exact,exact,true
+413,"Emphasis and strong emphasis",exact,exact,true
+414,"Emphasis and strong emphasis",exact,exact,true
+415,"Emphasis and strong emphasis",exact,exact,true
+416,"Emphasis and strong emphasis",exact,exact,true
+417,"Emphasis and strong emphasis",exact,exact,true
+418,"Emphasis and strong emphasis",exact,exact,true
+419,"Emphasis and strong emphasis",exact,exact,true
+420,"Emphasis and strong emphasis",exact,exact,true
+421,"Emphasis and strong emphasis",exact,exact,true
+422,"Emphasis and strong emphasis",exact,exact,true
+423,"Emphasis and strong emphasis",exact,whitespace,true
+424,"Emphasis and strong emphasis",exact,exact,true
+425,"Emphasis and strong emphasis",exact,exact,true
+426,"Emphasis and strong emphasis",exact,exact,true
+427,"Emphasis and strong emphasis",exact,exact,true
+428,"Emphasis and strong emphasis",exact,exact,true
+429,"Emphasis and strong emphasis",exact,exact,true
+430,"Emphasis and strong emphasis",exact,exact,true
+431,"Emphasis and strong emphasis",exact,exact,true
+432,"Emphasis and strong emphasis",exact,whitespace,true
+433,"Emphasis and strong emphasis",exact,exact,true
+434,"Emphasis and strong emphasis",exact,exact,true
+435,"Emphasis and strong emphasis",exact,exact,true
+436,"Emphasis and strong emphasis",exact,exact,true
+437,"Emphasis and strong emphasis",exact,exact,true
+438,"Emphasis and strong emphasis",exact,exact,true
+439,"Emphasis and strong emphasis",exact,exact,true
+440,"Emphasis and strong emphasis",exact,exact,true
+441,"Emphasis and strong emphasis",exact,exact,true
+442,"Emphasis and strong emphasis",exact,exact,true
+443,"Emphasis and strong emphasis",exact,exact,true
+444,"Emphasis and strong emphasis",exact,exact,true
+445,"Emphasis and strong emphasis",exact,exact,true
+446,"Emphasis and strong emphasis",exact,exact,true
+447,"Emphasis and strong emphasis",exact,exact,true
+448,"Emphasis and strong emphasis",exact,exact,true
+449,"Emphasis and strong emphasis",exact,exact,true
+450,"Emphasis and strong emphasis",exact,exact,true
+451,"Emphasis and strong emphasis",exact,exact,true
+452,"Emphasis and strong emphasis",exact,exact,true
+453,"Emphasis and strong emphasis",exact,exact,true
+454,"Emphasis and strong emphasis",exact,exact,true
+455,"Emphasis and strong emphasis",exact,exact,true
+456,"Emphasis and strong emphasis",exact,exact,true
+457,"Emphasis and strong emphasis",exact,exact,true
+458,"Emphasis and strong emphasis",exact,exact,true
+459,"Emphasis and strong emphasis",exact,exact,true
+460,"Emphasis and strong emphasis",exact,exact,true
+461,"Emphasis and strong emphasis",exact,exact,true
+462,"Emphasis and strong emphasis",exact,exact,true
+463,"Emphasis and strong emphasis",exact,exact,true
+464,"Emphasis and strong emphasis",exact,exact,true
+465,"Emphasis and strong emphasis",exact,exact,true
+466,"Emphasis and strong emphasis",exact,exact,true
+467,"Emphasis and strong emphasis",exact,exact,true
+468,"Emphasis and strong emphasis",exact,exact,true
+469,"Emphasis and strong emphasis",exact,exact,true
+470,"Emphasis and strong emphasis",exact,exact,true
+471,"Emphasis and strong emphasis",exact,exact,true
+472,"Emphasis and strong emphasis",exact,exact,true
+473,"Emphasis and strong emphasis",exact,exact,true
+474,"Emphasis and strong emphasis",exact,exact,true
+475,"Emphasis and strong emphasis",different,different,true
+476,"Emphasis and strong emphasis",different,different,true
+477,"Emphasis and strong emphasis",different,different,true
+478,"Emphasis and strong emphasis",exact,exact,true
+479,"Emphasis and strong emphasis",exact,exact,true
+480,"Emphasis and strong emphasis",exact,exact,true
+481,"Emphasis and strong emphasis",exact,exact,true
+482,"Links",exact,exact,true
+483,"Links",exact,exact,true
+484,"Links",exact,exact,true
+485,"Links",exact,exact,true
+486,"Links",exact,exact,true
+487,"Links",exact,exact,true
+488,"Links",exact,exact,true
+489,"Links",exact,exact,true
+490,"Links",exact,whitespace,true
+491,"Links",different,unsupported,false
+492,"Links",exact,exact,true
+493,"Links",exact,exact,true
+494,"Links",different,different,true
+495,"Links",exact,exact,true
+496,"Links",exact,exact,true
+497,"Links",exact,exact,true
+498,"Links",exact,exact,true
+499,"Links",exact,exact,true
+500,"Links",rejected,unsupported,false
+501,"Links",exact,exact,true
+502,"Links",exact,exact,true
+503,"Links",exact,exact,true
+504,"Links",exact,exact,true
+505,"Links",exact,whitespace,true
+506,"Links",exact,exact,true
+507,"Links",exact,exact,true
+508,"Links",dom,dom,true
+509,"Links",exact,exact,true
+510,"Links",exact,exact,true
+511,"Links",exact,exact,true
+512,"Links",exact,exact,true
+513,"Links",exact,exact,true
+514,"Links",exact,exact,true
+515,"Links",exact,exact,true
+516,"Links",exact,exact,true
+517,"Links",exact,exact,true
+518,"Links",exact,exact,true
+519,"Links",exact,exact,true
+520,"Links",exact,exact,true
+521,"Links",exact,exact,true
+522,"Links",exact,exact,true
+523,"Links",exact,exact,true
+524,"Links",different,unsupported,false
+525,"Links",exact,exact,true
+526,"Links",exact,exact,true
+527,"Links",exact,exact,true
+528,"Links",exact,exact,true
+529,"Links",exact,exact,true
+530,"Links",exact,exact,true
+531,"Links",exact,exact,true
+532,"Links",exact,exact,true
+533,"Links",exact,exact,true
+534,"Links",exact,exact,true
+535,"Links",exact,exact,true
+536,"Links",different,unsupported,false
+537,"Links",exact,exact,true
+538,"Links",exact,exact,true
+539,"Links",exact,exact,true
+540,"Links",exact,exact,true
+541,"Links",exact,exact,true
+542,"Links",exact,exact,true
+543,"Links",exact,whitespace,true
+544,"Links",exact,exact,true
+545,"Links",exact,exact,true
+546,"Links",exact,exact,true
+547,"Links",exact,exact,true
+548,"Links",exact,exact,true
+549,"Links",exact,exact,true
+550,"Links",exact,exact,true
+551,"Links",exact,exact,true
+552,"Links",exact,whitespace,true
+553,"Links",exact,exact,true
+554,"Links",exact,exact,true
+555,"Links",exact,exact,true
+556,"Links",exact,whitespace,true
+557,"Links",exact,exact,true
+558,"Links",exact,exact,true
+559,"Links",exact,exact,true
+560,"Links",exact,exact,true
+561,"Links",exact,exact,true
+562,"Links",exact,exact,true
+563,"Links",exact,exact,true
+564,"Links",exact,exact,true
+565,"Links",exact,exact,true
+566,"Links",exact,exact,true
+567,"Links",exact,exact,true
+568,"Links",exact,exact,true
+569,"Links",exact,exact,true
+570,"Links",exact,exact,true
+571,"Links",exact,exact,true
+572,"Images",exact,exact,true
+573,"Images",exact,exact,true
+574,"Images",exact,exact,true
+575,"Images",exact,exact,true
+576,"Images",exact,exact,true
+577,"Images",exact,exact,true
+578,"Images",exact,exact,true
+579,"Images",exact,exact,true
+580,"Images",exact,exact,true
+581,"Images",exact,exact,true
+582,"Images",exact,exact,true
+583,"Images",exact,exact,true
+584,"Images",exact,exact,true
+585,"Images",exact,exact,true
+586,"Images",exact,exact,true
+587,"Images",exact,whitespace,true
+588,"Images",exact,exact,true
+589,"Images",exact,exact,true
+590,"Images",dom,dom,true
+591,"Images",exact,exact,true
+592,"Images",exact,exact,true
+593,"Images",exact,exact,true
+594,"Autolinks",exact,exact,true
+595,"Autolinks",exact,exact,true
+596,"Autolinks",rejected,unsupported,false
+597,"Autolinks",exact,exact,true
+598,"Autolinks",rejected,unsupported,false
+599,"Autolinks",rejected,unsupported,false
+600,"Autolinks",exact,exact,true
+601,"Autolinks",rejected,unsupported,false
+602,"Autolinks",exact,exact,true
+603,"Autolinks",exact,exact,true
+604,"Autolinks",exact,exact,true
+605,"Autolinks",exact,exact,true
+606,"Autolinks",exact,exact,true
+607,"Autolinks",exact,exact,true
+608,"Autolinks",exact,exact,true
+609,"Autolinks",exact,exact,true
+610,"Autolinks",exact,exact,true
+611,"Autolinks",exact,exact,true
+612,"Autolinks",exact,exact,true
+613,"Raw HTML",different,unsupported,false
+614,"Raw HTML",different,unsupported,false
+615,"Raw HTML",different,unsupported,false
+616,"Raw HTML",different,different,true
+617,"Raw HTML",different,unsupported,false
+618,"Raw HTML",exact,exact,true
+619,"Raw HTML",dom,dom,true
+620,"Raw HTML",dom,dom,true
+621,"Raw HTML",exact,whitespace,true
+622,"Raw HTML",exact,exact,true
+623,"Raw HTML",different,different,true
+624,"Raw HTML",dom,dom,true
+625,"Raw HTML",different,different,true
+626,"Raw HTML",different,different,true
+627,"Raw HTML",different,different,true
+628,"Raw HTML",different,different,true
+629,"Raw HTML",different,different,true
+630,"Raw HTML",different,different,true
+631,"Raw HTML",different,different,true
+632,"Raw HTML",dom,dom,true
+633,"Hard line breaks",exact,exact,true
+634,"Hard line breaks",exact,exact,true
+635,"Hard line breaks",exact,exact,true
+636,"Hard line breaks",exact,exact,true
+637,"Hard line breaks",exact,exact,true
+638,"Hard line breaks",exact,exact,true
+639,"Hard line breaks",exact,exact,true
+640,"Hard line breaks",exact,exact,true
+641,"Hard line breaks",exact,exact,true
+642,"Hard line breaks",different,unsupported,false
+643,"Hard line breaks",different,unsupported,false
+644,"Hard line breaks",exact,exact,true
+645,"Hard line breaks",exact,exact,true
+646,"Hard line breaks",exact,exact,true
+647,"Hard line breaks",exact,exact,true
+648,"Soft line breaks",exact,whitespace,true
+649,"Soft line breaks",exact,whitespace,true
+650,"Textual content",exact,exact,true
+651,"Textual content",exact,exact,true
+652,"Textual content",exact,whitespace,true

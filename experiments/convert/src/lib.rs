@@ -1,0 +1,125 @@
+mod markdown;
+
+use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd, html};
+use std::fmt::{self, Display, Write};
+
+pub use markdown::to_markdown;
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Error {
+    Depth,
+    Expansion,
+    Destination,
+    Unsupported(String),
+}
+
+impl Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Depth => f.write_str("HTML 嵌套过深"),
+            Self::Expansion => f.write_str("引用展开超出输出预算"),
+            Self::Destination => f.write_str("链接或图片地址超出支持范围"),
+            Self::Unsupported(tag) => write!(f, "暂不支持转换 <{tag}>"),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+fn allowed(url: &str) -> bool {
+    let scheme = url
+        .trim_start()
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or_default();
+    match scheme.split_once(':') {
+        None => true,
+        Some((name, _)) => ["https", "http", "mailto"]
+            .iter()
+            .any(|s| s.eq_ignore_ascii_case(name)),
+    }
+}
+
+struct Output {
+    html: String,
+    budget: usize,
+}
+
+impl Write for Output {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        self.budget = self.budget.checked_sub(text.len()).ok_or(fmt::Error)?;
+        self.html.push_str(text);
+        Ok(())
+    }
+}
+
+pub fn to_html(source: &str) -> Result<String, Error> {
+    let mut output = Output {
+        html: String::with_capacity(source.len()),
+        budget: source.len().saturating_mul(32).max(1024 * 1024),
+    };
+    let options = Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES;
+    let mut error = None;
+    let mut references = source.len().max(100_000);
+    let events = Parser::new_ext(source, options).map_while(|event| {
+        if let Event::Start(
+            Tag::Link {
+                link_type,
+                dest_url,
+                title,
+                ..
+            }
+            | Tag::Image {
+                link_type,
+                dest_url,
+                title,
+                ..
+            },
+        ) = &event
+        {
+            if !allowed(dest_url) {
+                error = Some(Error::Destination);
+                return None;
+            }
+            if matches!(
+                link_type,
+                LinkType::Reference | LinkType::Collapsed | LinkType::Shortcut
+            ) {
+                references = references.saturating_sub(dest_url.len() + title.len());
+                if references == 0 {
+                    error = Some(Error::Expansion);
+                    return None;
+                }
+            }
+        }
+        Some(match event {
+            Event::Start(Tag::HtmlBlock) => Event::Start(Tag::Paragraph),
+            Event::End(TagEnd::HtmlBlock) => Event::End(TagEnd::Paragraph),
+            Event::Html(text) | Event::InlineHtml(text) => Event::Text(text),
+            other => other,
+        })
+    });
+    let mut code = false;
+    let mut needs_lf = false;
+    let normalized = events.fuse().flat_map(|event| {
+        let mut prefix = None;
+        match &event {
+            Event::Start(Tag::CodeBlock(_)) => code = true,
+            Event::Text(text) if code && !text.is_empty() => needs_lf = !text.ends_with('\n'),
+            Event::End(TagEnd::CodeBlock) => {
+                if needs_lf {
+                    prefix = Some(Event::Text("\n".into()));
+                }
+                code = false;
+                needs_lf = false;
+            }
+            _ => {}
+        }
+        prefix.into_iter().chain(std::iter::once(event))
+    });
+    html::write_html_fmt(&mut output, normalized).map_err(|_| Error::Expansion)?;
+    if let Some(error) = error {
+        return Err(error);
+    }
+    Ok(output.html)
+}

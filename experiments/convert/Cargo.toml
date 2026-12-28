@@ -1,0 +1,11 @@
+[package]
+name = "blunt-convert"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+html5ever = "0.40"
+markup5ever_rcdom = "0.40"
+pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
+pulldown-cmark-escape = "0.11"
