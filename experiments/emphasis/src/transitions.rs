@@ -21,41 +21,68 @@ impl State {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct Summary([State; 2]);
+pub struct Summary {
+    markers: usize,
+    escaped: bool,
+    all_slashes: bool,
+    adjustment: i8,
+}
 
 impl Summary {
-    pub const EMPTY: Self = Self([
-        State {
-            markers: 0,
-            escaped: false,
-        },
-        State {
-            markers: 0,
-            escaped: true,
-        },
-    ]);
+    pub const EMPTY: Self = Self {
+        markers: 0,
+        escaped: false,
+        all_slashes: true,
+        adjustment: 0,
+    };
 
     pub fn read(input: &[u8]) -> Self {
-        let clear = State::default().scan(input);
-        let mut escaped = clear;
         let leading = input.iter().take_while(|&&b| b == b'\\').count();
-        match input.get(leading) {
-            None => escaped.escaped = !clear.escaped,
-            Some(b'*' | b'`') if leading % 2 == 0 => escaped.markers -= 1,
-            Some(b'*' | b'`') => escaped.markers += 1,
-            _ => {}
+        let odd = leading % 2 != 0;
+        let clear = State {
+            markers: 0,
+            escaped: odd,
         }
-        Self([clear, escaped])
+        .scan(&input[leading..]);
+        let adjustment = match input.get(leading) {
+            Some(b'*' | b'`') if odd => 1,
+            Some(b'*' | b'`') => -1,
+            _ => 0,
+        };
+        Self {
+            markers: clear.markers,
+            escaped: clear.escaped,
+            all_slashes: leading == input.len(),
+            adjustment,
+        }
     }
 
     pub fn apply(self, incoming: State) -> State {
-        let mut out = self.0[usize::from(incoming.escaped)];
-        out.markers += incoming.markers;
-        out
+        let adjustment = if incoming.escaped { self.adjustment } else { 0 };
+        State {
+            markers: incoming.markers + self.markers.strict_add_signed(isize::from(adjustment)),
+            escaped: self.escaped ^ (self.all_slashes && incoming.escaped),
+        }
     }
 
     pub fn then(self, next: Self) -> Self {
-        Self(self.0.map(|state| next.apply(state)))
+        let combined = next.apply(State {
+            markers: self.markers,
+            escaped: self.escaped,
+        });
+        let adjustment = if !self.all_slashes {
+            self.adjustment
+        } else if self.escaped {
+            -next.adjustment
+        } else {
+            next.adjustment
+        };
+        Self {
+            markers: combined.markers,
+            escaped: combined.escaped,
+            all_slashes: self.all_slashes && next.all_slashes,
+            adjustment,
+        }
     }
 }
 

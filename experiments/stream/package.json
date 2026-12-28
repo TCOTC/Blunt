@@ -5,7 +5,7 @@
   "scripts": {
     "check": "tsc && node check.ts --verify",
     "check:references": "node emphasis.mjs && node references.mjs && node delimiters.mjs --verify && node build-classes.mjs && node cjk.mjs --verify --unicode",
-    "check:pairs": "cargo build --manifest-path ../emphasis/Cargo.toml --release --locked --example trace && node pairs.mjs && node bytes.mjs"
+    "check:pairs": "cargo build --manifest-path ../emphasis/Cargo.toml --release --locked --example trace && node pairs.mjs && node bytes.mjs && node markers.mjs"
   },
   "devDependencies": {
     "@lezer/common": "1.5.7",

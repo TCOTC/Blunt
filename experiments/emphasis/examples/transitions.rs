@@ -5,6 +5,39 @@ fn tail(input: &[u8]) -> bool {
     input.iter().rev().take_while(|&&b| b == b'\\').count() % 2 == 1
 }
 
+struct Flat {
+    parts: Vec<Summary>,
+    ends: Vec<State>,
+}
+
+impl Flat {
+    fn build(parts: &[&[u8]]) -> Self {
+        let mut summaries = Vec::with_capacity(parts.len());
+        let mut ends = Vec::with_capacity(parts.len() + 1);
+        ends.push(State::default());
+        for &part in parts {
+            let sum = Summary::read(part);
+            ends.push(sum.apply(*ends.last().unwrap()));
+            summaries.push(sum);
+        }
+        Self {
+            parts: summaries,
+            ends,
+        }
+    }
+
+    fn replace(&mut self, at: usize, bytes: &[u8]) {
+        self.parts[at] = Summary::read(bytes);
+        for i in at..self.parts.len() {
+            let next = self.parts[i].apply(self.ends[i]);
+            if next == self.ends[i + 1] {
+                break;
+            }
+            self.ends[i + 1] = next;
+        }
+    }
+}
+
 fn compare(name: &str, pattern: &str, n: usize, width: usize) {
     let mut unit = pattern.as_bytes().to_vec();
     unit.resize(64, *unit.last().unwrap());
@@ -31,11 +64,12 @@ fn compare(name: &str, pattern: &str, n: usize, width: usize) {
         .collect();
     let storage = Index::build(&parts).storage_bytes();
     for round in 0..18 {
-        let mut times = [0; 6];
+        let mut times = [0; 7];
         for shift in 0..times.len() {
             let mode = (shift + round) % times.len();
             let mut bytes = input.clone();
             let mut tree = Index::build(&parts);
+            let mut flat = Flat::build(&parts);
             let mut outputs = Vec::with_capacity(steps);
             let start = Instant::now();
             match mode {
@@ -63,6 +97,9 @@ fn compare(name: &str, pattern: &str, n: usize, width: usize) {
                         if mode == 4 {
                             tree.replace(*at, black_box(piece));
                             outputs.push(tree.prefix(*pos / width));
+                        } else if mode == 6 {
+                            flat.replace(*at, black_box(piece));
+                            outputs.push(flat.ends[*pos / width]);
                         } else {
                             outputs.push(State::default().scan(black_box(&bytes[..*pos])));
                         }
@@ -113,10 +150,10 @@ fn compare(name: &str, pattern: &str, n: usize, width: usize) {
             assert_eq!(tree.prefix(*pos / width).escaped, tail(&bytes[..*pos]));
         }
         if round >= 4 {
-            let [scan, build, stream, fold, update, restart] = times;
+            let [scan, build, stream, fold, update, restart, flat] = times;
             let [indexed, backward] = lookup;
             println!(
-                "{name},{n},{width},{storage},{steps},{round},{scan},{build},{stream},{fold},{update},{restart},{indexed},{backward}"
+                "{name},{n},{width},{storage},{steps},{round},{scan},{build},{stream},{fold},{update},{restart},{indexed},{backward},{flat}"
             );
         }
     }
@@ -124,7 +161,7 @@ fn compare(name: &str, pattern: &str, n: usize, width: usize) {
 
 fn main() {
     println!(
-        "sample,bytes,width,storage,steps,round,scan_ns,build_ns,stream_ns,fold_ns,update_ns,restart_ns,index_ns,backward_ns"
+        "sample,bytes,width,storage,steps,round,scan_ns,build_ns,stream_ns,fold_ns,update_ns,restart_ns,index_ns,backward_ns,flat_ns"
     );
     for size in [4096, 262144] {
         for width in [64, 1024] {

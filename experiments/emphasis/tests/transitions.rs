@@ -14,6 +14,18 @@ fn reference(bytes: &[u8], mut s: State) -> State {
 }
 
 #[test]
+fn same_exit_does_not_imply_same_markers() {
+    let part = Summary::read(br"\*a");
+    let clear = part.apply(State::default());
+    let escaped = part.apply(State {
+        markers: 0,
+        escaped: true,
+    });
+    assert_eq!(clear.escaped, escaped.escaped);
+    assert_eq!((clear.markers, escaped.markers), (0, 1));
+}
+
+#[test]
 fn all_short_transitions_and_associations() {
     for len in 0..=7 {
         for mut n in 0..4usize.pow(len) {
