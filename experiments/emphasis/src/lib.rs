@@ -1,6 +1,7 @@
 use unicode_general_category::{GeneralCategory, get_general_category};
 
 mod cjk;
+pub mod styled;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Mark {
