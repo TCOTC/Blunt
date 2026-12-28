@@ -12,6 +12,7 @@ pub enum Error {
     Expansion,
     Destination,
     Unsupported(String),
+    AmbiguousInline,
 }
 
 impl Display for Error {
@@ -21,6 +22,7 @@ impl Display for Error {
             Self::Expansion => f.write_str("引用展开超出输出预算"),
             Self::Destination => f.write_str("链接或图片地址超出支持范围"),
             Self::Unsupported(tag) => write!(f, "暂不支持转换 <{tag}>"),
+            Self::AmbiguousInline => f.write_str("行内语法冲突超出重试预算"),
         }
     }
 }
@@ -56,21 +58,68 @@ impl Write for Output {
 
 pub fn to_html(source: &str) -> Result<String, Error> {
     let options = Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES;
-    let parser = Parser::new_ext(source, options);
-    if memchr::memchr(b'<', source.as_bytes()).is_some() {
-        render(source, inline::resolve(source, parser.into_offset_iter()))
-    } else {
-        render(source, parser)
-    }
-}
-
-fn render<'a>(source: &str, input: impl Iterator<Item = Event<'a>>) -> Result<String, Error> {
     let mut output = Output {
         html: String::with_capacity(source.len()),
         budget: source.len().saturating_mul(32).max(1024 * 1024),
     };
+    let parser = Parser::new_ext(source, options);
+    let Some(first) = memchr::memchr(b'<', source.as_bytes()) else {
+        render(&mut output, source.len(), parser)?;
+        return Ok(output.html);
+    };
+    let split = first > 0 && parser.reference_definitions().iter().next().is_none();
+    let mut events = parser.into_offset_iter().peekable();
+    let mut restart = 0;
+    if split {
+        let prefix = std::iter::from_fn(|| {
+            let (_, range) = events.peek()?;
+            if range.end > first {
+                restart = source[..range.start].rfind('\n').map_or(0, |i| i + 1);
+                return None;
+            }
+            events.next().map(|(event, _)| event)
+        });
+        render(&mut output, source.len(), prefix)?;
+    }
+    let checkpoint = output.html.len();
+    let budget = output.budget;
+    let mut current = std::borrow::Cow::Borrowed(&source[restart..]);
+    let mut original =
+        Some(events.map(|(event, range)| (event, range.start - restart..range.end - restart)));
+    for _ in 0..4 {
+        let mut conflicts = inline::Conflicts::default();
+        let result = if let Some(events) = original.take() {
+            render(
+                &mut output,
+                source.len(),
+                inline::resolve(&source[restart..], events, &mut conflicts),
+            )
+        } else {
+            let parser = Parser::new_ext(&current, options);
+            render(
+                &mut output,
+                source.len(),
+                inline::resolve(&current, parser.into_offset_iter(), &mut conflicts),
+            )
+        };
+        let Some(next) = conflicts.escaped(&current) else {
+            result?;
+            return Ok(output.html);
+        };
+        output.html.truncate(checkpoint);
+        output.budget = budget;
+        current = std::borrow::Cow::Owned(next);
+    }
+    Err(Error::AmbiguousInline)
+}
+
+fn render<'a>(
+    output: &mut Output,
+    source_len: usize,
+    input: impl Iterator<Item = Event<'a>>,
+) -> Result<(), Error> {
     let mut error = None;
-    let mut references = source.len().max(100_000);
+    let mut references = source_len.max(100_000);
     let events = input.map_while(|event| {
         if let Event::Start(
             Tag::Link {
@@ -127,9 +176,9 @@ fn render<'a>(source: &str, input: impl Iterator<Item = Event<'a>>) -> Result<St
         }
         prefix.into_iter().chain(std::iter::once(event))
     });
-    html::write_html_fmt(&mut output, normalized).map_err(|_| Error::Expansion)?;
+    html::write_html_fmt(output, normalized).map_err(|_| Error::Expansion)?;
     if let Some(error) = error {
         return Err(error);
     }
-    Ok(output.html)
+    Ok(())
 }

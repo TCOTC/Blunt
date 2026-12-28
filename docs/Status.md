@@ -1,6 +1,6 @@
 # 当前进度
 
-当前主线是 [Rust 双向转换](../experiments/convert/README.md)。已确认保留行内语义标签。[行内嵌套调研](../experiments/convert/Nesting.md)已复测各库。原型暂允许标签内 Markdown，默认策略待定。下一步在语法配对前验证标签边界，覆盖反引号、链接、中文和嵌套回退成本。用 `./experiments/check.ps1 -RustOnly -References` 复测。
+当前主线是 [Rust 双向转换](../experiments/convert/README.md)。已确认[行内嵌套规则](../experiments/convert/Nesting.md)。原型保留标签内部排版，隔离跨标签反引号和链接，部分冲突可复用前文。下一步独立验证链接、图片与后置引用，研究配对前确定边界、事件缓存成本和反向转换保真。用 `./experiments/check.ps1 -RustOnly -References` 复测。
 
 ## 相关研究
 

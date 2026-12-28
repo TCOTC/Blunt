@@ -129,13 +129,64 @@ fn a_new_scope_cannot_complete_an_earlier_element() {
     for source in [
         "- 前 <sup>2\n- 后 </sup>",
         "| 甲 | 乙 |\n| --- | --- |\n| <sup>左 | 右</sup> |",
-        "[前 <sup>2](/doc) 后</sup>",
     ] {
         let html = to_html(source).unwrap();
         assert!(
             html.contains("&lt;sup&gt;") && html.contains("&lt;/sup&gt;"),
             "{html:?}"
         );
+    }
+}
+
+#[test]
+fn crossing_labels_preserve_elements_and_literal_markers() {
+    for source in [
+        "[前 <sup>2](/doc) 后</sup>",
+        "<u>[前</u> 后](/doc)",
+        "<kbd>[</kbd> 和 <kbd>](url)</kbd>",
+        "<sup>![</sup> 和 <sub>](/img)</sub>",
+        "<kbd>[`A`</kbd> 与 <kbd>B](/x)</kbd>",
+    ] {
+        let body = source.replace("`A`", "<code>A</code>");
+        let html = format!("<p>{body}</p>\n");
+        assert_eq!(to_html(source).unwrap(), html, "{source}");
+        assert_eq!(to_html(&to_markdown(&html).unwrap()).unwrap(), html);
+    }
+}
+
+#[test]
+fn independent_scopes_preserve_local_pairs() {
+    for (source, body) in [
+        (
+            "<kbd>`</kbd> 和 <kbd>`</kbd>",
+            "<kbd>`</kbd> 和 <kbd>`</kbd>",
+        ),
+        (
+            "<sup>``</sup> 和 <sub>``</sub>",
+            "<sup>``</sup> 和 <sub>``</sub>",
+        ),
+        (
+            "<kbd>`</kbd> 和 <kbd>`C`</kbd>",
+            "<kbd>`</kbd> 和 <kbd><code>C</code></kbd>",
+        ),
+        ("<kbd>`</kbd> 和 `C`", "<kbd>`</kbd> 和 <code>C</code>"),
+        (
+            "<kbd>`</kbd> 和 <kbd>`</kbd> 末尾 `C`",
+            "<kbd>`</kbd> 和 <kbd>`</kbd> 末尾 <code>C</code>",
+        ),
+        (
+            "<u>`<kbd>A</kbd><kbd>B</kbd>`</u>",
+            "<u><code>&lt;kbd&gt;A&lt;/kbd&gt;&lt;kbd&gt;B&lt;/kbd&gt;</code></u>",
+        ),
+        ("<u>`</u>` 继续</u>", "<u><code>&lt;/u&gt;</code> 继续</u>"),
+        (
+            "[<sup>1</sup> <https://example.org>](/x)",
+            "[<sup>1</sup> <a href=\"https://example.org\">https://example.org</a>](/x)",
+        ),
+    ] {
+        let html = format!("<p>{body}</p>\n");
+        assert_eq!(to_html(source).unwrap(), html, "{source}");
+        assert_eq!(to_html(&to_markdown(&html).unwrap()).unwrap(), html);
     }
 }
 
@@ -150,5 +201,76 @@ fn punctuation_near_wrapped_semantics_survives_import() {
         let html = format!("<p>{body}</p>\n");
         let md = to_markdown(&html).unwrap();
         assert_eq!(to_html(&md).unwrap(), html, "{md}");
+    }
+}
+
+#[test]
+fn repaired_suffix_respects_block_context_and_global_definitions() {
+    let conflict = "<kbd>`</kbd> 和 <kbd>`</kbd>";
+    let literal = "<kbd>\\`</kbd> 和 <kbd>\\`</kbd>";
+    for text in [
+        "# 标题\n\n段落\n\n   HERE",
+        "- 项目\n  - 内层 HERE\n\n后续",
+        "前文\n\n> 引用\n>\n> HERE",
+        "前文\r\n\r\nHERE\r\n\r\n结束",
+        "段落\n\n| 按键 |\n| --- |\n| HERE |",
+        "开头 [1]\n\n按 HERE 见 [1]\n\n[1]: /doc",
+        "[1]: /doc\n\n开头 [1]\n\nHERE [1]",
+        "头\n\n    x\n\n---\n\n# HERE",
+        "段落\n\n[文字](/a)\n\nHERE",
+    ] {
+        let expected = to_html(&text.replace("HERE", literal)).unwrap();
+        assert_eq!(
+            to_html(&text.replace("HERE", conflict)).unwrap(),
+            expected,
+            "{text}"
+        );
+        if text.contains("[1]") {
+            assert_eq!(expected.matches("href=\"/doc\"").count(), 2, "{expected}");
+        }
+    }
+}
+
+#[test]
+fn scope_recovery_preserves_reference_links_and_autolinks() {
+    for (source, body) in [
+        (
+            "<sup>[</sup> 与 <sup>][ref]</sup>\n\n[ref]: /x",
+            "<sup>[</sup> 与 <sup>]<a href=\"/x\">ref</a></sup>",
+        ),
+        ("`前 <sup>2`后</sup>", "`前 <sup>2`后</sup>"),
+        (
+            "<kbd>`</kbd> 与 `C` 和 <kbd>`</kbd>",
+            "<kbd>`</kbd> 与 <code>C</code> 和 <kbd>`</kbd>",
+        ),
+        (
+            "[外 <u><https://example.org></u>](/doc)",
+            "[外 <u><a href=\"https://example.org\">https://example.org</a></u>](/doc)",
+        ),
+    ] {
+        let html = format!("<p>{body}</p>\n");
+        assert_eq!(to_html(source).unwrap(), html, "{source}");
+        assert_eq!(to_html(&to_markdown(&html).unwrap()).unwrap(), html);
+    }
+}
+
+#[test]
+fn backslash_before_a_closer_stays_inside_code() {
+    for (source, body) in [
+        (
+            r"`<kbd>\` 与 `x`",
+            r"<code>&lt;kbd&gt;\</code> 与 <code>x</code>",
+        ),
+        (r"<u>`<kbd>\`</u>", r"<u><code>&lt;kbd&gt;\</code></u>"),
+        (
+            r"<kbd>`</kbd> 和 <kbd>\`</kbd>",
+            "<kbd>`</kbd> 和 <kbd>`</kbd>",
+        ),
+    ] {
+        assert_eq!(
+            to_html(source).unwrap(),
+            format!("<p>{body}</p>\n"),
+            "{source}"
+        );
     }
 }

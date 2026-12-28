@@ -112,3 +112,54 @@ fn sibling_elements_are_independent_delimiter_scopes() {
         }
     }
 }
+
+#[test]
+fn sibling_code_and_bracket_combinations_roundtrip() {
+    let cases = [
+        ("`", "`"),
+        ("``", "``"),
+        ("`X`", "<code>X</code>"),
+        ("``X`Y``", "<code>X`Y</code>"),
+        ("\\`", "`"),
+        ("[", "["),
+        ("](/doc)", "](/doc)"),
+        ("[1](/doc)", "<a href=\"/doc\">1</a>"),
+    ];
+    let mut differences = Vec::new();
+    for &(a, a_html) in &cases {
+        for &(b, b_html) in &cases {
+            for &(c, c_html) in &cases {
+                let source = format!("<kbd>{a}</kbd> 或 <sup>{b}</sup> 和 <kbd>{c}</kbd>");
+                let expected = format!(
+                    "<p><kbd>{a_html}</kbd> 或 <sup>{b_html}</sup> 和 <kbd>{c_html}</kbd></p>\n"
+                );
+                let actual = to_html(&source);
+                if actual.as_ref() != Ok(&expected) {
+                    differences.push(format!("{source} => {actual:?}"));
+                }
+                let md = to_markdown(&expected).unwrap();
+                let rebuilt = to_html(&md);
+                if rebuilt.as_ref() != Ok(&expected) {
+                    differences.push(format!("{md:?} => {rebuilt:?}"));
+                }
+            }
+        }
+    }
+    assert!(
+        differences.is_empty(),
+        "{} failures, first {:?}",
+        differences.len(),
+        differences.first()
+    );
+}
+
+#[test]
+fn late_closers_do_not_propagate_across_siblings() {
+    let controls = "<kbd>`X`</kbd> ".repeat(2048);
+    let expected = "<kbd><code>X</code></kbd> ".repeat(2048);
+    let input = format!("<kbd>`</kbd> {controls}<sup>`</sup>");
+    assert_eq!(
+        to_html(&input).unwrap(),
+        format!("<p><kbd>`</kbd> {expected}<sup>`</sup></p>\n")
+    );
+}

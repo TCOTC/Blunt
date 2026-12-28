@@ -1,3 +1,5 @@
+mod ticks;
+
 use pulldown_cmark::{Event, Tag, TagEnd};
 use std::collections::VecDeque;
 use std::ops::Range;
@@ -91,7 +93,57 @@ fn decoration(tag: TagEnd) -> bool {
     )
 }
 
-fn paired<'a>(mut events: impl Iterator<Item = Located<'a>>) -> impl Iterator<Item = Located<'a>> {
+fn scoped(tag: TagEnd) -> bool {
+    decoration(tag) || matches!(tag, TagEnd::Link | TagEnd::Image)
+}
+
+#[derive(Default)]
+pub(crate) struct Conflicts {
+    ticks: Vec<usize>,
+    labels: Vec<usize>,
+}
+
+impl Conflicts {
+    pub fn escaped(&self, source: &str) -> Option<String> {
+        if self.ticks.is_empty() && self.labels.is_empty() {
+            return None;
+        }
+        let mut literal = vec![false; source.len()];
+        for &start in &self.ticks {
+            for (i, _) in source.as_bytes()[start..]
+                .iter()
+                .take_while(|&&b| b == b'`')
+                .enumerate()
+            {
+                literal[start + i] = true;
+            }
+        }
+        for &start in &self.labels {
+            literal[start] = true;
+        }
+        let mut out = String::with_capacity(source.len() + self.ticks.len() + self.labels.len());
+        let mut from = 0;
+        for (at, _) in literal.iter().enumerate().filter(|(_, escape)| **escape) {
+            out.push_str(&source[from..at]);
+            out.push('\\');
+            from = at;
+        }
+        out.push_str(&source[from..]);
+        Some(out)
+    }
+}
+
+fn paired<'a>(
+    source: &'a str,
+    events: impl Iterator<Item = Located<'a>>,
+    ticks: &mut Vec<usize>,
+) -> impl Iterator<Item = Located<'a>> {
+    let mut block = memchr::memchr(b'`', source.as_bytes()).map(|_| ticks::Block::default());
+    let mut events = events.inspect(move |e| {
+        if let Some(block) = &mut block {
+            block.observe(source, e, ticks);
+        }
+    });
     let mut depth = 0;
     let mut pending = Openings::default();
     let mut buffer = VecDeque::<Located>::new();
@@ -105,8 +157,8 @@ fn paired<'a>(mut events: impl Iterator<Item = Located<'a>>) -> impl Iterator<It
                 return buffer.pop_front();
             };
             match event {
-                Event::Start(ref tag) if !decoration(tag.to_end()) => depth += 1,
-                Event::End(tag) if !decoration(tag) => {
+                Event::Start(ref tag) if !scoped(tag.to_end()) => depth += 1,
+                Event::End(tag) if !scoped(tag) => {
                     while pending.stack.last().is_some_and(|item| item.depth == depth) {
                         pending.pop();
                     }
@@ -155,13 +207,21 @@ fn marker(source: &str, tag: TagEnd) -> &str {
 pub(crate) fn resolve<'a>(
     source: &'a str,
     input: impl Iterator<Item = Located<'a>>,
+    conflicts: &mut Conflicts,
 ) -> impl Iterator<Item = Event<'a>> {
-    let mut events = paired(input);
+    let mut events = paired(source, input, &mut conflicts.ticks);
+    let check_children = memchr::memchr(b'[', source.as_bytes()).is_some()
+        || memchr::memchr3(b'*', b'_', b'~', source.as_bytes()).is_some();
+    let labels = &mut conflicts.labels;
+    let mut brackets = Vec::<(usize, Option<usize>, bool)>::new();
     let mut parents = Vec::new();
     let mut styles = Vec::<Decoration>::new();
     let mut output = VecDeque::new();
     let mut images = 0;
     std::iter::from_fn(move || {
+        if !check_children {
+            return events.next().map(|(event, _)| event);
+        }
         loop {
             if styles.is_empty() && !output.is_empty() {
                 return output.pop_front();
@@ -178,8 +238,22 @@ pub(crate) fn resolve<'a>(
                         event = Event::Text("".into());
                     }
                 }
-                Event::Start(Tag::Image { .. }) => images += 1,
-                Event::End(TagEnd::Image) => images -= 1,
+                Event::Start(Tag::Image { .. } | Tag::Link { .. }) => {
+                    let image = matches!(event, Event::Start(Tag::Image { .. }));
+                    if !image && let Some(&(at, _, false)) = brackets.last() {
+                        labels.push(at);
+                    }
+                    let at = range.start + usize::from(image);
+                    brackets.push((at, parents.last().copied(), image));
+                    images += usize::from(image);
+                }
+                Event::End(TagEnd::Image | TagEnd::Link) => {
+                    let (at, parent, image) = brackets.pop().expect("paired label");
+                    if parent != parents.last().copied() {
+                        labels.push(at);
+                    }
+                    images -= usize::from(image);
+                }
                 Event::Start(tag) if decoration(tag.to_end()) => {
                     styles.push(Decoration {
                         position: output.len(),
