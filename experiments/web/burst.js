@@ -44,3 +44,23 @@ export function burst() {
   }
   return rows.join("\n")
 }
+
+export function storage() {
+  const rows = ["sample,marks,stack_bytes"]
+  for (const n of [1024,16384,65536]) {
+    for (const [sample,source] of [
+      ["paired","前**文，**字".repeat(n)],
+      ["split","*a ".repeat(n) + "文" + "*".repeat(n)],
+      ["run","*".repeat(2*n) + "文" + "*".repeat(2*n)],
+      ["mismatch","*a ".repeat(n) + "b**c* ".repeat(n)],
+    ]) {
+      const session = new Emphasis(false)
+      const early = session.push(source)
+      const bytes = session.stack_bytes()
+      const final = session.finish()
+      if (((early?.length ?? 0) + final.length) !== n*3) throw new Error(sample)
+      rows.push([sample,n,bytes].join(","))
+    }
+  }
+  return rows.join("\n")
+}

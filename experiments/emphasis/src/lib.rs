@@ -74,8 +74,27 @@ impl Policy {
 struct Opener {
     start: usize,
     end: usize,
-    class: usize,
-    previous: usize,
+    link: usize,
+}
+
+impl Opener {
+    fn new(start: usize, end: usize, class: usize, previous: usize) -> Self {
+        const { assert!(size_of::<Self>() >= 8) };
+        debug_assert!(previous <= usize::MAX >> 3 && class < 6);
+        Self {
+            start,
+            end,
+            link: previous << 3 | class,
+        }
+    }
+
+    fn class(&self) -> usize {
+        self.link & 7
+    }
+
+    fn previous(&self) -> usize {
+        self.link >> 3
+    }
 }
 
 pub const SCAN: u8 = 0;
@@ -187,16 +206,13 @@ impl<const SEARCH: u8> Parser<SEARCH> {
         }
         if open && cursor < self.offset {
             let class = len % 3 + 3 * usize::from(close);
-            self.stack.push(Opener {
-                start: cursor,
-                end: self.offset,
-                class,
-                previous: if SEARCH == INDEXED {
-                    self.positions[class]
-                } else {
-                    0
-                },
-            });
+            let previous = if SEARCH == INDEXED {
+                self.positions[class]
+            } else {
+                0
+            };
+            self.stack
+                .push(Opener::new(cursor, self.offset, class, previous));
             if SEARCH == INDEXED {
                 self.positions[class] = self.stack.len();
             }
@@ -213,7 +229,10 @@ impl<const SEARCH: u8> Parser<SEARCH> {
         let eligible =
             |class: usize| remainder == 0 || (!can_open && class < 3) || class % 3 + remainder != 3;
         if SEARCH == SCAN {
-            return self.stack.iter().rposition(|opener| eligible(opener.class));
+            return self
+                .stack
+                .iter()
+                .rposition(|opener| eligible(opener.class()));
         }
         if SEARCH == BOUNDED {
             let floor = &mut self.positions[remainder + 3 * usize::from(can_open)];
@@ -221,14 +240,14 @@ impl<const SEARCH: u8> Parser<SEARCH> {
                 if opener.start < *floor {
                     break;
                 }
-                if eligible(opener.class) {
+                if eligible(opener.class()) {
                     return Some(index);
                 }
             }
             *floor = cursor;
             return None;
         }
-        if eligible(top.class) {
+        if eligible(top.class()) {
             return Some(self.stack.len() - 1);
         }
         self.positions
@@ -242,7 +261,7 @@ impl<const SEARCH: u8> Parser<SEARCH> {
     fn pop(&mut self) {
         let opener = self.stack.pop().unwrap();
         if SEARCH == INDEXED {
-            self.positions[opener.class] = opener.previous;
+            self.positions[opener.class()] = opener.previous();
         }
     }
 }

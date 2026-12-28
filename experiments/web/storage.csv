@@ -1,0 +1,13 @@
+sample,marks,stack_bytes
+paired,1024,48
+split,1024,12288
+run,1024,48
+mismatch,1024,24576
+paired,16384,48
+split,16384,196608
+run,16384,48
+mismatch,16384,393216
+paired,65536,48
+split,65536,786432
+run,65536,48
+mismatch,65536,1572864
