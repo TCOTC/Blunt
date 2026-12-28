@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import MarkdownIt from "markdown-it"
 import cjkFriendly from "markdown-it-cjk-friendly"
-import { initSync } from "../web/target/web/blunt_web_check.js"
+import { initSync, InlineSession } from "../web/target/web/blunt_web_check.js"
 import { trace, verifyPairs } from "../web/pairs.js"
 
 initSync({module: readFileSync(new URL("../web/target/web/blunt_web_check_bg.wasm",import.meta.url))})
@@ -64,3 +64,43 @@ for (const [i,source] of inputs.entries()) {
   equal(html(source,marks),md.renderInline(source),source)
 }
 console.log(inputs.length + " native, Wasm and markdown-it CJK cases matched")
+
+const samples = ["a`**x**`!", "a`**x**``!", "`` `a` `b`", "前\\**文**", "*`**`*", "🙂`𠮷`**文，**字"]
+const fragments = [...tokens, "`", "``", "```", "\\", "\\*", "\\`", "`**文**`"]
+for (let i = 0; i < 4096; i++) {
+  let text = "文"
+  for (let j = 0; j < 32; j++) {
+    seed = (Math.imul(seed,1664525) + 1013904223) >>> 0
+    text += fragments[(seed >>> 16) % fragments.length]
+  }
+  samples.push(text)
+}
+const traces = execFileSync(native, ["--inline"], {
+  input: samples.join("\0"), encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
+}).trimEnd().split(/\r?\n/)
+equal(traces.length, samples.length)
+for (const [i, text] of samples.entries()) {
+  const [bounds, expected] = traces[i].split("|").map(part => part.trim() ? part.trim().split(/[ ,]/).map(Number) : [])
+  for (const mode of ["each", "stable", "end"]) {
+    const parser = new InlineSession(true)
+    const events = []
+    let stable = 0
+    let index = 0
+    for (const char of text) {
+      const next = parser.push(char)
+      equal(next, bounds[index++], text)
+      const count = bounds[index++]
+      if (mode === "each" || (mode === "stable" && next > stable)) {
+        for (const word of parser.take_events() ?? []) events.push(word)
+        equal(events.length, count * 4, text)
+      }
+      stable = next
+    }
+    for (const word of parser.finish()) events.push(word)
+    deepStrictEqual(events, expected, text)
+  }
+  const whole = new InlineSession(true)
+  equal(whole.push(text), bounds.at(-2), text)
+  deepStrictEqual([...whole.finish()], expected, text)
+}
+console.log(samples.length + " native and Wasm inline traces matched")
