@@ -150,7 +150,13 @@ class Review(unittest.TestCase):
         for name in ("lib.rs", "simple.rs", "markdown.rs"):
             pairs.shutil.copyfile(src / name, self.root / name)
         pairs.control(self.root)
-        self.assertIn(b"if false && write_blocks(", (self.root / "simple.rs").read_bytes())
+        call = b"if let Err(fallback) = simple::blocks(&mut output, source, first)"
+        branch = b"if true { render_document(&mut output, source, first)?; } else "
+        self.assertIn(branch + call, (self.root / "lib.rs").read_bytes())
+        self.assertEqual((self.root / "simple.rs").read_bytes(), (src / "simple.rs").read_bytes())
+        (self.root / "lib.rs").write_bytes(call + b"\n" + call)
+        with self.assertRaisesRegex(ValueError, "lib.rs"):
+            pairs.control(self.root)
 
     def test_control_clones_candidate_even_if_live_tree_changes(self):
         src = self.root / "src"

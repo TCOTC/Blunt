@@ -17,7 +17,7 @@ python -B "$lab/pairs.py" prepare $run --core $core --corpus .tmp/recovered-docu
 python -B "$lab/pairs.py" run $run --core $core --wait 90
 ```
 
-[驱动](research/pairs.py)用 Cargo 构建锁定依赖，再用相同 Rust 编译器与发布优化参数编译两份源码。保留输入、源码、驱动、工具版本和程序摘要。`run --memory-only` 可先核对输出与分配。用 `--cases` 选择指定文件的主名，续测沿用第一次选定的集合和配对次数。变更选择时另建目录。
+[驱动](research/pairs.py)用 Cargo 构建锁定依赖，再用相同 Rust 编译器与发布优化参数编译两份源码。保留输入、源码、驱动、工具版本和程序摘要。未指定 `--before` 时，在公开入口越过整个块试写及其内部重试，按相同的输出余额、首个尖括号和完整原文调用通用渲染。`run --memory-only` 可先核对输出与分配。用 `--cases` 选择指定文件的主名，续测沿用第一次选定的集合和配对次数。变更选择时另建目录。
 
 在 `prepare` 指定 `--corpus` 后，`run` 加 `--cases 006 033 062 real_forward` 可单独计量对应编号的 Markdown 文档和按文件名排序的整个集合。单篇和整组共用冻结文件。省略 `--cases` 时只运行顶层样本。续测显式传回相同的 `--core`、`--pairs` 和样本选择。更换计划时从新目录重新准备。
 
@@ -29,9 +29,10 @@ python -B "$lab/pairs.py" run $run --core $core --wait 90
 $lab = 'experiments/convert/research'
 python -B "$lab/source_identity.py" "$lab/results/blocks" --before 1f04f20 --source a4af507 --driver 66a9c00 --replay-eol
 python -B "$lab/source_identity.py" "$lab/results/breaks" --before e1d91de --source 4cac2cc --driver 4cac2cc --replay-eol
+python -B "$lab/source_identity.py" "$lab/results/lists" --before 4cac2cc --source 5266c27 --driver e47fb67 --replay-eol
 ```
 
-默认逐文件按原字节核对，Git 对象与 Windows 工作区可能换行不同。`--replay-eol` 在内存中对源码与驱动分别尝试 LF、CRLF 和仅末行 CRLF，列出命中形式，仅接受完整摘要相同的重建结果。上述两组按此方法复核通过。用 `--before a4af507 --source e1d91de --driver e1d91de --replay-eol` 核对 `guard` 仍会报告独立测试文件差异并返回失败，下文列明原因。另以准备时保留的 `inputs` 目录复核 `blocks`、`guard` 与 `breaks`，分别有 223、232 和 248 个输入文件与记录逐字节一致。交换构建位置的结果另用 `mirror.py` 复核。
+默认逐文件按原字节核对，Git 对象与 Windows 工作区可能换行不同。`--replay-eol` 在内存中对源码与驱动分别尝试 LF、CRLF 和仅末行 CRLF，列出命中形式，仅接受完整摘要相同的重建结果。上述两组按此方法复核通过。用 `--before a4af507 --source e1d91de --driver e1d91de --replay-eol` 核对 `guard` 仍会报告独立测试文件差异并返回失败，下文列明原因。另以准备时保留的 `inputs` 目录复核 `blocks`、`guard` 与 `breaks`，分别有 223、232 和 248 个输入文件与记录逐字节一致。`lists` 的两种构建顺序均核对了两份源码、驱动和 248 个输入文件。交换构建位置的结果另用 `mirror.py` 复核。
 
 ## 比较方法
 

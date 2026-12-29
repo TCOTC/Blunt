@@ -60,6 +60,36 @@ class InputTests(unittest.TestCase):
             self.assertEqual(cases[f"simple_early_loose_{count}.md"], loose + tagged)
             self.assertEqual(cases[f"simple_late_loose_{count}.md"], tagged + loose)
 
+    def test_reference_controls_keep_uses_fixed(self):
+        cases = inputs.markdown_cases()
+        body, target = cases["ref_single.md"].split("\n\n", 1)
+        self.assertEqual(target, "[k]: /route")
+        self.assertEqual(cases["ref_late.md"], f"{body}\n\n_unhandled_\n\n{target}")
+        self.assertEqual(cases["ref_fenced.md"], f"{body}\n\n~~~\n\n{target}")
+        for width in (1, 8, 32, 256):
+            first = cases[f"ref_first_{width}.md"].split("\n\n", 1)
+            last = cases[f"ref_last_{width}.md"].split("\n\n", 1)
+            self.assertEqual(first[0], body)
+            self.assertEqual(last[0], body)
+            self.assertEqual(len(first[1]), len(last[1]))
+            self.assertEqual(first[1].splitlines(), [target] + last[1].splitlines()[:-1])
+            self.assertEqual(last[1].splitlines()[-1], target)
+            self.assertLess(max(len(first[1]), len(last[1])), 4096)
+
+    def test_definition_window_and_output_cap_edges(self):
+        cases = inputs.markdown_cases()
+        for placement in ("first", "last"):
+            source = cases[f"ref_duplicate_{placement}.md"]
+            self.assertEqual(source[:-4096], "[][k]" * 1024)
+            tail = source[-4096:]
+            self.assertTrue(tail.startswith("\n\n"))
+            self.assertEqual(tail.count("[a]: /"), 584)
+            self.assertEqual(tail.count("[k]: /"), 1)
+        for count in (3, 4):
+            source = cases[f"ref_cap_{count}.md"]
+            html = "<p>" + "a" * count + ('<a href="' + "&#x27;" * 14 + '"></a>') * 2 + "</p>\n"
+            self.assertEqual(len(html) - 6 * len(source), 5 * (4 - count))
+
     def test_list_columns_and_quote_suffixes(self):
         cases = inputs.markdown_cases()
         for name, marker in (("dash", "- "), ("star", "*   "), ("plus", "+    ")):

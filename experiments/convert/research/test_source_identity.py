@@ -98,7 +98,10 @@ class SourceTests(unittest.TestCase):
         raw = {"lib.rs": b"if simple::blocks(&mut output, source, first).is_ok() {",
                "markdown.rs": b"if let Some(text) = simple::blocks(source) {"}
         baseline = audit.general(raw)
-        self.assertTrue(all(blob.startswith(b"if false && ") for blob in baseline.values()))
+        self.assertEqual(baseline, {
+            "lib.rs": b"if false && simple::blocks(&mut output, source, first).is_ok() {",
+            "markdown.rs": b"if false && let Some(text) = simple::blocks(source) {",
+        })
         self.assertTrue(all(b"false" not in blob for blob in raw.values()))
 
     def test_git_reads_raw_blobs_in_the_project(self):

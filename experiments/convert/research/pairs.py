@@ -57,19 +57,20 @@ def compiler():
 
 
 def control(root):
-    forward = ("lib.rs", "if simple::blocks(&mut output, source, first).is_ok()")
-    if forward[1].encode() not in (root / "lib.rs").read_bytes():
-        forward = ("simple.rs", "if write_blocks(out, source, first, &mut saved).is_ok()")
-    for path, expression in (
-        forward,
-        ("markdown.rs", "if let Some(text) = simple::blocks(source)"),
+    for path, condition in (
+        ("lib.rs", b"if simple::blocks(&mut output, source, first).is_ok()"),
+        ("markdown.rs", b"if let Some(text) = simple::blocks(source)"),
     ):
         file = root / path
         data = file.read_bytes()
-        condition = expression.encode()
-        if data.count(condition) != 1:
+        if path == "lib.rs" and condition not in data:
+            condition = b"if let Err(fallback) = simple::blocks(&mut output, source, first)"
+            replacement = b"if true { render_document(&mut output, source, first)?; } else " + condition
+        else:
+            replacement = b"if false && " + condition[3:]
+        if data.count(b"simple::blocks(") != 1 or data.count(condition) != 1:
             raise ValueError(f"{path}: check control entry")
-        file.write_bytes(data.replace(condition, b"if false && " + condition[3:]))
+        file.write_bytes(data.replace(condition, replacement))
 
 
 def prepare(args):

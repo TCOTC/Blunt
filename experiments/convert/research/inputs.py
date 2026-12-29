@@ -68,6 +68,29 @@ def markdown_cases() -> dict[str, str]:
     quotes = "> `&`\n\n" * 14_286
     for name, suffix in (("stray", "]:"), ("incomplete", "[x]:"), ("definition", "[x]: /a")):
         cases[f"guard_{name}.md"] = quotes + suffix
+    uses = "[a][k] " * 512 + "end\n\n"
+    for name, tail in (
+        ("single", "[k]: /route"),
+        ("missing", "[z]: /route"),
+        ("late", "_unhandled_\n\n[k]: /route"),
+        ("fenced", "~~~\n\n[k]: /route"),
+        ("amplified", "~~~\n\n[k]: /" + "u" * 511),
+        ("oversized", "~~~\n\n[k]: /" + "u" * 65_536),
+        ("long_text", "~~~\n\n" + "x" * 65_536),
+    ):
+        cases[f"ref_{name}.md"] = uses + tail
+    for width in (1, 8, 32, 256):
+        definitions = "".join(f"[{i}]: /{i}\n" for i in range(width))
+        cases[f"ref_last_{width}.md"] = uses + definitions + "[k]: /route\n"
+        cases[f"ref_first_{width}.md"] = uses + "[k]: /route\n" + definitions
+    cases["ref_code.md"] = "[`v2.1`][ref]。\n\n" * 512 + "[ref]: /faq"
+    repeated = "[][k]" * 1024 + "\n\n"
+    shadowed = "[a]: /\n" * 584
+    cases["ref_duplicate_last.md"] = repeated + shadowed + "[k]: /"
+    cases["ref_duplicate_first.md"] = repeated + "[k]: /\n" + shadowed.rstrip("\n")
+    cases["ref_shadowed.md"] = "[][x]" * 142 + '\n\n[x]: /v "t"\n\n[x]: ' + "'" * 704
+    for count in (3, 4):
+        cases[f"ref_cap_{count}.md"] = "a" * count + "[][x]" * 2 + "\n\n[x]: " + "'" * 14
     links = "打开 [地图](/map)，按 **确认**，查看 `A`。\n\n" * 512
     for name, block in (
         ("break", "<br>\n\n"),
