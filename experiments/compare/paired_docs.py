@@ -132,6 +132,8 @@ def prepare(folder, inputs, docs, digest, peer):
             with adapter.start(engine, path) as run:
                 if run.error or len(run.html) != int(row["out"]) or adapter.digest(run.html) != row["h1"]:
                     raise ValueError(f"{k} {engine}: historical output changed")
+                if engine == "blunt":
+                    path.with_suffix(".html").write_bytes(run.html)
     if build != bench.build_id(engines):
         raise ValueError("build changed during replay")
     meta["build"] = bench.session_id(build)

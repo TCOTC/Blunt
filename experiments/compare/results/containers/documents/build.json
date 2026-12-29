@@ -1,0 +1,36 @@
+{
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+  "python": "3.14.11 (tags/v3.14.11:28de0e3, Dec  8 2026, 12:52:58) [MSC v.1944 64 bit (AMD64)]",
+  "engines": [
+    "blunt",
+    "pulldown",
+    "comrak",
+    "md4c",
+    "cmark",
+    "cmark-gfm",
+    "lute",
+    "markdown-it",
+    "marked"
+  ],
+  "threads": 16,
+  "node": "v26.15.1",
+  "node_options": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "files": {
+    "lute.exe": "a7bbb1eb8e8a32ce6f05d3d7402af6ce7cc1590325638c4f158b6e7298b218b2",
+    "cmark-gfm.exe": "078ff7e694ead759a7a75ce00a628fa9eff52e09808877d7ab7dad9c3c0663fe",
+    "cmark.exe": "3b02b8e53b503d0e6cc07a1e867d19fff8e7853b227baef47918b72db9550ac1",
+    "md4c.exe": "44413cddaf0c24953b20f5bc2780a3b698151e2de1d526c7d14152503aabb214",
+    "adapter.py": "0e14d0411f0d90214c97dd31e792b310ae0d8c8c760240a259adfb02e28bae34",
+    "bench.py": "c8e17f0a0681c8f5ef76b9c50097ca644ac6777d81790c8471838b198e39b0d8",
+    "engine.mjs": "3d9d046ea8bdccb03a7295892b9252d3ad6324c2a4c52bd53946b16e78297191",
+    "machine.py": "53f1b71620355f5d9c16643fc19a16c709fdb850984056097843fc403106ec3d",
+    "markdown-it.mjs": "b0e237c363bc5c847f3563b6b39266315a3ba6c68e71f2f25813ed474c1a61e4",
+    "marked.esm.js": "a11b69ef5879d859679ce390dad18a481e57bbb34095d6b4634781add058fad9",
+    "pnpm-lock.yaml": "e310f6bf0425c2726ee998b58c4f1e961e6ae30feef22bd756cf402192c3b86b",
+    "blunt-compare.exe": "ae271bcd467f64becbe38b99556b4053f50c7966d6db044f6eb796ffc6575210"
+  },
+  "rounds": 2,
+  "checks": "b12200372a276425a4c18e0d2b90f5b18fa55331b69e7f77d0cf1db545fe382d",
+  "core": 10
+}

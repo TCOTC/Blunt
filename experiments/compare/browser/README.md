@@ -2,6 +2,8 @@
 
 先按[复测说明](../README.md)使用 `-Browser` 构建并运行 `check.py --documents`。服务需要本次核验目录内的 `inputs/` 和 `checks.csv`。浏览器重新核对 UTF-8 摘要、输出长度和每个字节，显示结果用纯文本。旧归档只需按下方独立复核流程重算。
 
+也可将 `BLUNT_COMPARE_RUN` 指向按[冻结文档覆盖](../Coverage.md)用 `paired_docs.py --peer all --prepare` 新建的目录。准备阶段在原文旁保存经历史摘要校验的 HTML，所有引擎核对完成后才发布清单。该集合按完整文档的共同输出选取，适合复核命令行与浏览器的同一批原文。
+
 ```powershell
 $env:BLUNT_COMPARE_RUN = (Resolve-Path .tmp/compare/html).Path
 node experiments/compare/browser/serve.mjs

@@ -1,0 +1,154 @@
+{
+  "page": "cbc7c9bb-0b6e-44a6-a4f7-35d94ea88b49",
+  "mode": "measure",
+  "started_at": "2026-12-29T12:38:00.991Z",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "isolated": true,
+  "build_sha256": {
+    "/": "c8fce511be463e5b2405ed05018a737f17eb88e4c54cb1a008e136eaae6cfbea",
+    "/style.css": "92ff5dff6dd09349834146b3cd2bab8e8e169b95f51ce44473d89987f0cc6303",
+    "/study.mjs": "e06a6d64ab56e6be4f20fd710818e480c3ee08f01c40cd970ce950f43497f444",
+    "/bridge.mjs": "2f2dcc5271664152fa678b31cecf788002fa77edf0ed96dc105e03fd7dc9b5ef",
+    "/target/web/blunt.js": "269046c874bcc46d8eca545aee32bb4447f919fe182226d235698532c9433b7f",
+    "/target/web/blunt_bg.wasm": "8e8b1e75b93e7bab265e137850580ebe1706f1d9d6c2d3aaeab371ac06a2d34e",
+    "/markdown-it.mjs": "b3f1c42a8d418fd92e2007021f87e6e38b40a235eb377636f93d30627ce5723e",
+    "/marked.mjs": "a11b69ef5879d859679ce390dad18a481e57bbb34095d6b4634781add058fad9"
+  },
+  "hidden": false,
+  "focus_lost": false,
+  "samples": [
+    {
+      "group": "document",
+      "name": "doc_006",
+      "path": "/cases/5",
+      "md_bytes": 1994,
+      "html_bytes": 2097,
+      "md_sha256": "47772655e1682e496f76b102050f0d9216b340d7e12a1f94fb8892f9e4bb444d",
+      "expected_sha256": "fc086e9399b4ab410c90b9f413484f91e2b509e506d84c969f2acbbf0c186088",
+      "checks_sha256": "b12200372a276425a4c18e0d2b90f5b18fa55331b69e7f77d0cf1db545fe382d",
+      "checked_engines": [
+        "blunt",
+        "cmark",
+        "cmark-gfm",
+        "comrak",
+        "lute",
+        "markdown-it",
+        "marked",
+        "md4c",
+        "pulldown"
+      ],
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 2097,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 2097,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 2097,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 2097,
+          "first_difference": null
+        }
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "round": 1,
+      "id": "blunt",
+      "repeats": 80,
+      "elapsed_ms": 1.4150000214576721,
+      "sum_output_bytes": 167760
+    },
+    {
+      "round": 1,
+      "id": "markdown-it",
+      "repeats": 80,
+      "elapsed_ms": 8.364999949932098,
+      "sum_output_bytes": 167760
+    },
+    {
+      "round": 1,
+      "id": "marked",
+      "repeats": 80,
+      "elapsed_ms": 8.150000035762787,
+      "sum_output_bytes": 167760
+    },
+    {
+      "round": 2,
+      "id": "markdown-it",
+      "repeats": 80,
+      "elapsed_ms": 4.560000002384186,
+      "sum_output_bytes": 167760
+    },
+    {
+      "round": 2,
+      "id": "marked",
+      "repeats": 80,
+      "elapsed_ms": 4.030000030994415,
+      "sum_output_bytes": 167760
+    },
+    {
+      "round": 2,
+      "id": "blunt",
+      "repeats": 80,
+      "elapsed_ms": 1.6150000095367432,
+      "sum_output_bytes": 167760
+    },
+    {
+      "round": 3,
+      "id": "marked",
+      "repeats": 80,
+      "elapsed_ms": 5.284999966621399,
+      "sum_output_bytes": 167760
+    },
+    {
+      "round": 3,
+      "id": "blunt",
+      "repeats": 80,
+      "elapsed_ms": 1.2799999713897705,
+      "sum_output_bytes": 167760
+    },
+    {
+      "round": 3,
+      "id": "markdown-it",
+      "repeats": 80,
+      "elapsed_ms": 3.5899999737739563,
+      "sum_output_bytes": 167760
+    }
+  ],
+  "completed": true,
+  "timing_valid": true,
+  "requested_repeats": 80,
+  "warmup_repeats": 3,
+  "finished_at": "2026-12-29T12:38:01.137Z",
+  "host": {
+    "before": [
+      1798547880.4066,
+      1798547880.708,
+      25.66
+    ],
+    "observations": [
+      [
+        1798547880.7081,
+        1798547881.0086,
+        24.67
+      ],
+      [
+        1798547881.0086,
+        1798547881.309,
+        16.25
+      ]
+    ]
+  }
+}

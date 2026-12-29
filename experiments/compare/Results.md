@@ -1,5 +1,39 @@
 # 同机对照记录
 
+## 引用块、围栏和前缀复用
+
+[构建凭据](results/containers/source.json)对应 `a4af507` 的原生与 Wasm 转换器。Windows 11，Ryzen 7 7840H，逻辑处理器 `10`。沿用[采集和排除规则](README.md)。原生程序和 Node 适配器交付可保存的 UTF-8 HTML。按各引擎两轮批次每次用时的中位数比较，下列比值的分子为 Blunt，分母为同一输入最快的其他引擎。
+
+- [共同文档](results/containers/documents/contrast.csv)来自[覆盖表](Coverage.md)中所有引擎输出均符合预期的交集。八篇中七篇的比值小于一。六篇来自本仓库，外部只有 markdown-it 的 `033` 和 markdown-rs 的 `062`。`006`、`033` 为 0.462、0.255，前者在两轮中最快对手不同。`062` 为 1.343，两轮都慢于 MD4C。见[核对表](results/containers/documents/checks.csv)、[原始记录](results/containers/documents/samples.jsonl)和[计时表](results/containers/documents/timing.csv)，144 次有效，26 次排除。
+- [受控模板与预选文档](results/containers/html/contrast.csv)中，`lists_quotes`、`mixed` 对 MD4C 为 0.126、0.247。唯一比值高于一的是 `references`，对 MD4C 为 1.938，两轮耗时范围有重叠。见[核对表](results/containers/html/checks.csv)、[原始记录](results/containers/html/samples.jsonl)和[计时表](results/containers/html/timing.csv)，252 次有效，49 次排除。预选文档与共同文档有重合，两组分别采集，不能相加统计胜率。
+- 两组核对表与 `09418f3` 的相应归档逐字相同。复用原采集器时，共同文档组发生一次 CPU 计数间隔不足，在写入样本前停止，从原项续测。采集中的每次完整测量均按同一条件筛选。程序及运行时指纹保持不变的 markdown-it 与 marked，跨次用时比在共同文档中为 0.65 至 1.43，在另一组为 0.75 至 2.87。测得的名次只描述本次运行。代码改动的收益另看[交换编译位置的配对试验](../convert/Paired.md)。
+
+```powershell
+$lab = 'experiments/compare'
+$data = "$lab/results"
+$run = "$data/containers"
+python -B "$lab/paired_docs.py" "$data/coverage" --peer all --review "$run/documents"
+python -B "$lab/compare_builds.py" "$data/documents" "$run/documents"
+python -B "$lab/compare_builds.py" "$data/optimized" "$run/html"
+```
+
+### 共同文档的浏览器复测
+
+Chrome 159 在同一页面[核对所有共同文档](results/containers/browser/verify.json)，Wasm 字符串、Wasm 字节、markdown-it 和 marked 均逐字节一致。按[浏览器口径](browser/README.md)，输入为 JS 字符串，返回可保存的 UTF-8 HTML 字节。三方的批均耗时中位数如下，单位为微秒，顺序为 Blunt、markdown-it、marked。
+
+- `006` 为 17.7、57.0、66.1。
+- `033` 为 18.0、95.2、97.5。
+- `062` 为 107.1、289.7、411.9。
+
+[计时表](results/containers/browser/timing.csv)由[逐批记录](results/containers/browser/samples)重算。额外的 Wasm 输入对照仅 `033` 有合格数据，字符串、预编码字节分别为 20.8 和 5.8 微秒。每项只在该前台会话短时轮换，不能推断冷启动、单次尾延迟或编辑器收益。[排除记录](results/containers/browser/excluded)保留不合格的前置或重叠窗口。将下列命令中的目录指向审查用检出。最后一条要求转换器和构建脚本与 `a4af507` 对应，归档目录可另用绝对路径。
+
+```powershell
+$page = "$run/browser"
+$samples = Get-ChildItem -LiteralPath "$page/samples" -File | Sort-Object Name | ForEach-Object FullName
+python -B "$lab/browser/audit.py" --checks "$run/documents/checks.csv" --build "$page/build.json" --verification "$page/verify.json" @samples
+python -B "$lab/provenance.py" verify "$run/source.json" --run "$run/html" --run "$run/documents" --run $page
+```
+
 ## 同构建的完整转换与真实文档
 
 [构建凭据](results/source.json)对应 `09418f3` 的转换器。Windows 11，Ryzen 7 7840H，逻辑处理器 `10`，沿用[测量方法](README.md)中的进程和整机负载筛选。原生与 Node 从 UTF-8 输入生成可保存的 HTML，按逐字节相同的样本比较。下列比值为 Blunt 批量每次耗时除以同组最快对手的耗时。单次延迟、工作集和负载另见各组计时表。

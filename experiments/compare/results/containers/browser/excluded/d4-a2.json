@@ -1,0 +1,154 @@
+{
+  "page": "cbc7c9bb-0b6e-44a6-a4f7-35d94ea88b49",
+  "mode": "measure",
+  "started_at": "2026-12-29T12:38:43.808Z",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "isolated": true,
+  "build_sha256": {
+    "/": "c8fce511be463e5b2405ed05018a737f17eb88e4c54cb1a008e136eaae6cfbea",
+    "/style.css": "92ff5dff6dd09349834146b3cd2bab8e8e169b95f51ce44473d89987f0cc6303",
+    "/study.mjs": "e06a6d64ab56e6be4f20fd710818e480c3ee08f01c40cd970ce950f43497f444",
+    "/bridge.mjs": "2f2dcc5271664152fa678b31cecf788002fa77edf0ed96dc105e03fd7dc9b5ef",
+    "/target/web/blunt.js": "269046c874bcc46d8eca545aee32bb4447f919fe182226d235698532c9433b7f",
+    "/target/web/blunt_bg.wasm": "8e8b1e75b93e7bab265e137850580ebe1706f1d9d6c2d3aaeab371ac06a2d34e",
+    "/markdown-it.mjs": "b3f1c42a8d418fd92e2007021f87e6e38b40a235eb377636f93d30627ce5723e",
+    "/marked.mjs": "a11b69ef5879d859679ce390dad18a481e57bbb34095d6b4634781add058fad9"
+  },
+  "hidden": false,
+  "focus_lost": false,
+  "samples": [
+    {
+      "group": "document",
+      "name": "doc_033",
+      "path": "/cases/6",
+      "md_bytes": 1317,
+      "html_bytes": 1442,
+      "md_sha256": "186d4f18554565238fd61d8c3c157e4279e3a34c6013aa1b15da5a1d0010d048",
+      "expected_sha256": "fe117c493e4db1b1cce588359f727a66fdef1aa7bca2772f098ebe8f1bce28ee",
+      "checks_sha256": "b12200372a276425a4c18e0d2b90f5b18fa55331b69e7f77d0cf1db545fe382d",
+      "checked_engines": [
+        "blunt",
+        "cmark",
+        "cmark-gfm",
+        "comrak",
+        "lute",
+        "markdown-it",
+        "marked",
+        "md4c",
+        "pulldown"
+      ],
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1442,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1442,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1442,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1442,
+          "first_difference": null
+        }
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "round": 1,
+      "id": "blunt",
+      "repeats": 128,
+      "elapsed_ms": 4.120000004768372,
+      "sum_output_bytes": 184576
+    },
+    {
+      "round": 1,
+      "id": "markdown-it",
+      "repeats": 128,
+      "elapsed_ms": 22.47999995946884,
+      "sum_output_bytes": 184576
+    },
+    {
+      "round": 1,
+      "id": "marked",
+      "repeats": 128,
+      "elapsed_ms": 19.875,
+      "sum_output_bytes": 184576
+    },
+    {
+      "round": 2,
+      "id": "markdown-it",
+      "repeats": 128,
+      "elapsed_ms": 13.485000014305115,
+      "sum_output_bytes": 184576
+    },
+    {
+      "round": 2,
+      "id": "marked",
+      "repeats": 128,
+      "elapsed_ms": 11.784999966621399,
+      "sum_output_bytes": 184576
+    },
+    {
+      "round": 2,
+      "id": "blunt",
+      "repeats": 128,
+      "elapsed_ms": 2.4850000143051147,
+      "sum_output_bytes": 184576
+    },
+    {
+      "round": 3,
+      "id": "marked",
+      "repeats": 128,
+      "elapsed_ms": 8.0450000166893,
+      "sum_output_bytes": 184576
+    },
+    {
+      "round": 3,
+      "id": "blunt",
+      "repeats": 128,
+      "elapsed_ms": 2.209999978542328,
+      "sum_output_bytes": 184576
+    },
+    {
+      "round": 3,
+      "id": "markdown-it",
+      "repeats": 128,
+      "elapsed_ms": 13.280000030994415,
+      "sum_output_bytes": 184576
+    }
+  ],
+  "completed": true,
+  "timing_valid": true,
+  "requested_repeats": 128,
+  "warmup_repeats": 3,
+  "finished_at": "2026-12-29T12:38:44.013Z",
+  "host": {
+    "before": [
+      1798547923.2146,
+      1798547923.5152,
+      46.88
+    ],
+    "observations": [
+      [
+        1798547923.5153,
+        1798547923.8193,
+        40.79
+      ],
+      [
+        1798547923.8193,
+        1798547924.1202,
+        51.32
+      ]
+    ]
+  }
+}

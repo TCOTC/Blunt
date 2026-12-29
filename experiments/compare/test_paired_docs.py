@@ -70,6 +70,7 @@ class PairedDocs(unittest.TestCase):
         replay = json.loads((self.run_folder / "replay.json").read_text(encoding="utf-8"))
         self.assertEqual(replay["ids"], ["001", "002"])
         self.assertEqual((self.run_folder / "inputs/doc_001.md").read_bytes(), b"001\r\n")
+        self.assertEqual((self.run_folder / "inputs/doc_001.html").read_bytes(), BASE)
         with (self.run_folder / "checks.csv").open(encoding="utf-8") as file:
             rows = list(csv.DictReader(file))
         self.assertEqual([(r["case"], r["engine"]) for r in rows],
@@ -80,6 +81,7 @@ class PairedDocs(unittest.TestCase):
         replay = json.loads((self.run_folder / "replay.json").read_text(encoding="utf-8"))
         self.assertEqual(replay["ids"], ["001"])
         self.assertEqual(replay["engines"], list(adapter.ENGINES))
+        self.assertEqual((self.run_folder / "inputs/doc_001.html").read_bytes(), BASE)
         build = dict(engines=replay["engines"], rounds=2, checks=replay["checks"], core=1)
         keys = list(bench.schedule(self.run_folder, build))
         self.assertEqual(keys, [(i, "doc_001", e) for i in range(2)
@@ -95,6 +97,7 @@ class PairedDocs(unittest.TestCase):
         with patch.object(adapter, "start", return_value=bad), self.assertRaises(ValueError):
             self.prepare("all")
         self.assertFalse((self.run_folder / "checks.csv").exists())
+        self.assertFalse((self.run_folder / "inputs/doc_001.html").exists())
 
     def test_drift_on_selected_document(self):
         (self.root / "002.md").write_bytes(b"002\n")
