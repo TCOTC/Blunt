@@ -10,20 +10,27 @@ $PSNativeCommandUseErrorActionPreference = $true
 
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    $crates = @('convert', 'append', 'emphasis', 'web')
+    $crates = @('convert', 'scope-pair', 'append', 'emphasis', 'web')
     if ($Ortok) { $crates += 'ortok' }
     foreach ($crate in $crates) {
         Set-Location -LiteralPath (Join-Path $PSScriptRoot $crate)
         cargo fmt --check
         cargo clippy --locked --release --all-targets --all-features -- -D warnings
         cargo test --locked --release
-        if ($crate -eq 'convert') { cargo test --locked --release --example corpus }
+        if ($crate -eq 'convert') {
+            cargo test --locked --release --example corpus --example import_study --example edit_study
+            cargo run --locked --release --example labels
+            cargo run --locked --release --example tick_study -- --verify
+            cargo run --locked --release --example style_study -- --verify
+            cargo run --locked --release --example import_study -- --verify
+        }
     }
     if ($Ortok) {
-        cargo test --locked --release --example commit --example typing
+        cargo test --locked --release --example commit --example typing --example link_study
     }
     if ($References) {
         Set-Location -LiteralPath (Join-Path $PSScriptRoot 'convert')
+        cargo test --locked --release --lib simple::tests::commonmark -- --ignored --exact --nocapture
         cargo run --locked --release --example corpus -- --verify
         Set-Location -LiteralPath (Join-Path $PSScriptRoot 'emphasis')
         cargo test --locked --release --test paragraph --test inline -- --ignored

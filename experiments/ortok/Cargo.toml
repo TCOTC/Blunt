@@ -11,6 +11,8 @@ blunt-append = { path = "../append" }
 
 [dev-dependencies]
 allocation-counter = "0.8.1"
+blunt-convert = { path = "../convert" }
 blunt-emphasis = { path = "../emphasis" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+unicase = "2.10.0"
