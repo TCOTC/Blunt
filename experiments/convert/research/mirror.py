@@ -25,26 +25,31 @@ def identity(folder, swapped):
     return build, plan, memory
 
 
-def ratios(folder, accepted, swapped):
+def distribution(folder, accepted, swapped):
     samples = {}
     for name in accepted:
         with (folder / f"{name}.csv").open(encoding="utf-8", newline="") as stream:
             for row in csv.DictReader(stream):
                 a, b = int(row["baseline_ns"]), int(row["candidate_ns"])
-                samples.setdefault(row["case"], []).append(a / b if swapped else b / a)
+                before, after = (b, a) if swapped else (a, b)
+                repeat = int(row["repeat"])
+                samples.setdefault(row["case"], []).append((after / before, before / repeat, after / repeat))
     for case, values in samples.items():
-        deciles = statistics.quantiles(values, n=10, method="inclusive")
-        yield case, [round(deciles[i], 5) for i in (0, 4, 8)]
+        ratios, before, after = zip(*values)
+        deciles = statistics.quantiles(ratios, n=10, method="inclusive")
+        yield case, [*(round(deciles[i], 5) for i in (0, 4, 8)),
+                     round(statistics.median(before), 2), round(statistics.median(after), 2)]
 
 
 def compare(first, second, stream):
     forward, reverse = pairs.review(first), pairs.review(second)
     if identity(first, False) != identity(second, True):
         raise ValueError("expected matching inputs, build settings, plan and allocations with sources swapped")
-    swapped = dict(ratios(second, reverse, True))
+    swapped = dict(distribution(second, reverse, True))
     writer = csv.writer(stream, lineterminator="\n")
-    writer.writerow(["case", "p10", "median", "p90", "swapped_p10", "swapped_median", "swapped_p90"])
-    for case, original in ratios(first, forward, False):
+    fields = ["p10", "median", "p90", "before_ns", "after_ns"]
+    writer.writerow(["case", *fields, *("swapped_" + name for name in fields)])
+    for case, original in distribution(first, forward, False):
         writer.writerow([case, *original, *swapped[case]])
 
 

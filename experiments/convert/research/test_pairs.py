@@ -53,8 +53,8 @@ class Review(unittest.TestCase):
 
     def test_mirror_takes_reciprocals_before_quantiles(self):
         accepted = [p.stem for p in self.paths]
-        ratios = dict(mirror.ratios(self.root, accepted, True))
-        self.assertEqual(ratios["x"], [0.5, 1.25, 2.0])
+        values = dict(mirror.distribution(self.root, accepted, True))
+        self.assertEqual(values["x"], [0.5, 1.25, 2.0, 1.71, 1.71])
 
     def test_review_recomputes_summary_and_accounts_for_exclusions(self):
         self.summary()
