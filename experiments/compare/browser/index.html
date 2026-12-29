@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blunt · 浏览器全文转换对照</title>
+<link rel="stylesheet" href="/style.css">
+<main>
+  <h1>Blunt · 浏览器全文转换对照</h1>
+  <p>逐字节核对 UTF-8 HTML。三方计时核对全部入口，Wasm 输入对照仅核对 Blunt 的字符串和字节入口。</p>
+  <fieldset disabled>
+    <legend id="source">样本</legend>
+    <div class="line">
+      <button type="button" id="all">核对全部</button>
+      <button type="button" id="abi">核对 Wasm 接口</button>
+    </div>
+    <div class="line">
+      <label>样本 <select id="sample"></select></label>
+      <button type="button" id="verify">仅核对输出</button>
+      <label>每批次数 <input id="repeats" type="number" min="1" max="1000" value="10" required></label>
+      <button type="button" id="measure">三方字符串计时</button>
+      <button type="button" id="inputs">Wasm 输入对照</button>
+    </div>
+    <small id="limit"></small>
+  </fieldset>
+  <div class="line">
+    <p id="state" role="status">正在加载测试页</p>
+    <button type="button" id="copy" disabled>复制原始 JSON</button>
+    <small id="copied" role="status"></small>
+  </div>
+  <section id="timings" hidden>
+    <h2>每轮批次总用时（毫秒）</h2>
+    <p id="elapsed"></p>
+  </section>
+  <div class="scroll">
+    <table>
+      <caption>输出核对 · 差异位置为首个不同字节的偏移量，从零开始。</caption>
+      <thead>
+        <tr><th>样本</th><th>输入 B</th><th>预期 B</th><th>Blunt</th><th>Blunt 字节</th><th data-peer></th><th data-peer></th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <details>
+    <summary>原始 JSON</summary>
+    <pre id="results"></pre>
+  </details>
+</main>
+<script type="module" src="/study.mjs"></script>
+</html>

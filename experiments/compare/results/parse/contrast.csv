@@ -1,0 +1,15 @@
+mode,group,case,pattern,bytes,anchor,other,fastest_other,anchor_ns,other_ns,ratio,round1,round2,direction,first_leader,second_leader,stable_pair,stable_fastest
+parse,common,short,single,36,pulldown-parse,md4c-parse,True,678.602,364.737,1.860525,1.597422,2.073945,higher,md4c-parse,md4c-parse,True,True
+parse,common,plain,repeated_unit,3840,pulldown-parse,md4c-parse,True,8082.296,5292.878,1.527014,1.308984,1.68289,overlap,md4c-parse,md4c-parse,False,False
+parse,common,bilingual,repeated_unit,29120,pulldown-parse,md4c-parse,True,50408.484,34196.708,1.474074,1.374024,1.555775,higher,md4c-parse,md4c-parse,True,True
+parse,common,inline_tags,repeated_unit,21504,pulldown-parse,md4c-parse,True,320093.462,150065.144,2.13303,2.592816,1.924917,higher,md4c-parse,md4c-parse,True,True
+parse,common,references,shared_definitions,15908,pulldown-parse,md4c-parse,True,335385.0,146639.683,2.287137,2.212982,2.345547,higher,md4c-parse,md4c-parse,True,True
+parse,common,headings,numbered_template,2167,pulldown-parse,md4c-parse,True,14915.291,13015.156,1.145994,1.269816,1.073403,overlap,md4c-parse,md4c-parse,False,False
+parse,common,links,numbered_template,27836,pulldown-parse,md4c-parse,True,269908.636,173291.176,1.557544,1.549122,1.566746,higher,md4c-parse,md4c-parse,True,True
+parse,common,inline_code,repeated_unit,32256,pulldown-parse,md4c-parse,True,303736.932,69453.333,4.373252,4.794963,3.936824,higher,md4c-parse,md4c-parse,True,True
+parse,common,lists_quotes,repeated_unit,24640,pulldown-parse,md4c-parse,True,273780.0,142393.026,1.922707,1.908198,1.938221,higher,md4c-parse,md4c-parse,True,True
+parse,common,mixed,numbered_template,55592,pulldown-parse,md4c-parse,True,556733.333,256841.453,2.167615,2.078531,2.268379,higher,md4c-parse,md4c-parse,True,True
+parse,document,doc_001,document,1707,pulldown-parse,md4c-parse,True,2759.264,2022.652,1.364181,1.404253,1.323698,higher,md4c-parse,md4c-parse,True,True
+parse,document,doc_004,document,3357,pulldown-parse,md4c-parse,True,8506.832,5428.322,1.56712,1.496726,1.62393,higher,md4c-parse,md4c-parse,True,True
+parse,document,doc_005,document,1074,pulldown-parse,md4c-parse,True,2563.646,1630.528,1.572279,1.302804,1.775515,overlap,md4c-parse,md4c-parse,False,False
+parse,document,doc_033,document,1317,pulldown-parse,md4c-parse,True,3291.912,2502.589,1.315403,1.370766,1.260737,higher,md4c-parse,md4c-parse,True,True

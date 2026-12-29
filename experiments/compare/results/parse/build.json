@@ -1,0 +1,25 @@
+{
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+  "python": "3.14.11 (tags/v3.14.11:28de0e3, Dec  8 2026, 12:52:58) [MSC v.1944 64 bit (AMD64)]",
+  "engines": [
+    "pulldown-parse",
+    "comrak-parse",
+    "md4c-parse",
+    "cmark-parse",
+    "cmark-gfm-parse"
+  ],
+  "threads": 16,
+  "files": {
+    "cmark-gfm.exe": "d072cf047b518cecdab4cd8bc317ccfafc8a42b52b857512c28fdc3fefdcc2c7",
+    "cmark.exe": "d7e1b4db164e88753fa7f0ff80b742a5b5f46e902c34de4865ed0ce8281bf8f3",
+    "md4c.exe": "b58d94658cc9ca44dd4d32ef49aaac2fbbc0bfac7e30632d5540e1c90181a661",
+    "adapter.py": "0e14d0411f0d90214c97dd31e792b310ae0d8c8c760240a259adfb02e28bae34",
+    "bench.py": "c8e17f0a0681c8f5ef76b9c50097ca644ac6777d81790c8471838b198e39b0d8",
+    "machine.py": "53f1b71620355f5d9c16643fc19a16c709fdb850984056097843fc403106ec3d",
+    "blunt-compare.exe": "2c065bf5b34687fbeb8363550947fcf8aaa5f69285a940cc6806e3cfcd186991"
+  },
+  "rounds": 2,
+  "checks": "ef450b4558333fb9833c3b7209e515061366acfd00c484da495acc9be1ea9474",
+  "core": 10
+}

@@ -1,0 +1,10 @@
+[package]
+name = "blunt-compare"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+blunt-convert = { path = "../convert" }
+comrak = { version = "=1.5.0", default-features = false }
+pulldown-cmark = { version = "=0.13.6", default-features = false, features = ["html"] }

@@ -1,0 +1,110 @@
+import csv
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+with patch.dict(sys.modules, {"machine": SimpleNamespace(), "inputs": SimpleNamespace(generate=None)}):
+    with patch.object(sys, "path", sys.path.copy()):
+        import pairs
+
+
+class Review(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.plan = {"cases": ["x"], "pairs": 2}
+        self.paths = [self.root / "ab0.csv", self.root / "ba0.csv"]
+        header = "case,bytes,out,round,order,repeat,baseline_ns,candidate_ns\n"
+        self.paths[0].write_text(header + "x,1,9,0,ab,10,20,10\nx,1,9,1,ba,10,10,20\n")
+        self.paths[1].write_text(header + "x,1,9,0,ba,7,10,20\nx,1,9,1,ab,7,20,10\n")
+        self.memory = self.root / "memory.csv"
+        self.memory.write_text("case,version,bytes,out,allocations,total,peak\n"
+                               "x,before,1,9,3,24,12\nx,after,1,9,2,18,9\n")
+
+    def summary(self):
+        sizes = pairs.memory_sizes(self.memory, self.plan["cases"])
+        pairs.summarize(self.root, self.plan, self.paths, sizes)
+        with (self.root / "summary.csv").open(newline="", encoding="utf-8") as stream:
+            return next(csv.DictReader(stream))
+
+    def test_execution_order_is_independent_of_file_direction(self):
+        result = self.summary()
+        self.assertEqual(float(result["ab_median"]), 0.5)
+        self.assertEqual(float(result["ba_median"]), 2.0)
+        self.assertEqual(float(result["forward_median"]), 1.25)
+        self.assertEqual(float(result["reverse_median"]), 1.25)
+
+    def test_mismatched_reports_cannot_be_summarized(self):
+        for file, old, new in [
+            (self.paths[1], "x,1,9", "x,1,8"),
+            (self.paths[1], "x,1,9", "x,2,9"),
+            (self.paths[0], "ba,10", "ba,11"),
+            (self.paths[0], "ba,10", "ab,10"),
+            (self.memory, "x,after,1,9", "x,after,1,8"),
+            (self.memory, "x,after,1,9,2,18,9\n", ""),
+        ]:
+            original = file.read_text()
+            with self.subTest(file=file.name, change=new):
+                file.write_text(original.replace(old, new))
+                try:
+                    with self.assertRaises(ValueError):
+                        self.summary()
+                finally:
+                    file.write_text(original)
+
+    def test_interruption_and_exclusion_are_distinct_from_fresh_paths(self):
+        path = self.paths[0]
+        self.assertIsNone(pairs.cached(self.root / "ab2.csv", "plan"))
+        self.assertIs(pairs.cached(path, "plan"), False)
+        stamp = dict(sha256=pairs.digest(path), plan="plan", code=0, pre=20, cpu=20,
+                     samples=[20, 56], valid=False)
+        sidecar = path.with_suffix(".json")
+        sidecar.write_text(json.dumps(stamp))
+        self.assertIs(pairs.cached(path, "plan"), False)
+        stamp["valid"] = True
+        sidecar.write_text(json.dumps(stamp))
+        with self.assertRaises(ValueError):
+            pairs.cached(path, "plan")
+        stamp["samples"] = [20, 35]
+        sidecar.write_text(json.dumps(stamp))
+        self.assertIs(pairs.cached(path, "plan"), True)
+        with self.assertRaises(ValueError):
+            pairs.cached(path, "other-plan")
+
+    def test_control_clones_candidate_even_if_live_tree_changes(self):
+        src = self.root / "src"
+        src.mkdir()
+        (src / "lib.rs").write_text("if simple::blocks(&mut output, source, first).is_ok() {")
+        (src / "markdown.rs").write_text("if let Some(text) = simple::blocks(source) {")
+        (src / "helper.rs").write_text("frozen")
+        (self.root / "paired.rs").write_text("probe")
+        args = SimpleNamespace(source=src, folder=self.root / "experiment",
+                               before=None, wait=0, corpus=None)
+        copy = pairs.shutil.copytree
+
+        def copy_and_edit(source, destination):
+            copy(source, destination)
+            (src / "helper.rs").write_text("edited")
+
+        with (
+            patch.object(pairs, "HERE", self.root),
+            patch.object(pairs, "generate", return_value=[]),
+            patch.object(pairs.shutil, "copytree", side_effect=copy_and_edit),
+            patch.object(pairs, "require_window", side_effect=RuntimeError("before build")),
+            patch.object(pairs, "compiler", side_effect=AssertionError("no compiler")),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "before build"):
+                pairs.prepare(args)
+        self.assertEqual((args.folder / "baseline/helper.rs").read_text(), "frozen")
+        self.assertIn("if false && simple::blocks", (args.folder / "baseline/lib.rs").read_text())
+        self.assertIn("if false && let", (args.folder / "baseline/markdown.rs").read_text())
+        self.assertNotIn("if false", (args.folder / "candidate/lib.rs").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,103 @@
+{
+  "mode": "inputs",
+  "started_at": "2026-12-29T09:55:22.675Z",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "isolated": true,
+  "build_sha256": {
+    "/": "33b00b094439c7e85ccbc9f2020861acd530d51eda0add7548e2100887ad9443",
+    "/style.css": "92ff5dff6dd09349834146b3cd2bab8e8e169b95f51ce44473d89987f0cc6303",
+    "/study.mjs": "659b1b2a4c8907d5def47ab1381060542c3eaa78ed3ec47dc23fc8115052ee0d",
+    "/bridge.mjs": "2f2dcc5271664152fa678b31cecf788002fa77edf0ed96dc105e03fd7dc9b5ef",
+    "/target/web/blunt.js": "269046c874bcc46d8eca545aee32bb4447f919fe182226d235698532c9433b7f",
+    "/target/web/blunt_bg.wasm": "c1cd7fe16f6e92dae052a49d2b5d5e7a2d24da2aebadde11629eeb60cd1cea2b",
+    "/markdown-it.mjs": "b3f1c42a8d418fd92e2007021f87e6e38b40a235eb377636f93d30627ce5723e",
+    "/marked.mjs": "a11b69ef5879d859679ce390dad18a481e57bbb34095d6b4634781add058fad9"
+  },
+  "hidden": false,
+  "focus_lost": false,
+  "samples": [
+    {
+      "group": "common",
+      "name": "inline_tags",
+      "path": "/cases/3",
+      "md_bytes": 21504,
+      "html_bytes": 29184,
+      "md_sha256": "b16567c2efe1220633003c15842c030886fad94d60aa1ab78c492c21c2f48956",
+      "expected_sha256": "3c4bbb75d26ed2b2b6a3626511f73cb7ba3007e9343aab91df5752aff1eac629",
+      "checks_sha256": "b1fe5e6cd78d3c837fac8244297868345e59d910692bf2d9cdb02450f918b6d8",
+      "checked_engines": [
+        "blunt",
+        "cmark",
+        "cmark-gfm",
+        "comrak",
+        "lute",
+        "markdown-it",
+        "marked",
+        "md4c",
+        "pulldown"
+      ],
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 29184,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 29184,
+          "first_difference": null
+        }
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "round": 1,
+      "id": "blunt",
+      "repeats": 15,
+      "elapsed_ms": 16.649999976158142,
+      "sum_output_bytes": 437760
+    },
+    {
+      "round": 1,
+      "id": "blunt-bytes",
+      "repeats": 15,
+      "elapsed_ms": 18.285000026226044,
+      "sum_output_bytes": 437760
+    },
+    {
+      "round": 2,
+      "id": "blunt-bytes",
+      "repeats": 15,
+      "elapsed_ms": 15.905000030994415,
+      "sum_output_bytes": 437760
+    },
+    {
+      "round": 2,
+      "id": "blunt",
+      "repeats": 15,
+      "elapsed_ms": 16.030000030994415,
+      "sum_output_bytes": 437760
+    }
+  ],
+  "completed": true,
+  "timing_valid": true,
+  "requested_repeats": 15,
+  "warmup_repeats": 3,
+  "finished_at": "2026-12-29T09:55:22.790Z",
+  "host": {
+    "before": [
+      1798538122.2683,
+      1798538122.5689,
+      34.21
+    ],
+    "observations": [
+      [
+        1798538122.5689,
+        1798538122.8705,
+        42.43
+      ]
+    ]
+  }
+}

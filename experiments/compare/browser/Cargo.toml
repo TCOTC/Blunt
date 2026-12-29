@@ -1,0 +1,12 @@
+[package]
+name = "blunt-browser-convert"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+blunt-convert = { path = "../../convert" }
+wasm-bindgen = "=0.2.105"
