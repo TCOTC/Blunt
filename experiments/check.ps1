@@ -26,7 +26,8 @@ try {
         }
     }
     if ($Ortok) {
-        cargo test --locked --release --example commit --example typing --example link_study
+        cargo test --locked --release --example commit --example typing --example link_study --example delivery
+        cargo run --locked --release --example delivery
     }
     if ($References) {
         Set-Location -LiteralPath (Join-Path $PSScriptRoot 'convert')
@@ -36,6 +37,11 @@ try {
         cargo test --locked --release --test paragraph --test inline -- --ignored
     }
     if ($RustOnly) { return }
+    node --test (Join-Path $PSScriptRoot 'compare/browser/traces/replay.test.mjs')
+    if ($Ortok) {
+        Set-Location -LiteralPath (Join-Path $PSScriptRoot 'ortok')
+        cargo test --locked --release --test boundaries browser_traces_in_native_model -- --ignored --exact
+    }
     Set-Location -LiteralPath (Join-Path $PSScriptRoot 'web')
     cargo build --locked --release
     cargo clippy --locked --release --lib --target wasm32-unknown-unknown -- -D warnings
