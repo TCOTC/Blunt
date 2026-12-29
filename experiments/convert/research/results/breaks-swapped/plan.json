@@ -1,0 +1,33 @@
+{
+  "cases": [
+    "break_dense",
+    "break_early",
+    "break_late",
+    "break_table",
+    "break_title",
+    "cross_headings",
+    "cross_inline_tags",
+    "cross_links",
+    "cross_lists_quotes",
+    "cross_plain",
+    "cross_references",
+    "inside_early",
+    "inside_late",
+    "literal_early",
+    "literal_late",
+    "outside_early",
+    "outside_late",
+    "outside_middle",
+    "real_forward",
+    "006",
+    "020",
+    "030",
+    "031",
+    "033",
+    "062",
+    "065",
+    "068"
+  ],
+  "pairs": 16,
+  "build": "86495e59e8e684a8c491072cea715da38cb52a6682b1b3a1b86d5a9df3880464"
+}

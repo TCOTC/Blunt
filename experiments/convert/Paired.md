@@ -81,3 +81,26 @@ python -B "$lab/mirror.py" "$lab/results/blocks" "$lab/results/blocks-swapped"
 - `guard_stray` 是[达到试写上界的引文](../../docs/Reuse.md)反复出现后接孤立的 `]:`。新旧耗时比中位数为 0.113 和 0.109，P90 分别为 0.142 和 0.139。两版都生成 757168 字节，旧版需从头重写，新版保留 757158 字节。[分配次数](research/results/guard/memory.csv)从 14311 降到 7，峰值从 8010368 降到 1200144 字节。
 - `guard_incomplete` 末尾换成缺少目标的 `[x]:`，`guard_definition` 换成 `[x]: /a`。两种输入都保留原来的整篇回退，分配相同，耗时比分位区间跨一。按字节顺序排除不可能的定义仍不能排除所有无效定义。
 - 冻结文档中，进入正文试写后回退的文档均处于等引用额度且无尖括号的分支。改动前后逐篇保留与丢弃字节不变。`real_forward` 的配对中位数分别为 0.923 和 1.031，不能把差异归于新条件命中。
+
+核对[构建清单](research/results/guard/build.json)时，`e1d91de` 的发布源码与候选一致，独立测试模块 `simple/tests.rs` 在计时后调整了断言和排版。该模块仅在 `cfg(test)` 下编译，整个目录的摘要因此有差异。重建历史输入树须使用对应时期的生成器，`--cases` 只选择参与测量的样本。`blocks` 对应用于该次记录的 `66a9c00`，`guard` 使用 `e1d91de`。
+
+## 独行换行的预解析
+
+用 `e1d91de` 和本节[候选源码](src/inline/breaks.rs)比较 Markdown 到 HTML 的完整路径。按[计划](research/results/breaks/plan.json)选择样本、互换源码重跑，使用本节新增的[生成器](research/inputs.py)。复核命令如下。
+
+```powershell
+$lab = 'experiments/convert/research'
+python -B "$lab/mirror.py" "$lab/results/breaks" "$lab/results/breaks-swapped"
+```
+
+[原位](research/results/breaks/summary.csv)和[换位](research/results/breaks-swapped/summary.csv)均比对完整输出。[换位首轮](research/results/breaks-swapped/ab0.json)因 CPU 负载排除。以下耗时比均按候选除以旧版对齐。
+
+- `065` 在开头的 HTML 块中包含多行 `<br>`，探测至第 111 字节即可确认覆盖。中位数 0.661、0.694，P90 为 0.794、0.899。[分配次数](research/results/breaks/memory.csv)从 48 降至 32，累计字节从 356952 降至 219356，峰值从 141836 降至 129882。`real_forward` 的分配次数与累计字节降幅恰与该篇相同，峰值仍为 216905。整组中位数 0.993、0.985，两组 P10 至 P90 均跨一。
+- 相同链接正文前加独行标签、HTML 块或围栏，`break_early`、`inside_early`、`literal_early` 的中位数分别为 0.723 与 0.705、0.700 与 0.702、0.700 与 0.737。移至文末或反复穿插时分位区间跨一。额外探测不一定命中，`outside_early` 中注释已闭合，后面的标签须回到完整判定。扫描尖括号与制作等长副本的工作仍随全文增长。
+
+### 反例与消融
+
+以下两版仅作本机探索，归档保留最终有界版本与原实现的配对。
+
+- 仅在末候选所属的顶层块结束后停止消费事件，`065` 用时比为 0.854、0.816，分位区间跨一。仍构造完整块树，累计申请 351384 字节。任意子块的结束位置不能替代顶层条件。用 514 个竖线作表头，分隔线为 `-|` 重复 512 次再接 `-`，再放 512 行 `||`，末行放 `<br>`。[表格补空](https://github.com/pulldown-cmark/pulldown-cmark/blob/014b61d38d235f382935bb676bab872b7680afa2/pulldown-cmark/src/firstpass.rs#L448-L556)达到上限时，屏蔽后的末行会先作为单元格出现，再作为段落出现。按首个覆盖它的单元格结束位置截断会漏改。`break_table` 只用较少的行测重复分配。
+- 由全文一半限制前缀时，`065` 的中位数为 0.721、0.696。`break_title` 在跨行引用标题中放入连续星号，截断后标题失效，新增节点使峰值从 174307 增至 2435234 字节。`break_table` 的累计申请从 12753416 增至 19051136。最终版将额外探测同时限定在前 256 字节与全文一半内，候选所在行须含完整 LF，前缀含 `[` 或 `|` 时直接用完整判定。这两例以及 `outside_middle` 的分配均回到旧版水平。固定上限约束额外解析的输入字节，未限制最终解析或整个进程的峰值。

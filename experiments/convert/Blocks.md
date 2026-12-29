@@ -66,6 +66,10 @@ HTML 导入时，`br` 的写法取决于所在块是否允许换行。普通段�
 
 Markdown 输入中的 `<br>` 独占首行且下一行为 `-` 时，原始 HTML 块与 Setext 标题的判定会影响整个列表项。[换行处理](src/inline/breaks.rs)用等长文本探测块结构。若标题范围在原文中从 `<` 开始，且首个文本事件对应独行换行标签，就将该标签作为标题中的换行。`# <br>` 的范围从井号开始，保留 ATX 标题原文。
 
+独行换行的判定只需要知道屏蔽后候选能否成为段首文字。若唯一候选在文首，屏蔽后的首行以 `xbr` 开始，首个文字事件必从零开始。后续 Setext 下划线可将段落改为标题，两种事件都允许改写。首行不含竖线，[表格识别](https://github.com/pulldown-cmark/pulldown-cmark/blob/014b61d38d235f382935bb676bab872b7680afa2/pulldown-cmark/src/firstpass.rs#L819-L846)不能将其转成表头。这个判断只需解析屏蔽后的首行。`a\n<br>` 的候选前面有软换行，仍需保留上下文。
+
+若屏蔽串可能以 HTML 块或围栏开头，另取截至末候选所在行 LF 的有界前缀。仅当[首块](https://github.com/pulldown-cmark/pulldown-cmark/blob/014b61d38d235f382935bb676bab872b7680afa2/pulldown-cmark/src/firstpass.rs#L332-L374)为这两类之一、从零开始且结束位置严格超过末候选时，才原样返回。两类块的起始条件由完整首行确定，闭合只依赖已读行。后文可能延长该块，却不能把覆盖的候选改成段首文字。`<!-- -->\n<br>` 中首块结束位置恰好等于候选位置。截取前缀须保留 LF，[反引号围栏](https://github.com/pulldown-cmark/pulldown-cmark/blob/014b61d38d235f382935bb676bab872b7680afa2/pulldown-cmark/src/scanners.rs#L723-L750)在裸 CR 后仍会检查同一行的反引号。其他情形沿用完整屏蔽串判断。最终转换仍解析完整的准备结果。成本限制和反例见[配对试验](Paired.md)。
+
 ## 显式代码的续行
 
 [行内代码](src/inline/literal.rs)从同一行内范围取值。[容器匹配](src/inline/literal/containers.rs)按外层到内层依次识别引用标记和列表缩进。遇到惰性续行时保留已匹配的外层，未匹配部分按正文处理。制表符跨过缩进边界时，剩余列写成空格，完全属于正文的制表符原样保留。

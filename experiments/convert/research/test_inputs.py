@@ -67,10 +67,25 @@ class InputTests(unittest.TestCase):
             self.assertEqual(title, marker + "站点 *东门*")
             self.assertEqual(rest, " " * len(marker) + "行车时间")
             self.assertEqual(cases[f"list_{name}_loose.md"], cases[f"list_{name}.md"] + f"\n{marker}末班车\n")
+        self.assertEqual(cases["list_escape_miss.md"], cases["list_escape.md"][:-1] + "_")
+        self.assertEqual(cases["list_star_miss.md"], cases["list_star_loose.md"] + "    _")
+        self.assertEqual(cases["list_star_first.md"], "*   末班车\n\n" + cases["list_star.md"])
         quotes = cases["guard_stray.md"].removesuffix("]:")
         self.assertEqual(len(quotes), 100002)
         self.assertEqual(cases["guard_incomplete.md"], quotes + "[x]:")
         self.assertEqual(cases["guard_definition.md"], quotes + "[x]: /a")
+
+    def test_line_break_positions(self):
+        cases = inputs.markdown_cases()
+        for name in ("break", "inside", "literal", "outside"):
+            block, body = cases[f"{name}_early.md"].split("\n\n", 1)
+            self.assertEqual(block.count("<br>"), 1)
+            self.assertNotIn("<br>", body)
+            self.assertEqual(cases[f"{name}_late.md"], body + block + "\n\n")
+        self.assertGreater(cases["break_dense.md"].count("<br>"), 1)
+        for name in ("break_title", "break_table", "outside_middle"):
+            before, after = cases[f"{name}.md"].split("<br>\n")
+            self.assertGreaterEqual(len(after.encode()), len(before.encode()) + len("<br>\n"))
 
     def test_frozen_source_and_rendered_digests(self):
         def digest(data):

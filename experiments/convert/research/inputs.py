@@ -60,9 +60,28 @@ def markdown_cases() -> dict[str, str]:
         items = f"{marker}站点 *东门*\n{indent}行车时间\n" * 512
         cases[f"list_{name}.md"] = items
         cases[f"list_{name}_loose.md"] = items + f"\n{marker}末班车\n"
+    item = '- ![' + '"' * 16_384 + ']()\n'
+    cases["list_escape.md"] = item + "\n- a"
+    cases["list_escape_miss.md"] = item + "\n- _"
+    cases["list_star_miss.md"] = cases["list_star_loose.md"] + "    _"
+    cases["list_star_first.md"] = "*   末班车\n\n" + cases["list_star.md"]
     quotes = "> `&`\n\n" * 14_286
     for name, suffix in (("stray", "]:"), ("incomplete", "[x]:"), ("definition", "[x]: /a")):
         cases[f"guard_{name}.md"] = quotes + suffix
+    links = "打开 [地图](/map)，按 **确认**，查看 `A`。\n\n" * 512
+    for name, block in (
+        ("break", "<br>\n\n"),
+        ("inside", '<p align="center">\n<br>\n</p>\n\n'),
+        ("literal", "~~~md\n<br>\n~~~\n\n"),
+        ("outside", "<!-- -->\n<br>\n\n"),
+    ):
+        cases[f"{name}_early.md"] = block + links
+        cases[f"{name}_late.md"] = links + block
+    cases["outside_middle.md"] = "<!-- -->\n\n" + links + "<br>\n\n" + links * 2
+    stars = "*" * 16_384
+    cases["break_title.md"] = '<!-- -->\n\n[x]: /u "a' + stars + '<br>\nb"\n\n' + "p" * (len(stars) + 32)
+    cases["break_table.md"] = "<!-- -->\n\n" + "|" * 514 + "\n" + "-|" * 512 + "-\n" + "||\n" * 64 + "<br>\n\n" + links
+    cases["break_dense.md"] = ("<br>\n\n" + paragraphs["mix"] + "\n\n") * 512
     line = paragraphs["pure"] * 2048 + "\n"
     for name, prefix in (("plain", ""), ("heading", "# "), ("list", "- ")):
         cases[f"simple_long_{name}.md"] = prefix + line
