@@ -1,0 +1,10 @@
+group,cases,initial,scoped
+composition,2756,2060,0
+isolated,40,19,0
+local,750,300,0
+nested,264,28,0
+nested_adjacent,3168,422,0
+quoted,75,30,0
+quoted_adjacent,1800,774,0
+quoted_siblings,1472,1158,0
+siblings,250,0,0

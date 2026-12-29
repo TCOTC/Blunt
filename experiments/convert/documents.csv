@@ -1,0 +1,5 @@
+variant,inputs,render_rejected,import_rejected,complete,exact,whitespace,edge_space,other,stable_markdown,stable_html,markdown_bytes
+snapshot,69,1,0,68,26,33,9,0,68,68,447744
+physical,69,1,4,64,46,2,8,8,56,64,397594
+entity,69,1,0,68,54,5,9,0,68,68,450396
+bounded,69,1,0,68,54,5,9,0,68,68,448182

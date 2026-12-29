@@ -1,0 +1,11 @@
+condition,group,cases,differences
+nested,lines,22528,0
+nested,links,4096,0
+nested,runs,2048,0
+nested,tables,2048,0
+nested,unicode,147968,0
+orphan,lines,22528,0
+orphan,links,4096,0
+orphan,runs,2048,0
+orphan,tables,2048,0
+orphan,unicode,147968,0
