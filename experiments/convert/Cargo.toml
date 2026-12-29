@@ -10,10 +10,10 @@ memchr = "2"
 markup5ever_rcdom = "0.40"
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
 pulldown-cmark-escape = "0.11"
+unicase = "2.10.0"
 
 [features]
 measure-memory = []
 
 [dev-dependencies]
 allocation-counter = "0.8.1"
-unicase = "2.10.0"

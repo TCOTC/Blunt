@@ -1,8 +1,32 @@
 use super::blocks;
 use crate::{Error, Output, render_document, to_html};
 
+mod references;
 #[path = "../../examples/verification/spec.rs"]
 mod spec;
+
+fn trial_writes(out: &Output, n: usize) -> (crate::Writes, crate::Writes) {
+    let total = out.writes;
+    let initial = out.before_retry.unwrap_or(total);
+    let retry = crate::Writes {
+        appended: total.appended - initial.appended,
+        undone: total.undone - initial.undone,
+        rewinds: total.rewinds - initial.rewinds,
+    };
+    assert_eq!(total.appended, out.html.len() + total.undone);
+    assert_eq!(retry.rewinds, usize::from(out.before_retry.is_some()));
+    let peak = out.html.len().max(initial.appended - initial.undone);
+    assert!(
+        initial.undone + 35 * initial.rewinds <= 6 * n,
+        "{n} {initial:?}"
+    );
+    assert!(
+        total.appended + 32 * initial.rewinds <= 12 * n,
+        "{n} {total:?}"
+    );
+    assert!(7 * peak <= 53 * (n + 2), "{n} {peak}");
+    (initial, retry)
+}
 
 fn compare(source: &str) -> bool {
     let first = source.find('<');
@@ -10,6 +34,7 @@ fn compare(source: &str) -> bool {
     let mut fast = Output::new(source.len());
     let expected = render_document(&mut normal, source, first).map(|()| normal.html);
     let accepted = blocks(&mut fast, source, first).is_ok();
+    trial_writes(&fast, source.len());
     if accepted {
         assert_eq!(Ok(fast.html), expected, "{source:?}");
         assert_eq!(fast.budget, normal.budget, "{source:?}");
@@ -38,7 +63,8 @@ fn forward_coverage() {
     }
     let mut totals = BTreeMap::<_, Totals>::new();
     println!(
-        "\nid,forward,source_bytes,discarded_html_bytes,unguarded_html_bytes,retained_source_bytes,retained_html_bytes"
+        "\nid,forward,source_bytes,discarded_html_bytes,unguarded_html_bytes,retained_source_bytes,retained_html_bytes,\
+         buffered_html_bytes,trial_written_bytes,list_rewinds,list_undo_bytes,retry,retry_undo_bytes,retry_written_bytes,final_html_bytes"
     );
     for line in manifest.lines().skip(1) {
         let id = line.split_once('\t').unwrap().0;
@@ -48,6 +74,14 @@ fn forward_coverage() {
         let mut bypass = Output::new(source.len());
         let attempt = blocks(&mut trial, &source, first);
         let direct = attempt.is_ok();
+        let buffered = trial.html.len();
+        let written = trial.writes.appended;
+        let (initial, retry) = trial_writes(&trial, source.len());
+        let status = match (retry.rewinds, direct) {
+            (0, _) => "none",
+            (_, true) => "hit",
+            (_, false) => "miss",
+        };
         let mut normal = Output::new(source.len());
         let expected = render_document(&mut normal, &source, first);
         assert_eq!(
@@ -76,7 +110,10 @@ fn forward_coverage() {
         let (discarded, retained_source, retained_html) = if let Err(fallback) = attempt {
             let saved = fallback.point.bytes;
             let cut = source.len() - fallback.source.len();
-            let discarded = trial.html.len() - saved;
+            let discarded = buffered - saved;
+            if retry.rewinds != 0 {
+                assert_eq!(discarded, retry.appended, "{id}");
+            }
             assert_eq!(fallback.render(&mut trial), expected, "{id}");
             if expected.is_ok() {
                 assert_eq!(trial.html, normal.html, "{id}");
@@ -86,10 +123,20 @@ fn forward_coverage() {
         } else {
             (0, 0, 0)
         };
+        let final_bytes = if expected.is_ok() {
+            trial.html.len().to_string()
+        } else {
+            String::new()
+        };
         println!(
-            "{id},{route},{},{discarded},{},{retained_source},{retained_html}",
+            "{id},{route},{},{discarded},{},{retained_source},{retained_html},\
+             {buffered},{written},{},{},{status},{},{},{final_bytes}",
             source.len(),
-            bypass.html.len()
+            bypass.html.len(),
+            initial.rewinds,
+            initial.undone,
+            retry.undone,
+            retry.appended,
         );
         let total = totals.entry(route).or_default();
         total.docs += 1;
@@ -111,6 +158,7 @@ fn resume_at(source: &str, cut: usize) -> Result<(), Error> {
     let first = source.find('<');
     let mut trial = Output::new(source.len());
     let fallback = blocks(&mut trial, source, first).unwrap_err();
+    trial_writes(&trial, source.len());
     assert_eq!(fallback.source, &source[cut..]);
     assert_eq!(fallback.first, fallback.source.find('<'));
     let actual = fallback.render(&mut trial);
@@ -154,6 +202,58 @@ fn complete_blank_lines_preserve_closed_blocks() {
 }
 
 #[test]
+fn trial_writes_include_discarded_bytes() {
+    let source = "- `&`\n- `&`\n\n- b";
+    let mut out = Output::new(source.len());
+    blocks(&mut out, source, None).unwrap();
+    let (initial, retry) = trial_writes(&out, source.len());
+    assert_eq!((initial.rewinds, initial.undone, retry.rewinds), (1, 55, 0));
+    assert_eq!((out.html.len(), initial.appended), (105, 160));
+    assert!(compare(source));
+}
+
+#[test]
+fn reference_writes_restore_the_document_budget() {
+    let limit = format!("aaaa[][x][][x]\n\n[x]: {}", "'".repeat(14));
+    let retained = "- `&`\n- `&`\n\n- b\n\n# h\n\n[][x]\n\n[x]: u";
+    let list = "A\n\n- a\n- b\n\n- c\n\n[x][k]\n\n[k]: /u";
+    let rejected = "A\n\n[x][k]\n\n[k]: z:z\n\n[k]: /u";
+    assert_eq!(to_html(rejected), Err(Error::Destination));
+    for (source, saved, list_undo, undo, redo, hit) in [
+        (limit.as_str(), 0, 0, 7, 210, true),
+        (&limit[1..], 0, 0, 6, 204, false),
+        (retained, 116, 55, 3, 24, true),
+        (list, 9, 21, 74, 0, false),
+        (rejected, 9, 0, 3, 29, false),
+    ] {
+        let mut out = Output::new(source.len());
+        let budget = out.budget;
+        let attempt = blocks(&mut out, source, None);
+        let (initial, retry) = trial_writes(&out, source.len());
+        assert_eq!(initial.undone, list_undo);
+        assert_eq!(initial.appended, saved + list_undo + undo);
+        assert_eq!(
+            (retry.rewinds, retry.undone, retry.appended),
+            (1, undo, redo),
+            "{source:?}"
+        );
+        assert_eq!(attempt.is_ok(), hit);
+        assert_eq!(attempt.is_ok(), compare(source));
+        assert_eq!(out.html.len() + out.budget, budget);
+        if let Err(fallback) = attempt {
+            assert_eq!(fallback.point.bytes, saved);
+            let residual = out.html.len() - saved;
+            let before = out.writes;
+            let result = fallback.render(&mut out);
+            assert_eq!(out.writes.rewinds, before.rewinds + 1);
+            assert_eq!(out.writes.undone, before.undone + residual);
+            assert_eq!(out.html.len() + out.budget, budget);
+            assert_eq!(result.map(|()| out.html), to_html(source));
+        }
+    }
+}
+
+#[test]
 fn trial_write_bounds_cover_partial_blocks_and_rewinds() {
     let bound = |n, h| {
         assert!(h <= 12 * n && 7 * h <= 53 * (n + 2), "input={n}, trial={h}");
@@ -184,7 +284,7 @@ fn trial_write_bounds_cover_partial_blocks_and_rewinds() {
                 let budget = out.budget;
                 let result = blocks(&mut out, &source, source.find('<'));
                 assert_eq!(out.html.len() + out.budget, budget, "{source:?}");
-                bound(source.len(), out.html.len());
+                trial_writes(&out, source.len());
                 if let Err(fallback) = result {
                     bound(fallback.source.len(), out.html.len() - fallback.point.bytes);
                 }

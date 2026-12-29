@@ -10,7 +10,7 @@
 
 [Keiser 与 Lemire 的按需 JSON 解析研究](https://arxiv.org/abs/2312.17149)把定位结构与按需解释内容分开。Blunt 的[独行换行实验](../experiments/convert/Blocks.md)比较完整预解析、提前结束事件迭代和只构建有界前缀。若解析器在构造时已扫描全文，提前停止消费事件只能省去部分工作。截断还可能使引用定义失效，令原本属于标题的文字生成大量临时节点。以完整 HTML、首错和分配量复核每个预判。
 
-[引用式链接](../experiments/convert/ReferenceCosts.md)在相同输出下仅多一个末尾换行，就可能少一次整组节点扩容。将首遍建树、定义索引、逐次使用的预算和写出分开计量。
+[引用式链接](../experiments/convert/ReferenceCosts.md)在相同输出下仅多一个末尾换行，就可能少一次整组节点扩容。将首遍建树、定义索引、逐次使用的预算和写出分开计量。用[引用摘要](ReferenceReuse.md)验证首错，用[试写计数](ReferenceWrites.md)区分最终输出和已撤回的工作。
 
 ## 扫描与数据布局
 

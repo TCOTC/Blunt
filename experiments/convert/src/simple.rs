@@ -2,6 +2,8 @@ use super::{Checkpoint, Error, Output, ReferenceBudget, allowed, render_document
 use pulldown_cmark_escape::{FmtWriter, escape_href, escape_html, escape_html_body_text};
 use std::fmt::{self, Write};
 
+mod references;
+
 #[cfg(test)]
 mod tests;
 
@@ -64,18 +66,28 @@ fn link<'a>(out: &mut Output, text: &'a str, image: bool) -> Result<&'a str, fmt
         return Err(fmt::Error);
     }
 
-    out.write_str(if image { "<img src=\"" } else { "<a href=\"" })?;
-    escape_href(FmtWriter(&mut *out), url)?;
     if image {
+        out.write_str("<img src=\"")?;
+        escape_href(FmtWriter(&mut *out), url)?;
         out.write_str("\" alt=\"")?;
         escape_html(FmtWriter(&mut *out), label)?;
         out.write_str("\" />")?;
     } else {
-        out.write_str("\">")?;
-        out.write_str(label)?;
-        out.write_str("</a>")?;
+        anchor(out, url, |out| out.write_str(label))?;
     }
     Ok(rest)
+}
+
+fn anchor(
+    out: &mut Output,
+    url: &str,
+    label: impl FnOnce(&mut Output) -> fmt::Result,
+) -> fmt::Result {
+    out.write_str("<a href=\"")?;
+    escape_href(FmtWriter(&mut *out), url)?;
+    out.write_str("\">")?;
+    label(out)?;
+    out.write_str("</a>")
 }
 
 fn multi_code(text: &str) -> Option<(&str, &str)> {
@@ -142,7 +154,15 @@ fn element(text: &str) -> Option<(&str, &str)> {
     Some(text.split_at(text.len() - rest.len()))
 }
 
-fn inline(out: &mut Output, mut text: &str) -> fmt::Result {
+fn inline(out: &mut Output, text: &str) -> fmt::Result {
+    inline_with(out, text, link)
+}
+
+fn inline_with<'a>(
+    out: &mut Output,
+    mut text: &'a str,
+    mut link: impl FnMut(&mut Output, &'a str, bool) -> Result<&'a str, fmt::Error>,
+) -> fmt::Result {
     while !text.is_empty() {
         let (literal, rest) = split_text(text);
         out.write_str(literal)?;
@@ -440,6 +460,9 @@ pub(super) fn blocks<'a>(
             fallback.first = first.and_then(|pos| pos.checked_sub(cut));
             fallback.point = point;
         }
+    }
+    if fallback.first.is_none() && references::write(out, &fallback).is_ok() {
+        return Ok(());
     }
     Err(fallback)
 }

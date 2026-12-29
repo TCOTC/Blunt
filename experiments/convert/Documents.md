@@ -89,6 +89,12 @@ cargo test --manifest-path experiments/convert/Cargo.toml --locked --release --j
 
 加入同列平铺列表后，完整命中仍为 11 篇。逐篇只有 `062` 改变，保留原文从 695 增至 4799 字节，对应 HTML 从 712 增至 5008 字节，外层丢弃从 3 增至 44 字节。正文回退共保留 9713 字节原文和 10348 字节 HTML，外层丢弃 479 字节。首次交给通用解析的原文共 426127 字节，排除 `050` 的 `real_forward` 为 422971 字节。
 
+加入[文末定义补写](Paragraphs.md)后，`062` 是本组唯一实际恢复到检查点并补写的文档。首轮保留 5008 字节 HTML，撤回 44 字节，补写 634 字节，最终长 5642 字节。`trial_written_bytes` 实测 5686 字节。因补写成功，`discarded_html_bytes` 为零。`013` 的末行看似定义，向前一行遇到带空格的键，分隔条件失败。`retry=none` 也可能已经探测文末并分配查找表。
+
+本轮完整命中 12 篇共 19949 字节。正文回退 19 篇，共保留 4914 字节原文和 5340 字节 HTML。首次交给通用解析的原文为 425483 字节，排除 `050` 后为 422327 字节。预检即退出的 38 篇仍占主要部分。
+
+[写入计数](../../docs/ReferenceWrites.md)只在测试构建中启用。`buffered_html_bytes` 是转入通用解析前或直写完成时的有效长度。`list_rewinds` 与 `list_undo_bytes` 记录列表撤回次数和字节。`retry` 区分未开始补写、命中与失败。`retry_undo_bytes` 和 `retry_written_bytes` 分别计恢复时丢弃的字节和恢复后实际追加的字节。`final_html_bytes` 只记录成功时的交付长度。
+
 ## 证据范围
 
 仓库保留历史汇总、逐篇来源和预期摘要。原文、历史分类器、候选源码与原始输出保存在本机。`snapshot` 的摘要取自 `.tmp/inline-next/docs/bulk_verify/current/`，其中 `current` 仅指试验开始时的版本。其余空白候选对应同级同名目录。

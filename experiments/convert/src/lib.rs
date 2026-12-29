@@ -45,7 +45,19 @@ fn allowed(url: &str) -> bool {
     }
 }
 
+#[cfg(test)]
+#[derive(Clone, Copy, Debug, Default)]
+struct Writes {
+    appended: usize,
+    undone: usize,
+    rewinds: usize,
+}
+
 struct Output {
+    #[cfg(test)]
+    writes: Writes,
+    #[cfg(test)]
+    before_retry: Option<Writes>,
     html: String,
     budget: usize,
 }
@@ -59,6 +71,10 @@ struct Checkpoint {
 impl Output {
     fn new(source_len: usize) -> Self {
         Self {
+            #[cfg(test)]
+            writes: Writes::default(),
+            #[cfg(test)]
+            before_retry: None,
             html: String::with_capacity(source_len + "<p></p>\n".len()),
             budget: source_len.saturating_mul(32).max(1024 * 1024),
         }
@@ -72,6 +88,11 @@ impl Output {
     }
 
     fn rewind(&mut self, checkpoint: Checkpoint) {
+        #[cfg(test)]
+        {
+            self.writes.rewinds += 1;
+            self.writes.undone += self.html.len() - checkpoint.bytes;
+        }
         self.html.truncate(checkpoint.bytes);
         self.budget = checkpoint.budget;
     }
@@ -81,6 +102,10 @@ impl Write for Output {
     fn write_str(&mut self, text: &str) -> fmt::Result {
         self.budget = self.budget.checked_sub(text.len()).ok_or(fmt::Error)?;
         self.html.push_str(text);
+        #[cfg(test)]
+        {
+            self.writes.appended += text.len();
+        }
         Ok(())
     }
 }

@@ -26,6 +26,7 @@ dependencies = [
  "memchr",
  "pulldown-cmark",
  "pulldown-cmark-escape",
+ "unicase",
 ]
 
 [[package]]
