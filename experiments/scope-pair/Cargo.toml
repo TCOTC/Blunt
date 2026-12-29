@@ -1,0 +1,14 @@
+[package]
+name = "scope-pair"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+memchr = "2"
+
+[features]
+measure-memory = []
+
+[dev-dependencies]
+allocation-counter = "0.8.1"
