@@ -134,9 +134,9 @@ fn complete_blank_lines_preserve_closed_blocks() {
         ("A\r_x_", 0),
         ("A\n---", 0),
         ("## A\n\n## B\n_only_", 5),
-        ("- a\n\n\n- b", 0),
+        ("- a\n\n\n-  b", 0),
         ("- a\n\n  b", 0),
-        ("A\n\n- a\n\n- b", 2),
+        ("A\n\n- a\n- b\n\n- c\n\n  d", 2),
         ("> a\n\n_x_", 4),
         ("> a\n\n---", 4),
         ("- a\n\n_x_", 0),
@@ -168,11 +168,22 @@ fn trial_write_bounds_cover_partial_blocks_and_rewinds() {
         "[a](/a)",
         "`&`_",
     ] {
-        for prefix in ["", "> ", "- ", "# ", "> a\n>\n> ", "- a\n  ", "~~~x\n"] {
+        for prefix in [
+            "",
+            "> ",
+            "- ",
+            "# ",
+            "> a\n>\n> ",
+            "- a\n  ",
+            "~~~x\n",
+            "- a\n- `&`\n\n- ",
+        ] {
             for suffix in ["", "\n\n_x_", "\n~~~", "\r\n\r\n]>"] {
                 let source = format!("A\n\n{prefix}{body}{suffix}");
                 let mut out = Output::new(source.len());
+                let budget = out.budget;
                 let result = blocks(&mut out, &source, source.find('<'));
+                assert_eq!(out.html.len() + out.budget, budget, "{source:?}");
                 bound(source.len(), out.html.len());
                 if let Err(fallback) = result {
                     bound(fallback.source.len(), out.html.len() - fallback.point.bytes);
@@ -240,17 +251,22 @@ fn definition_budget_preserves_the_first_error() {
     let title = "t".repeat(49_998);
     let tail = format!("\n[h] [h] [z]\n\n[h]: /h \"{title}\"\n[z]: z:z");
     let cut = 100_000 - tail.len();
-    let prefix = "p".repeat(cut - 1);
-    let equal = format!("{prefix}\n{tail}");
-    assert_eq!(resume_at(&equal, cut), Err(Error::Expansion));
-    let longer = format!("p{equal}");
-    assert_eq!(resume_at(&longer, 0), Err(Error::Destination));
+    for blocks in ["", "\n\n*   a\n*   b\n\n*   c\n\n# h"] {
+        let prefix = "p".repeat(cut - 1 - blocks.len());
+        let equal = format!("{prefix}{blocks}\n{tail}");
+        assert_eq!(resume_at(&equal, cut), Err(Error::Expansion));
+        assert_eq!(resume_at(&format!("p{equal}"), 0), Err(Error::Destination));
+    }
 }
 
 #[test]
-fn loose_lists_trigger_fallback_at_either_end() {
+fn list_boundaries_at_either_end() {
     let body = "## <kbd>F</kbd> 查找\n请查看 **站名** 和 [换乘](/map)。\n\n";
-    for (list, direct) in [("- item\n\n", true), ("- item\n\n- next\n\n", false)] {
+    for (list, direct) in [
+        ("- item\n\n", true),
+        ("- item\n\n- next\n\n", true),
+        ("- item\n\n  next\n\n", false),
+    ] {
         assert_eq!(compare(&format!("{list}{body}")), direct);
         assert_eq!(compare(&format!("{body}{list}")), direct);
     }
@@ -425,9 +441,12 @@ fn commonmark() -> std::io::Result<()> {
 }
 
 #[test]
-fn tight_rows_and_border_cases() {
+fn list_rows_and_border_cases() {
     for md in [
         "- a",
+        "-  a\n   b\n\n-  c",
+        "**Heading**\n\n*   *a*\n    b",
+        "+    a\r\n     b\n+    c",
         "- *a*\n- **b**\n",
         "# 标题\r\n\r\n- [a](/x)\r\n- ![图](i)\r\n",
         "- a\n\nb\n\n- c\n",
@@ -443,19 +462,25 @@ fn tight_rows_and_border_cases() {
         "- ",
         "-\n- a",
         "- a\n- ",
-        "- a\n\n- b",
-        "- a\n\n\n- b",
+        "- a\n\n- ",
+        "- a\n \n- b",
+        "- a\n\n+ b",
+        "* a\n\n* * *",
+        "*   a\n\n* b",
+        "*   a\n   b",
+        "*   a\n     b",
+        "+ a\n\n+ b\n\n+  c",
+        "+ a\n\r+ b",
         "- a\n\n  - b",
         "- a\n\n  b",
         "- a\nb",
-        "- a\n  b\n\n- c",
         "- a\n  - b",
         "- a\n   b",
         "- a\n\tb",
         "- a\n  `x\n  y`",
         "- a\n# 标题",
         "a\n- b",
-        "-   a",
+        "-     a",
         "- \tb",
         "- - b",
         "- * b",
@@ -472,10 +497,28 @@ fn tight_rows_and_border_cases() {
         "- [x]\n\n[x]: /u",
         "- a\n\n[x]: /u\n- [x]",
         "- a\n- [x](bad:x)",
+        "- <u>x</u><li>a</li>\n  <li>b</li>\n\n- c",
         "- `unclosed\n- end`",
     ] {
         assert!(!compare(md), "{md:?}");
     }
+}
+
+#[test]
+fn loose_items_keep_the_same_paragraphs_across_gap_positions() {
+    let html = concat!(
+        "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b\nc</p>\n</li>\n",
+        "<li>\n<p>d</p>\n</li>\n</ul>\n"
+    );
+    for md in ["- a\r\n\n- b\n  c\n- d", "*   a\n*   b\n    c\n\n\r\n*   d"] {
+        assert!(compare(md), "{md:?}");
+        assert_eq!(to_html(md).as_deref(), Ok(html));
+    }
+    let md = concat!(
+        "- ![\"]()\n\n- b\n\n# h\n",
+        "+ <u>甲</u>\n  <kbd>乙</kbd>\n+ [x](/%3C/li%3E%0A%3Cli%3E)\n\n+ c\n\n+ d"
+    );
+    assert!(compare(md));
 }
 
 #[test]
@@ -524,6 +567,9 @@ fn container_boundaries_control_destination_checks() {
         "~~~\n   ~~~~ \n[x](z:z)",
         "> a\n>\n> [x]: z:z\n\n[x]",
         "- a\n  b\n\n  [x]: z:z\n\n[x]",
+        "*   a\n\n*   b\n\n    [x]: z:z\n\n[x]",
+        "- [x](z:z)\n\n- b",
+        "- a\n- b\n\n- [x](z:z)",
     ] {
         assert!(!compare(md), "{md:?}");
         assert_eq!(to_html(md), Err(Error::Destination), "{md:?}");
@@ -567,6 +613,7 @@ fn item_context_and_rollback() {
         "## <kbd>F</kbd>\r\n- `[x](z:z)`\r\n- ![图片](i)\r\n",
         "- <del>甲</del>\n\n# 乙\n- <mark>丙</mark>",
         "- <sup>2</sup>\n\n正文\n\n- <sub>2</sub>",
+        "## <kbd>F</kbd>\n- 首项\n- <u>x</u>\n\n\n- b",
     ] {
         assert!(compare(source), "{source:?}");
     }
@@ -574,7 +621,6 @@ fn item_context_and_rollback() {
         "- ",
         "- # 标题",
         "- - -",
-        "- <u>x</u>\n\n\n- b",
         "- <u>x</u>\n  ===",
         "- <kbd>F</kbd>\n  > 引用",
         "- <u>x</u>\n<kbd>F</kbd>",
@@ -798,6 +844,7 @@ fn short_runs_alternating_with_long_text() {
         let input = format!("{}{}{}", markers.repeat(8), long, markers.repeat(8));
         assert!(compare(&input), "{markers}");
         assert!(!compare(&format!("{input} [x](z:z)")), "{markers}");
-        assert!(!compare(&format!("{input}\n\n- a\n\n- b")), "{markers}");
+        assert!(compare(&format!("{input}\n\n- a\n\n- b")), "{markers}");
+        assert!(!compare(&format!("{input}\n\n- a\n\n  b")), "{markers}");
     }
 }

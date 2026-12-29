@@ -183,7 +183,7 @@ fn classify(text: &str) -> Result<Line, fmt::Error> {
     };
     match start {
         b'#' => Ok(Line::Heading),
-        b'-' if text.starts_with("- ") => Ok(Line::Item),
+        b'-' | b'+' | b'*' if text.as_bytes().get(1) == Some(&b' ') => Ok(Line::Item),
         b'>' if text.starts_with("> ") => Ok(Line::Quote),
         b'`' if text.starts_with("```") => Ok(Line::Fence),
         b'~' if text.starts_with("~~~") => Ok(Line::Fence),
@@ -257,6 +257,21 @@ impl<'a> Lines<'a> {
             row => row,
         }
     }
+
+    fn skip_gap_before(&mut self, prefix: &str) -> bool {
+        let mut tail = self.0;
+        while let Some(next) = tail
+            .strip_prefix('\n')
+            .or_else(|| tail.strip_prefix("\r\n"))
+        {
+            tail = next;
+        }
+        if tail.len() == self.0.len() || !tail.starts_with(prefix) {
+            return false;
+        }
+        self.0 = tail;
+        true
+    }
 }
 
 fn close_paragraph(out: &mut Output, paragraph: &mut bool) -> fmt::Result {
@@ -317,17 +332,66 @@ fn fenced(out: &mut Output, first: &str, lines: &mut Lines<'_>) -> fmt::Result {
     Err(fmt::Error)
 }
 
-fn tight_list(out: &mut Output, first: &str, lines: &mut Lines<'_>) -> fmt::Result {
-    paragraph_line(out, first, "<ul>\n<li>")?;
-    while let Some(row) = lines.content() {
-        if let Some(item) = row.strip_prefix("- ") {
-            paragraph_line(out, item, "</li>\n<li>")?;
-        } else {
-            let text = row.strip_prefix("  ").ok_or(fmt::Error)?;
-            paragraph_line(out, text, "\n")?;
+fn list(out: &mut Output, first: &str, lines: &mut Lines<'_>) -> fmt::Result {
+    let text = first[2..].trim_start_matches(' ');
+    let prefix = &first[..first.len() - text.len()];
+    if prefix.len() > 5 {
+        return Err(fmt::Error);
+    }
+    let marker = first.as_bytes()[0];
+    let extra = &prefix[2..];
+    if !lines.skip_gap_before(prefix) {
+        let start = lines.0;
+        let point = out.checkpoint();
+        paragraph_line(out, text, "<ul>\n<li>")?;
+        list_rows::<false>(out, lines, marker, extra)?;
+        if lines.0.len() == start.len() || !lines.skip_gap_before(prefix) {
+            return out.write_str("</li>\n</ul>\n");
+        }
+        out.rewind(point);
+        lines.0 = start;
+    }
+    paragraph_line(out, text, "<ul>\n<li>\n<p>")?;
+    loop {
+        list_rows::<true>(out, lines, marker, extra)?;
+        if !lines.skip_gap_before(prefix) {
+            break;
         }
     }
-    out.write_str("</li>\n</ul>\n")
+    out.write_str("</p>\n</li>\n</ul>\n")
+}
+
+fn list_rows<const LOOSE: bool>(
+    out: &mut Output,
+    lines: &mut Lines<'_>,
+    marker: u8,
+    extra: &str,
+) -> fmt::Result {
+    while let Some(row) = lines.content() {
+        let [start, b' ', ..] = row.as_bytes() else {
+            return Err(fmt::Error);
+        };
+        let mut text = &row[2..];
+        if !extra.is_empty() {
+            text = text.strip_prefix(extra).ok_or(fmt::Error)?;
+        }
+        if *start == marker {
+            paragraph_line(
+                out,
+                text,
+                if LOOSE {
+                    "</p>\n</li>\n<li>\n<p>"
+                } else {
+                    "</li>\n<li>"
+                },
+            )?;
+        } else if *start == b' ' {
+            paragraph_line(out, text, "\n")?;
+        } else {
+            return Err(fmt::Error);
+        }
+    }
+    Ok(())
 }
 
 #[derive(Debug)]
@@ -414,7 +478,7 @@ fn write_blocks<'a>(
                 after_list = false;
             }
             Line::Item if !paragraph && !after_list => {
-                tight_list(out, &text[2..], &mut lines)?;
+                list(out, text, &mut lines)?;
                 after_list = true;
             }
             Line::Quote if !paragraph => {

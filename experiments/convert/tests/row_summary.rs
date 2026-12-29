@@ -863,6 +863,18 @@ fn open_list_replay_model_attains_the_write_bounds() {
 }
 
 #[test]
+fn later_gap_attains_the_tighter_replay_bounds() {
+    let rows = "- `&`\n- `&`";
+    let discarded = open_tight_bytes(&to_html(rows).unwrap());
+    let marker = format!("{rows}\n\n- ");
+    assert_eq!(discarded, 6 * marker.len() - 35);
+    let source = marker + "b";
+    let loose = to_html(&source).unwrap();
+    assert_eq!((source.len(), discarded, loose.len()), (16, 55, 105));
+    assert_eq!(discarded + loose.len(), 12 * source.len() - 32);
+}
+
+#[test]
 fn the_first_gap_changes_trial_cost_even_for_identical_html() {
     let early = "- a\n\n- b\n- c";
     let late = "- a\n- b\n\n- c";
