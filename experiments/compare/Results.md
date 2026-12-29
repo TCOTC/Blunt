@@ -1,5 +1,26 @@
 # 同机对照记录
 
+## 同构建的完整转换与真实文档
+
+[构建凭据](results/source.json)对应 `09418f3` 的转换器。Windows 11，Ryzen 7 7840H，逻辑处理器 `10`，沿用[测量方法](README.md)中的进程和整机负载筛选。原生与 Node 从 UTF-8 输入生成可保存的 HTML，按逐字节相同的样本比较。下列比值为 Blunt 批量每次耗时除以同组最快对手的耗时。单次延迟、工作集和负载另见各组计时表。
+
+- [原定样本](results/optimized/contrast.csv)两轮的方向一致。`inline_tags`、标题、链接与行内代码的比值分别约为 0.18、0.21、0.21 与 0.39。`references`、`lists_quotes`、`mixed` 相对 MD4C 为 2.36、1.88 与 2.13。双语样本达到 2300.62 MiB/s，输入为 29,120 字节的重复模板。[计时表](results/optimized/timing.csv)包含 252 次有效采集，另有 57 次排除，见[原始记录](results/optimized/samples.jsonl)。
+- [共同真实文档](results/documents/contrast.csv)由[覆盖核验](Coverage.md)的全引擎输出交集确定。[冻结语料](../convert/research/documents.tsv)里的 `001` 至 `005` 均来自 Blunt，全部命中直接写出，比值在 0.19 至 0.28 之间。同仓库的 `006`、markdown-it 的 `033`、markdown-rs 的 `062` 均回退，比值分别为 1.32、1.37 与 1.58。优先检查引用块、列表续行及星号列表后接引用式链接的情况。全交集偏向本仓库短文档，不宜推断外部文档的整体表现。[计时表](results/documents/timing.csv)包含 144 次有效采集及 80 次排除，见[原始记录](results/documents/samples.jsonl)。
+- 两组按不同顺序独立采集。`005` 在原定样本中的 Blunt 两轮差幅为 78.63%，在共同文档中为 0.40%。`033` 在两组的批均约为 5.9 微秒，单次 P95 分别为 6.6 和 16.2 微秒。同机筛选仍需结合多轮结果判断尾延迟。
+- [与初始构建的对照](results/change.json)显示输入和输出相同，Rust 与其他原生程序摘要变化。连程序和运行时摘要相同的 markdown-it 与 marked，跨次耗时比也分布在 0.29 至 0.76。优化归因另用[同进程配对](../convert/Paired.md)。
+
+复核统计时在仓库根目录运行以下命令。源码核验在对应版本检出中执行，归档路径可以指向另一个工作树。
+
+```powershell
+$lab = 'experiments/compare'
+$data = "$lab/results"
+python -B "$lab/paired_docs.py" "$data/coverage" --peer all --review "$data/documents"
+python -B "$lab/compare_builds.py" "$data/html" "$data/optimized"
+python -B "$lab/provenance.py" verify "$data/source.json" --run "$data/optimized" --run "$data/documents"
+```
+
+## 早期归档范围
+
 以下初始转换、规模组、解析诊断和前台浏览器数据来自构建凭据启用前的工作树。归档保留引擎文件摘要、输入输出核验与原始采样，可用[离线流程](README.md)重算统计。现行源码和浏览器页面已有变化，重新构建产生独立结果。历史记录只能标识当时的产物，无法由现行检出还原其完整构建输入。
 
 ## 初始转换

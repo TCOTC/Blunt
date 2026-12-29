@@ -1,0 +1,979 @@
+{
+  "host": {
+    "system": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "threads": 16,
+    "core": 10,
+    "python": "3.14.11 (tags/v3.14.11:28de0e3, Dec  8 2026, 12:52:58) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "physical_host": "unverified",
+  "engines": [
+    "blunt",
+    "pulldown",
+    "comrak",
+    "md4c",
+    "cmark",
+    "cmark-gfm",
+    "lute",
+    "markdown-it",
+    "marked"
+  ],
+  "changed_files": [
+    "blunt-compare.exe",
+    "cmark-gfm.exe",
+    "cmark.exe",
+    "lute.exe",
+    "md4c.exe"
+  ],
+  "changed_runtime": [],
+  "changed_engines": [
+    "blunt",
+    "pulldown",
+    "comrak",
+    "md4c",
+    "cmark",
+    "cmark-gfm",
+    "lute"
+  ],
+  "controls": [
+    "markdown-it",
+    "marked"
+  ],
+  "checks_changed": false,
+  "before": {
+    "session": "a270db92d2a2508871559f7cde8e6421249d6b7c5a667240cadc1cb6bc420cb7",
+    "samples": "5df1c25163e6806a2e8b0404dee18ddb5cea4845e83f01cb69ec7698fd7d3e4b",
+    "excluded": 81
+  },
+  "after": {
+    "session": "355a9079761cf8bc0222e63fc5e623f38ab47ad4d08599b50444b4bf70ba67d0",
+    "samples": "9410836376fa58d1517d842b5023ae8fa4561cc2ee9129ce706a80279b16cd90",
+    "excluded": 57
+  },
+  "cases": [
+    {
+      "case": "short",
+      "group": "common",
+      "bytes": 36,
+      "out": 66,
+      "input_sha256": "14f36eb7a024eb2b954b1a9c58e0626079748799fa7c07177c429d9cf4f4b802",
+      "html_sha256": "0f778043d79e9a8d6d6c1fa85cb5c76f20f799ee6acb7040d4177d3313e891c7",
+      "before": {
+        "median_ns": 247.1,
+        "round_ns": [
+          241.625,
+          252.569
+        ],
+        "p95_ns": 995,
+        "excluded": 1,
+        "fastest": [
+          "pulldown"
+        ],
+        "fastest_ns": 990.472,
+        "round_fastest": [
+          [
+            "pulldown"
+          ],
+          [
+            "pulldown"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 151.2,
+        "round_ns": [
+          141.576,
+          160.77
+        ],
+        "p95_ns": 395,
+        "excluded": 0,
+        "fastest": [
+          "pulldown"
+        ],
+        "fastest_ns": 660.649,
+        "round_fastest": [
+          [
+            "pulldown"
+          ],
+          [
+            "pulldown"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.611794,
+        "round1": 0.585931,
+        "round2": 0.636537,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.396985,
+      "control_ratios": {
+        "markdown-it": 0.343518,
+        "marked": 0.661735
+      },
+      "control_range": [
+        0.343518,
+        0.661735
+      ]
+    },
+    {
+      "case": "plain",
+      "group": "common",
+      "bytes": 3840,
+      "out": 4128,
+      "input_sha256": "7a85b0da995d05d4dc79f2566ab23b2f72f185a46a82b8b3e4ed5daaf3a9f7ce",
+      "html_sha256": "a992c86ec99648df3357ceed69d4a6d5c8538616f73d7ea560383e94405c51b6",
+      "before": {
+        "median_ns": 5159.5,
+        "round_ns": [
+          4841.919,
+          5476.987
+        ],
+        "p95_ns": 6790,
+        "excluded": 0,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 10254.312,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 1806.7,
+        "round_ns": [
+          1738.831,
+          1874.55
+        ],
+        "p95_ns": 2685,
+        "excluded": 0,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 7007.871,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.350171,
+        "round1": 0.35912,
+        "round2": 0.342259,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.395434,
+      "control_ratios": {
+        "markdown-it": 0.637162,
+        "marked": 0.63903
+      },
+      "control_range": [
+        0.637162,
+        0.63903
+      ]
+    },
+    {
+      "case": "bilingual",
+      "group": "common",
+      "bytes": 29120,
+      "out": 31040,
+      "input_sha256": "079e727029984136ae7b6cb588ea9556bc123b4cc1689238e7af07ced4dc1a6e",
+      "html_sha256": "2535c22ca3392e2035a23c9687d4b92215ac4dfa13be02c562d52cb4ecbdaa4b",
+      "before": {
+        "median_ns": 28314.4,
+        "round_ns": [
+          29007.778,
+          27621.053
+        ],
+        "p95_ns": 37060,
+        "excluded": 1,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 109776.087,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 12071.1,
+        "round_ns": [
+          12686.977,
+          11455.212
+        ],
+        "p95_ns": 12180,
+        "excluded": 2,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 49157.325,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.426323,
+        "round1": 0.437365,
+        "round2": 0.414728,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.328656,
+      "control_ratios": {
+        "markdown-it": 0.609236,
+        "marked": 0.509908
+      },
+      "control_range": [
+        0.509908,
+        0.609236
+      ]
+    },
+    {
+      "case": "inline_tags",
+      "group": "common",
+      "bytes": 21504,
+      "out": 29184,
+      "input_sha256": "b16567c2efe1220633003c15842c030886fad94d60aa1ab78c492c21c2f48956",
+      "html_sha256": "3c4bbb75d26ed2b2b6a3626511f73cb7ba3007e9343aab91df5752aff1eac629",
+      "before": {
+        "median_ns": 1001350.0,
+        "round_ns": [
+          971433.333,
+          1031266.667
+        ],
+        "p95_ns": 1270775,
+        "excluded": 0,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 229774.615,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 26274.3,
+        "round_ns": [
+          25907.692,
+          26640.816
+        ],
+        "p95_ns": 31325,
+        "excluded": 0,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 146061.508,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.026239,
+        "round1": 0.02667,
+        "round2": 0.025833,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.02465,
+      "control_ratios": {
+        "markdown-it": 0.725644,
+        "marked": 0.491585
+      },
+      "control_range": [
+        0.491585,
+        0.725644
+      ]
+    },
+    {
+      "case": "references",
+      "group": "common",
+      "bytes": 15908,
+      "out": 26368,
+      "input_sha256": "aa0039e414e9d873e8fb9e26c7c39bea86eca45511b1a9e9df207f3b8bafc70c",
+      "html_sha256": "e0d5954b62067c17cbe72a2a7a373c4973b9a22b1d0779126fb3d297f9f42368",
+      "before": {
+        "median_ns": 553680.4,
+        "round_ns": [
+          545975.0,
+          561385.714
+        ],
+        "p95_ns": 807640,
+        "excluded": 1,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 242137.5,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 398887.5,
+        "round_ns": [
+          390187.5,
+          407587.5
+        ],
+        "p95_ns": 466165,
+        "excluded": 1,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 169292.121,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.720429,
+        "round1": 0.714662,
+        "round2": 0.726038,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.577194,
+      "control_ratios": {
+        "markdown-it": 0.56903,
+        "marked": 0.446884
+      },
+      "control_range": [
+        0.446884,
+        0.56903
+      ]
+    },
+    {
+      "case": "headings",
+      "group": "common",
+      "bytes": 2167,
+      "out": 2743,
+      "input_sha256": "8e955f74461c370d99a370bcdeaf5b3423de6f15def07d06274fad112172d1cc",
+      "html_sha256": "c46abf7ed5c4be930f52b99aee85a3c65635c1df86b1eb135de985c62dfd0bdf",
+      "before": {
+        "median_ns": 32962.2,
+        "round_ns": [
+          33767.857,
+          32156.579
+        ],
+        "p95_ns": 42800,
+        "excluded": 0,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 24729.713,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "pulldown"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 2802.6,
+        "round_ns": [
+          2710.21,
+          2895.014
+        ],
+        "p95_ns": 5325,
+        "excluded": 3,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 13075.917,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.085025,
+        "round1": 0.08026,
+        "round2": 0.090029,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.124416,
+      "control_ratios": {
+        "markdown-it": 0.607689,
+        "marked": 0.490494
+      },
+      "control_range": [
+        0.490494,
+        0.607689
+      ]
+    },
+    {
+      "case": "links",
+      "group": "common",
+      "bytes": 27836,
+      "out": 42172,
+      "input_sha256": "8c84a1f5d7e638e58620170f025a434ea47a5f1114fc900fe1096e8378070027",
+      "html_sha256": "c22e12e9e9870f8e5872857e4f8ed7b641921c4b14492247fe154421ad73c6ac",
+      "before": {
+        "median_ns": 109445.6,
+        "round_ns": [
+          89515.217,
+          129376.0
+        ],
+        "p95_ns": 172045,
+        "excluded": 2,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 355869.444,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 51527.1,
+        "round_ns": [
+          51208.065,
+          51846.154
+        ],
+        "p95_ns": 56480,
+        "excluded": 1,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 241875.0,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.470801,
+        "round1": 0.57206,
+        "round2": 0.40074,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.328286,
+      "control_ratios": {
+        "markdown-it": 0.538357,
+        "marked": 0.623213
+      },
+      "control_range": [
+        0.538357,
+        0.623213
+      ]
+    },
+    {
+      "case": "inline_code",
+      "group": "common",
+      "bytes": 32256,
+      "out": 52224,
+      "input_sha256": "a0f07c14faf31f1a727a210f56e80ad34b59bf78d9457a9b6c5725e50ed7c1a5",
+      "html_sha256": "e2f2c883ec26c43a91262131312b2d8cc42e53b59eff839c85a5ec23d3c53237",
+      "before": {
+        "median_ns": 130850.2,
+        "round_ns": [
+          119456.0,
+          142244.444
+        ],
+        "p95_ns": 240785,
+        "excluded": 1,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 232003.409,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 56216.8,
+        "round_ns": [
+          53775.439,
+          58658.182
+        ],
+        "p95_ns": 78475,
+        "excluded": 0,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 143771.429,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.429627,
+        "round1": 0.450169,
+        "round2": 0.412376,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.325913,
+      "control_ratios": {
+        "markdown-it": 0.621975,
+        "marked": 0.76016
+      },
+      "control_range": [
+        0.621975,
+        0.76016
+      ]
+    },
+    {
+      "case": "lists_quotes",
+      "group": "common",
+      "bytes": 24640,
+      "out": 44480,
+      "input_sha256": "b97b6cf81eb9d8f9505d616f922fab3d0cefccf98244eda1270f1376b6e1bbcc",
+      "html_sha256": "157d900219ff2bd41b8a96c23be8eb8b4e4b95e81cae019d789acc74922c2991",
+      "before": {
+        "median_ns": 654865.0,
+        "round_ns": [
+          582180.0,
+          727550.0
+        ],
+        "p95_ns": 815755,
+        "excluded": 0,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 304925.0,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 403052.7,
+        "round_ns": [
+          415142.857,
+          390962.5
+        ],
+        "p95_ns": 504420,
+        "excluded": 0,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 214582.564,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.615474,
+        "round1": 0.713083,
+        "round2": 0.537369,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.618347,
+      "control_ratios": {
+        "markdown-it": 0.657542,
+        "marked": 0.543762
+      },
+      "control_range": [
+        0.543762,
+        0.657542
+      ]
+    },
+    {
+      "case": "mixed",
+      "group": "common",
+      "bytes": 55592,
+      "out": 92712,
+      "input_sha256": "e2878365409b5640ac73872089df21dcdd30dc937251de9cba36c777c757e7d4",
+      "html_sha256": "b7929d92c7c8eb0f43925a0095e92b75bc7183b292564b62fcb61fa0521e732e",
+      "before": {
+        "median_ns": 1131816.7,
+        "round_ns": [
+          1223500.0,
+          1040133.333
+        ],
+        "p95_ns": 1624905,
+        "excluded": 0,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 597370.0,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 775825.0,
+        "round_ns": [
+          777200.0,
+          774450.0
+        ],
+        "p95_ns": 1017675,
+        "excluded": 0,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 364888.889,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.685469,
+        "round1": 0.635227,
+        "round2": 0.744568,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.626298,
+      "control_ratios": {
+        "markdown-it": 0.364132,
+        "marked": 0.568363
+      },
+      "control_range": [
+        0.364132,
+        0.568363
+      ]
+    },
+    {
+      "case": "doc_001",
+      "group": "document",
+      "bytes": 1707,
+      "out": 1890,
+      "input_sha256": "da197d792a3ed3746cd1f876de6d50161929089f862132e7af3828a72e7bc652",
+      "html_sha256": "b977159ddc92e1a1a997a4c5d5e94af39928e08a80e5aa46a81250630c4b016f",
+      "before": {
+        "median_ns": 7680.3,
+        "round_ns": [
+          6376.367,
+          8984.264
+        ],
+        "p95_ns": 17650,
+        "excluded": 2,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 6761.441,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 984.8,
+        "round_ns": [
+          943.803,
+          1025.82
+        ],
+        "p95_ns": 1500,
+        "excluded": 0,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 3979.95,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.128225,
+        "round1": 0.148016,
+        "round2": 0.11418,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.084986,
+      "control_ratios": {
+        "markdown-it": 0.564342,
+        "marked": 0.506698
+      },
+      "control_range": [
+        0.506698,
+        0.564342
+      ]
+    },
+    {
+      "case": "doc_004",
+      "group": "document",
+      "bytes": 3357,
+      "out": 3795,
+      "input_sha256": "8ee050a807a7f4df5ac5b3a5df6c7e5d081d23f893a0a7838b6ad94d90d55774",
+      "html_sha256": "7004ac01c90115cb19902ba52a207b82eb97b5ddfc56237045b0dd645ac57e23",
+      "before": {
+        "median_ns": 15713.3,
+        "round_ns": [
+          15806.25,
+          15620.301
+        ],
+        "p95_ns": 38710,
+        "excluded": 2,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 10561.181,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 2108.7,
+        "round_ns": [
+          2066.499,
+          2150.925
+        ],
+        "p95_ns": 2790,
+        "excluded": 0,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 7355.405,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "md4c"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.134199,
+        "round1": 0.130739,
+        "round2": 0.137701,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.072074,
+      "control_ratios": {
+        "markdown-it": 0.28942,
+        "marked": 0.362914
+      },
+      "control_range": [
+        0.28942,
+        0.362914
+      ]
+    },
+    {
+      "case": "doc_005",
+      "group": "document",
+      "bytes": 1074,
+      "out": 1161,
+      "input_sha256": "071e399aa714db5f3cece1f206b7f118e765ca640a76f1634b2ba5c7665c2155",
+      "html_sha256": "a745e2b41aeea6ce16a2b2c73763b616d3ba2d3b73a0206e5f8267e983b2f4f6",
+      "before": {
+        "median_ns": 3804.2,
+        "round_ns": [
+          3746.53,
+          3861.921
+        ],
+        "p95_ns": 6480,
+        "excluded": 0,
+        "fastest": [
+          "pulldown"
+        ],
+        "fastest_ns": 3960.839,
+        "round_fastest": [
+          [
+            "pulldown"
+          ],
+          [
+            "pulldown"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 669.8,
+        "round_ns": [
+          480.77,
+          858.807
+        ],
+        "p95_ns": 1095,
+        "excluded": 0,
+        "fastest": [
+          "pulldown"
+        ],
+        "fastest_ns": 2488.683,
+        "round_fastest": [
+          [
+            "pulldown"
+          ],
+          [
+            "pulldown"
+          ]
+        ]
+      },
+      "fastest_changed": false,
+      "blunt": {
+        "ratio": 0.176064,
+        "round1": 0.128324,
+        "round2": 0.222378,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.168981,
+      "control_ratios": {
+        "markdown-it": 0.396786,
+        "marked": 0.731832
+      },
+      "control_range": [
+        0.396786,
+        0.731832
+      ]
+    },
+    {
+      "case": "doc_033",
+      "group": "document",
+      "bytes": 1317,
+      "out": 1442,
+      "input_sha256": "186d4f18554565238fd61d8c3c157e4279e3a34c6013aa1b15da5a1d0010d048",
+      "html_sha256": "fe117c493e4db1b1cce588359f727a66fdef1aa7bca2772f098ebe8f1bce28ee",
+      "before": {
+        "median_ns": 7245.0,
+        "round_ns": [
+          6763.761,
+          7726.338
+        ],
+        "p95_ns": 11870,
+        "excluded": 1,
+        "fastest": [
+          "md4c"
+        ],
+        "fastest_ns": 5892.032,
+        "round_fastest": [
+          [
+            "md4c"
+          ],
+          [
+            "pulldown"
+          ]
+        ]
+      },
+      "after": {
+        "median_ns": 5897.3,
+        "round_ns": [
+          5912.167,
+          5882.364
+        ],
+        "p95_ns": 6600,
+        "excluded": 1,
+        "fastest": [
+          "pulldown"
+        ],
+        "fastest_ns": 4277.215,
+        "round_fastest": [
+          [
+            "pulldown"
+          ],
+          [
+            "pulldown"
+          ]
+        ]
+      },
+      "fastest_changed": true,
+      "blunt": {
+        "ratio": 0.813972,
+        "round1": 0.874095,
+        "round2": 0.761339,
+        "direction": "lower"
+      },
+      "p95_ratio": 0.556024,
+      "control_ratios": {
+        "markdown-it": 0.615633,
+        "marked": 0.695538
+      },
+      "control_range": [
+        0.615633,
+        0.695538
+      ]
+    }
+  ]
+}

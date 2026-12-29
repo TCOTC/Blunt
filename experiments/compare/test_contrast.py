@@ -6,12 +6,16 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import corpus
 import scaling
-from adapter import digest
+from adapter import RUST, digest
 
 with patch.dict(sys.modules, machine=SimpleNamespace()):
     import bench
+    import compare_builds
     import contrast
+    import paired_docs
+    import real
 
 
 FOLDER = Path("synthetic")
@@ -33,7 +37,7 @@ def analyze(rows, scale=False):
 
 class ContrastTests(unittest.TestCase):
     def test_archived_summaries(self):
-        for mode in ("html", "parse", "scale"):
+        for mode in ("html", "parse", "scale", "optimized", "documents"):
             folder = Path(__file__).parent / "results" / mode
             tables = {"timing": contrast.report.summary(folder, 2), "contrast": contrast.analyze(folder)}
             if mode == "scale":
@@ -43,6 +47,34 @@ class ContrastTests(unittest.TestCase):
                     with (folder / f"{name}.csv").open(encoding="utf-8-sig", newline="") as file:
                         expected = list(csv.DictReader(file))
                     self.assertEqual(expected, [{k: str(v) for k, v in row.items()} for row in rows])
+
+    def test_release_cohorts(self):
+        root = Path(__file__).parent / "results"
+        optimized, documents = root / "optimized", root / "documents"
+        change = compare_builds.compare(root / "html", optimized)
+        self.assertEqual(change, json.loads((root / "change.json").read_text(encoding="utf-8")))
+        self.assertIn(RUST.name, change["changed_files"])
+        self.assertTrue({"blunt", "pulldown", "comrak"} <= set(change["changed_engines"]))
+        self.assertTrue(set(change["controls"]).isdisjoint(change["changed_engines"]))
+
+        docs, fingerprint = paired_docs.coverage(root / "coverage")
+        ratios = paired_docs.review(documents, docs, fingerprint, "all")
+        config = json.loads((documents / "build.json").read_text(encoding="utf-8"))
+        current = json.loads((optimized / "build.json").read_text(encoding="utf-8"))
+        self.assertEqual(config, dict(current, checks=config["checks"]))
+        shared, _ = compare_builds.archive(documents, config)
+        self.assertEqual(list(shared), [f"doc_{key}" for key in ratios])
+
+        expected = {name: ("common", digest(source.encode()), digest(html.encode()))
+                    for name, (source, html) in corpus.cases().items()}
+        for key in real.COMMON:
+            name = f"doc_{key}"
+            row = shared[name]["blunt"]
+            expected[name] = ("document", row["source"], row["html"])
+        self.assertEqual([r["case"] for r in change["cases"]], list(expected))
+        for case in change["cases"]:
+            self.assertEqual((case["group"], case["input_sha256"], case["html_sha256"]),
+                             expected[case["case"]], case["case"])
 
     def test_scale_archive_plan(self):
         folder = Path(__file__).parent / "results" / "scale"

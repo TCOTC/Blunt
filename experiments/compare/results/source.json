@@ -1,0 +1,54 @@
+{
+  "artifacts": {
+    "/target/web/blunt.js": "269046c874bcc46d8eca545aee32bb4447f919fe182226d235698532c9433b7f",
+    "/target/web/blunt_bg.wasm": "7a3dde878f204225fd814c7249d4ba46b98e1948d8351086c86f8b0da25b76b3",
+    "blunt-compare.exe": "7d72f57bffe4ec66157e2ce284a06b40c1c2d2b9ec4778ae6a9a6e2748634e96",
+    "blunt_browser_convert.wasm": "0b0522a356c74ad8bd9221a42006ae91501955b018f9f1a6bb28af08579bf06b"
+  },
+  "base_commit": "09418f3249d98ccd9a1e6776f83a7c376aea4603",
+  "browser": true,
+  "checksum": "09f4e612eafa5c679cc9ea68574bcfae435e1d62f979d10af171864843446b17",
+  "finished_at": "2026-12-29T11:36:06.492991+00:00",
+  "receipt": "1fe6f2a5e200d2972d35d4d13cd0157df49e05e8b19160c31ae5a0204f91401c",
+  "schema": 1,
+  "sources": {
+    "experiments/compare/Cargo.lock": "4ef98e19156febda9e206b35562b4ee6555a693fde2d994fad5104998af9120b",
+    "experiments/compare/Cargo.toml": "53878d5866b143ed87dc460fc6d3901f5349f47b48f5a9559f29b9671553c3ee",
+    "experiments/compare/browser/Cargo.lock": "41bdc72132e1d87459505c5c098a6be688d66e35a0d7ea2e03d4bdd67dad36d9",
+    "experiments/compare/browser/Cargo.toml": "aadd28dde8a172e2baa3637f029005356338a88a54f104a9b2e7af1b003e3491",
+    "experiments/compare/browser/src/lib.rs": "c5cd60d2f87be04eec5f7488440aecce112df55379cffa0ae1edd586106c2a17",
+    "experiments/compare/build.ps1": "2f7c2402ab8b56702f37ead97f19f3838304fea3809f3ffc076479d4263f0e3e",
+    "experiments/compare/provenance.py": "1916370b4e2cbc5d92df47eee4fa57172fcb4c50532d39d8d5fd126eae8f18e2",
+    "experiments/compare/src/main.rs": "1f9e4e298d1d16777a460719f350d1b46585873be96baf65803259b8fdd73d55",
+    "experiments/compare/src/parse.rs": "3a707eeb0dbeb8dae844b24fe2a57747074afd05252b84c2f32975c714dda26e",
+    "experiments/convert/Cargo.toml": "e43ff57b77e0412e15486a58372e3577afe83d9f023d55c6a7e81fcf1e9169ec",
+    "experiments/convert/src/address.rs": "f4c370a7ed7f7ab4e748ddf36e28b0d4b5e6ebe307bfe15382f2ba83bb076e08",
+    "experiments/convert/src/inline.rs": "cd8de3f65e5ceab08f6b8487e82303cf592345083386798ed593d6ee989456fb",
+    "experiments/convert/src/inline/breaks.rs": "e9ee19389bd0f1e1009fbd3ca76aa40b4b1e528b2b99c820a8068394df56fd8f",
+    "experiments/convert/src/inline/buffer.rs": "f87264406a6bb44143895ac3a0388265372015f0c2c5a4dc555d388651247c4a",
+    "experiments/convert/src/inline/labels.rs": "db4de7b2b108663d672110d4790a1796133357347cac7f83cb0ca090ca726419",
+    "experiments/convert/src/inline/literal.rs": "f691f5057f78c7c911e9aa49953253f6dfac2f624e9136781556e976c529d6ab",
+    "experiments/convert/src/inline/literal/containers.rs": "b51f5852723310cd31817916f05dae6ed025ee27e67331a24012586a3b208305",
+    "experiments/convert/src/inline/retry.rs": "a9f781bd3cee81912cc27df272eead5725af806a7eeeb8437dbda5c92c332792",
+    "experiments/convert/src/inline/styles.rs": "3408cfdc40034327ee34e30ec9df6941157336647f05da0b92b95da17019bcce",
+    "experiments/convert/src/inline/ticks.rs": "fc88a0dc37cfcb54a2c7ed8b3cefe16980159f9a77961fae635b4582e9c34559",
+    "experiments/convert/src/lib.rs": "2480d24051ae0e8b12b62adf1c57d6a57ffd8a310a07a8d9db5c037a0c9315d9",
+    "experiments/convert/src/main.rs": "86c93881cacf367f3e0940c2aae0d77a40d836a03afa66900607ff0b90ca2720",
+    "experiments/convert/src/markdown.rs": "3f14b9a9f17df61424a84a9ffa7b62a62e734f268ed9eb5c0cf8082c952f4528",
+    "experiments/convert/src/markdown/simple.rs": "daf96885eedd9d7807dea09466e202b98a5cb54c9766a777ff9cfab5c1ddf574",
+    "experiments/convert/src/markdown/simple/coverage.rs": "96f47006ee910a44dc38c11dc9cf77d67c8000b94b4309555c891c63df9816be",
+    "experiments/convert/src/simple.rs": "8c48864c25458e89ffc205d1a349bbbe3c9750f5c90ac1acd0d5d579e8ce9b76",
+    "experiments/convert/src/simple/tests.rs": "e5fc764256ceb82217b38590881775ca39730872c91c48bb81ad19ffbf8a25ff"
+  },
+  "started_at": "2026-12-29T11:35:15.049272+00:00",
+  "state": "complete",
+  "tools": {
+    "cargo": "cargo 1.101.0 (6b5fa4792 2026-12-16)\nrelease: 1.101.0\ncommit-hash: 6b5fa4792519f6f5da5af5cc67d7f00ae8170532\ncommit-date: 2026-12-16\nhost: x86_64-pc-windows-msvc\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:Schannel)\nos: Windows 10.0.26300 (Windows 11 Professional) [64-bit]",
+    "env": {
+      "CARGO_BUILD_JOBS": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)\nbinary: rustc\ncommit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25\ncommit-date: 2026-12-22\nhost: x86_64-pc-windows-msvc\nrelease: 1.101.0\nLLVM version: 23.1.8",
+    "target": "wasm32-unknown-unknown",
+    "wasm-bindgen": "wasm-bindgen 0.2.105"
+  }
+}
