@@ -1,0 +1,28 @@
+{
+  "cases": [
+    "cross_bilingual",
+    "cross_headings",
+    "cross_inline_code",
+    "cross_inline_tags",
+    "cross_links",
+    "cross_lists_quotes",
+    "cross_mixed",
+    "cross_plain",
+    "cross_references",
+    "cross_short",
+    "real_forward",
+    "001",
+    "004",
+    "006",
+    "007",
+    "010",
+    "025",
+    "026",
+    "033",
+    "062",
+    "simple_early_loose_512",
+    "simple_late_loose_512"
+  ],
+  "pairs": 16,
+  "build": "a9fba5bb00ee4b602d11be2ea9abfdc0f77c6ef8c94c0c80f1c7e8e92bb6129e"
+}

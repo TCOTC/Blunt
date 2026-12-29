@@ -57,8 +57,11 @@ def compiler():
 
 
 def control(root):
+    forward = ("lib.rs", "if simple::blocks(&mut output, source, first).is_ok()")
+    if forward[1].encode() not in (root / "lib.rs").read_bytes():
+        forward = ("simple.rs", "if write_blocks(out, source, first, &mut saved).is_ok()")
     for path, expression in (
-        ("lib.rs", "if simple::blocks(&mut output, source, first).is_ok()"),
+        forward,
         ("markdown.rs", "if let Some(text) = simple::blocks(source)"),
     ):
         file = root / path
@@ -183,6 +186,19 @@ def measure(folder, paths, reverse, pairs, attempt, plan_sha, pre, config):
     return valid
 
 
+def select_inputs(root, cases):
+    paths = list(root.iterdir())
+    if cases:
+        paths.extend((root / "real_forward.md").glob("*.md"))
+        missing = set(cases) - {p.stem for p in paths}
+        if missing:
+            raise ValueError(f"unknown inputs: {missing}")
+        paths = [p for p in paths if p.stem in cases]
+    if not paths or len({p.stem for p in paths}) != len(paths):
+        raise ValueError("empty input set or duplicate case names")
+    return sorted(paths)
+
+
 def run(args):
     folder = args.folder
     config = json.loads((folder / "build.json").read_text(encoding="utf-8"))
@@ -191,14 +207,7 @@ def run(args):
             or config["probe"] != digest(folder / "paired.rs")):
         raise ValueError("core, driver, probe or CPU policy changed")
     verify_snapshot(folder, config)
-    paths = sorted((folder / "inputs").iterdir())
-    if not paths or len({p.stem for p in paths}) != len(paths):
-        raise ValueError("empty input set or duplicate case names")
-    if args.cases:
-        missing = set(args.cases) - {p.stem for p in paths}
-        if missing:
-            raise ValueError(f"unknown inputs: {missing}")
-        paths = [p for p in paths if p.stem in args.cases]
+    paths = select_inputs(folder / "inputs", args.cases)
     plan = {"cases": [p.stem for p in paths], "pairs": args.pairs, "build": digest(folder / "build.json")}
     spec = folder / "plan.json"
     if spec.exists():
@@ -313,6 +322,7 @@ def review(folder):
     cases, count = plan["cases"], plan["pairs"]
     inputs = json.loads(build.read_text(encoding="utf-8"))["source"]["inputs"]
     available = {Path(name.split("/")[0]).stem for name in inputs}
+    available.update(Path(name).stem for name in inputs if name.startswith("real_forward.md/"))
     if (not cases or len(cases) != len(set(cases)) or not available.issuperset(cases)
             or type(count) is not int or count < 2 or count % 2):
         raise ValueError("invalid plan")

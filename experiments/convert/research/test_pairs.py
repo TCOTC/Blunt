@@ -1,4 +1,5 @@
 import csv
+import io
 import json
 import sys
 import tempfile
@@ -10,12 +11,50 @@ from unittest.mock import patch
 with patch.dict(sys.modules, {"machine": SimpleNamespace(), "inputs": SimpleNamespace(generate=None)}):
     with patch.object(sys, "path", sys.path.copy()):
         import pairs
+        import mirror
 
 
 class Review(unittest.TestCase):
+    def test_named_documents_reuse_the_frozen_batch(self):
+        folder = self.root / "inputs"
+        forward = folder / "real_forward.md"
+        reverse = folder / "real_reverse.html"
+        forward.mkdir(parents=True)
+        reverse.mkdir()
+        for name in ("006", "033"):
+            (forward / f"{name}.md").write_text("a")
+            (reverse / f"{name}.html").write_text("<p>a</p>")
+        self.assertEqual(pairs.select_inputs(folder, None), [forward, reverse])
+        self.assertEqual(pairs.select_inputs(folder, ["033", "real_forward"]),
+                         [forward, forward / "033.md"])
+        with self.assertRaisesRegex(ValueError, "unknown inputs"):
+            pairs.select_inputs(folder, ["050"])
+        (folder / "006.md").write_text("other")
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            pairs.select_inputs(folder, ["006"])
+
     def test_archived_general_paths(self):
         folder = Path(__file__).parent / "results" / "general"
         self.assertEqual(pairs.review(folder), ["ab1", "ba0"])
+
+    def test_swapped_snapshots_require_matching_allocations_and_source_identity(self):
+        results = Path(__file__).parent / "results"
+        forward, reverse = results / "blocks", results / "blocks-swapped"
+        report = io.StringIO()
+        mirror.compare(forward, reverse, report)
+        report.seek(0)
+        rows = {row["case"]: row for row in csv.DictReader(report)}
+        self.assertEqual(set(rows), set(json.loads((forward / "plan.json").read_text())["cases"]))
+        with self.assertRaisesRegex(ValueError, "swapped"):
+            mirror.compare(forward, forward, io.StringIO())
+        _, _, memory = mirror.identity(forward, False)
+        self.assertEqual(memory, mirror.identity(reverse, True)[2])
+        self.assertNotEqual(memory, mirror.identity(reverse, False)[2])
+
+    def test_mirror_takes_reciprocals_before_quantiles(self):
+        accepted = [p.stem for p in self.paths]
+        ratios = dict(mirror.ratios(self.root, accepted, True))
+        self.assertEqual(ratios["x"], [0.5, 1.25, 2.0])
 
     def test_review_recomputes_summary_and_accounts_for_exclusions(self):
         self.summary()
@@ -105,6 +144,13 @@ class Review(unittest.TestCase):
         self.assertIs(pairs.cached(path, "plan"), True)
         with self.assertRaises(ValueError):
             pairs.cached(path, "other-plan")
+
+    def test_control_disables_block_trial_before_any_checkpoint(self):
+        src = Path(__file__).resolve().parents[1] / "src"
+        for name in ("lib.rs", "simple.rs", "markdown.rs"):
+            pairs.shutil.copyfile(src / name, self.root / name)
+        pairs.control(self.root)
+        self.assertIn(b"if false && write_blocks(", (self.root / "simple.rs").read_bytes())
 
     def test_control_clones_candidate_even_if_live_tree_changes(self):
         src = self.root / "src"
