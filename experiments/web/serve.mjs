@@ -19,8 +19,26 @@ const fixtures = samples.map(([name, source]) => ({
   name, source, expected: execFileSync(native, { input: source, encoding: "utf8" }),
 }))
 
+const preview = readFileSync(new URL("../preview/index.html", import.meta.url), "utf8")
+const checks = readFileSync(new URL("./preview-dom.js", import.meta.url), "utf8")
+const scripts = [...preview.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)]
+if (scripts.length !== 1) throw new Error("请核对预览页模块入口")
+const testPage = preview.replace(scripts[0][0], () => `<script type="module">
+const result = document.createElement("output")
+result.id = "preview-result"
+result.textContent = "正在核对预览 DOM"
+document.querySelector(".controls").append(result)
+try {
+${scripts[0][1]}
+${checks}
+} catch (error) {
+  result.textContent = "失败 · " + (error.message ?? error)
+}
+</script>`)
+
 const files = new Map([
-  ["/preview", ["text/html; charset=utf-8", readFileSync(new URL("../preview/index.html", import.meta.url))]],
+  ["/preview", ["text/html; charset=utf-8", preview]],
+  ["/preview?check", ["text/html; charset=utf-8", testPage]],
   ["/cases.json", ["application/json", JSON.stringify(fixtures)]],
 ])
 for (const [path, mime] of [

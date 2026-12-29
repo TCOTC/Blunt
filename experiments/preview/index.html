@@ -104,10 +104,13 @@ function appendConfirmed(until, animate, delay = 0) {
       span.className = "incoming"
       if (delay) span.style.animationDelay = delay + "ms"
       span.textContent = text
-      span.onanimationend = () => {
-        span.replaceWith(text)
+      const settle = () => {
+        if (!confirmed.contains(span)) return
+        span.replaceWith(span.textContent)
         parent.normalize()
       }
+      span.onanimationend = settle
+      span.addEventListener("animationcancel", settle, { once: true })
       parent.append(span)
     } else {
       parent.append(text)
@@ -167,9 +170,14 @@ function pause() {
   play.textContent = position.value === position.max && shown === target ? "重播" : "播放"
 }
 
+function heldUnits(length) {
+  if (preview) return length - preview.releasedUnits
+  return strongStart === Infinity ? Math.max(0, length - lead.length) : 0
+}
+
 function updateDelay() {
-  const held = Math.max(0, Math.min(+position.value, source.length) - lead.length)
-  const waiting = target === lead.length && held > 0 && position.value !== position.max
+  const held = heldUnits(Math.min(+position.value, source.length))
+  const waiting = held > 0 && position.value !== position.max
   const buffered = target - shown
   const info = []
   if (buffered) info.push("待显示 " + buffered + " 字")
@@ -183,7 +191,12 @@ function show() {
   const raw = source.slice(0, length)
   const visible = body.slice(0, Math.max(0, length - lead.length - 2))
   if (preview) {
-    preview.advance(raw, done)
+    const suffix = preview.advance(raw, done)
+    if (suffix && shown === target) {
+      let text = confirmed.lastChild
+      while (text.lastChild) text = text.lastChild
+      text.appendData(suffix)
+    }
     strongStart = preview.strongStart
     strongEnd = preview.strongEnd
     target = characters.length
@@ -195,7 +208,7 @@ function show() {
   const matched = strongStart < Infinity
   document.querySelector("pre").textContent = raw
   select("elapsed").textContent = (length / speed.value).toFixed(1) + " / " + (source.length / speed.value).toFixed(1) + " 秒"
-  select("status").textContent = done ? "已定稿" : matched ? "已闭合" : length <= lead.length ? "正在接收正文" : "尚未闭合"
+  select("status").textContent = done ? "已定稿" : matched ? "已闭合" : heldUnits(length) ? "尚未闭合" : "正在接收正文"
   const starsOnly = sample.value === "stars"
   if (starsOnly) {
     select("elapsed").textContent = length + " / 2 字符"
