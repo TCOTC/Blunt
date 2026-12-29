@@ -367,7 +367,9 @@ pub(super) fn blocks<'a>(
         } else {
             let same = first.is_none()
                 && ReferenceBudget::new(source.len()).0 == ReferenceBudget::new(tail.len()).0;
-            same || !tail.contains("]:")
+            same || tail
+                .split_once('[')
+                .is_none_or(|(_, rest)| !rest.contains("]:"))
         };
         if valid {
             fallback.source = tail;

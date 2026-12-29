@@ -154,6 +154,88 @@ fn complete_blank_lines_preserve_closed_blocks() {
 }
 
 #[test]
+fn trial_write_bounds_cover_partial_blocks_and_rewinds() {
+    let bound = |n, h| {
+        assert!(h <= 12 * n && 7 * h <= 53 * (n + 2), "input={n}, trial={h}");
+    };
+    for body in [
+        "a",
+        "ab",
+        "`&`",
+        "`&`!",
+        "**a**",
+        "![\"x\"]('a')",
+        "[a](/a)",
+        "`&`_",
+    ] {
+        for prefix in ["", "> ", "- ", "# ", "> a\n>\n> ", "- a\n  ", "~~~x\n"] {
+            for suffix in ["", "\n\n_x_", "\n~~~", "\r\n\r\n]>"] {
+                let source = format!("A\n\n{prefix}{body}{suffix}");
+                let mut out = Output::new(source.len());
+                let result = blocks(&mut out, &source, source.find('<'));
+                bound(source.len(), out.html.len());
+                if let Err(fallback) = result {
+                    bound(fallback.source.len(), out.html.len() - fallback.point.bytes);
+                }
+                compare(&source);
+            }
+        }
+    }
+    assert!(compare("> a"));
+    assert_eq!(to_html("> a").unwrap().len(), 36);
+    for k in [1, 2, 32] {
+        let text = vec!["> `&`"; k].join("\n\n");
+        assert!(compare(&text));
+        assert_eq!(7 * to_html(&text).unwrap().len(), 53 * (text.len() + 2));
+    }
+}
+
+#[test]
+fn a_long_scan_can_discard_zero_bytes() {
+    let source = format!("a\n\n{} ", "b".repeat(100_000));
+    let mut out = Output::new(source.len());
+    let fallback = blocks(&mut out, &source, None).unwrap_err();
+    assert_eq!(fallback.source, &source[2..]);
+    assert_eq!(out.html.len(), fallback.point.bytes);
+    resume_at(&source, 2).unwrap();
+}
+
+#[test]
+fn a_closing_bracket_alone_does_not_establish_a_definition() {
+    let k = 14_286;
+    let prefix = "> `&`\n\n".repeat(k);
+    assert!(prefix.len() > 100_000);
+    for end in [
+        "]:",
+        "]a",
+        "]: [x]",
+        "]:\n\n<u>x</u> [a<u>]</u>]",
+        "]:\n\n&#91;y]: z",
+    ] {
+        let source = format!("{prefix}{end}");
+        let mut out = Output::new(source.len());
+        let fallback = blocks(&mut out, &source, source.find('<')).unwrap_err();
+        assert_eq!(out.html.len(), 53 * k + 3);
+        assert_eq!(fallback.point.bytes, 53 * k);
+        resume_at(&source, prefix.len() - 1).unwrap();
+    }
+    resume_at("<u>a</u>\n\nx<u>", 0).unwrap();
+    assert_eq!(
+        resume_at("A\n\n]: <u>x</u> [z](z:z)", 2),
+        Err(Error::Destination)
+    );
+    resume_at("A\n\n]: <u>x</u>\n\n[x\ny]: /u\n\n[x y]", 0).unwrap();
+    for end in ["[x]:", "[x]: /a", "]:\n\n[x]\n\n[x]: /a"] {
+        let source = format!("{prefix}{end}");
+        let mut out = Output::new(source.len());
+        let fallback = blocks(&mut out, &source, None).unwrap_err();
+        assert_eq!(out.html.len(), 53 * k + 3);
+        assert_eq!(fallback.point.bytes, 0);
+        resume_at(&source, 0).unwrap();
+    }
+}
+
+#[test]
 fn definition_budget_preserves_the_first_error() {
     let title = "t".repeat(49_998);
     let tail = format!("\n[h] [h] [z]\n\n[h]: /h \"{title}\"\n[z]: z:z");

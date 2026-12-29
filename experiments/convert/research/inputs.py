@@ -55,6 +55,14 @@ def markdown_cases() -> dict[str, str]:
         loose = "- item\n\n- next\n\n"
         cases[f"simple_early_loose_{count}.md"] = loose + tagged
         cases[f"simple_late_loose_{count}.md"] = tagged + loose
+    for name, marker in (("dash", "- "), ("star", "*   "), ("plus", "+    ")):
+        indent = " " * len(marker)
+        items = f"{marker}站点 *东门*\n{indent}行车时间\n" * 512
+        cases[f"list_{name}.md"] = items
+        cases[f"list_{name}_loose.md"] = items + f"\n{marker}末班车\n"
+    quotes = "> `&`\n\n" * 14_286
+    for name, suffix in (("stray", "]:"), ("incomplete", "[x]:"), ("definition", "[x]: /a")):
+        cases[f"guard_{name}.md"] = quotes + suffix
     line = paragraphs["pure"] * 2048 + "\n"
     for name, prefix in (("plain", ""), ("heading", "# "), ("list", "- ")):
         cases[f"simple_long_{name}.md"] = prefix + line

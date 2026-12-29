@@ -1,0 +1,21 @@
+{
+  "cases": [
+    "cross_headings",
+    "cross_inline_tags",
+    "cross_plain",
+    "cross_references",
+    "guard_definition",
+    "guard_incomplete",
+    "guard_stray",
+    "real_forward",
+    "006",
+    "007",
+    "010",
+    "033",
+    "062",
+    "simple_early_loose_512",
+    "simple_late_loose_512"
+  ],
+  "pairs": 16,
+  "build": "8aeec5b85ec7f2fcd3be5dff27ae71f31437fe0378a8871881b5f1487023b801"
+}

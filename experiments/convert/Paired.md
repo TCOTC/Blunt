@@ -73,3 +73,11 @@ python -B "$lab/mirror.py" "$lab/results/blocks" "$lab/results/blocks-swapped"
 在同一冻结集合上还试验了按名称预筛显式元素、按叶块分派、先写通用事件再在冲突时重建解析器。名称预筛依赖完整识别所有有效拼写，只有一个方向通过负载检查。叶块分派仍需处理紧列表的隐式段落，额外状态横跨折叠与配对，缺少合格的耗时记录。直接试写事件的正反序耗时比中位数约为 0.85 与 0.92，P90 均高于一。相对旧版少分配 88 次，累计多申请 123416 字节，晚到冲突可能再解析整篇。暂不引入另一套语义判断。以上为本机探索记录，未纳入正式配对归档。
 
 只扩大容器识别会使部分文档推迟到更晚才回退，`007` 和 `010` 的失败位置后移就增加了无效写出。当前组合保留可证实的边界，参见[冻结文档覆盖](Documents.md)。强制后缀重启全部行内处理还需要证明全局开关与重放语义，见[复用条件](../../docs/Reuse.md)。
+
+## 排除孤立的定义标记
+
+以 `a4af507` 为基线，保持列表及其他语法不变，候选只将后缀中的 `]:` 检查改为从首个 `[` 之后开始搜索。依次以 `guard` 和 `guard-swapped` 为目录名，按上文交换两份源码，沿用[采样计划](research/results/guard/plan.json)。本轮目录内包含新增的[压力样本](research/inputs.py)。在仓库根目录运行 `python -B experiments/convert/research/mirror.py experiments/convert/research/results/guard experiments/convert/research/results/guard-swapped`。换位时的[首轮记录](research/results/guard-swapped/ab0.json)因负载排除。
+
+- `guard_stray` 是[达到试写上界的引文](../../docs/Reuse.md)反复出现后接孤立的 `]:`。新旧耗时比中位数为 0.113 和 0.109，P90 分别为 0.142 和 0.139。两版都生成 757168 字节，旧版需从头重写，新版保留 757158 字节。[分配次数](research/results/guard/memory.csv)从 14311 降到 7，峰值从 8010368 降到 1200144 字节。
+- `guard_incomplete` 末尾换成缺少目标的 `[x]:`，`guard_definition` 换成 `[x]: /a`。两种输入都保留原来的整篇回退，分配相同，耗时比分位区间跨一。按字节顺序排除不可能的定义仍不能排除所有无效定义。
+- 冻结文档中，进入正文试写后回退的文档均处于等引用额度且无尖括号的分支。改动前后逐篇保留与丢弃字节不变。`real_forward` 的配对中位数分别为 0.923 和 1.031，不能把差异归于新条件命中。

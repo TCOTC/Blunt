@@ -60,6 +60,18 @@ class InputTests(unittest.TestCase):
             self.assertEqual(cases[f"simple_early_loose_{count}.md"], loose + tagged)
             self.assertEqual(cases[f"simple_late_loose_{count}.md"], tagged + loose)
 
+    def test_list_columns_and_quote_suffixes(self):
+        cases = inputs.markdown_cases()
+        for name, marker in (("dash", "- "), ("star", "*   "), ("plus", "+    ")):
+            title, rest = cases[f"list_{name}.md"].splitlines()[:2]
+            self.assertEqual(title, marker + "站点 *东门*")
+            self.assertEqual(rest, " " * len(marker) + "行车时间")
+            self.assertEqual(cases[f"list_{name}_loose.md"], cases[f"list_{name}.md"] + f"\n{marker}末班车\n")
+        quotes = cases["guard_stray.md"].removesuffix("]:")
+        self.assertEqual(len(quotes), 100002)
+        self.assertEqual(cases["guard_incomplete.md"], quotes + "[x]:")
+        self.assertEqual(cases["guard_definition.md"], quotes + "[x]: /a")
+
     def test_frozen_source_and_rendered_digests(self):
         def digest(data):
             return hashlib.sha256(data).hexdigest().upper()
