@@ -10,6 +10,8 @@
 
 [Keiser 与 Lemire 的按需 JSON 解析研究](https://arxiv.org/abs/2312.17149)把定位结构与按需解释内容分开。Blunt 的[独行换行实验](../experiments/convert/Blocks.md)比较完整预解析、提前结束事件迭代和只构建有界前缀。若解析器在构造时已扫描全文，提前停止消费事件只能省去部分工作。截断还可能使引用定义失效，令原本属于标题的文字生成大量临时节点。以完整 HTML、首错和分配量复核每个预判。
 
+[引用式链接](../experiments/convert/ReferenceCosts.md)在相同输出下仅多一个末尾换行，就可能少一次整组节点扩容。将首遍建树、定义索引、逐次使用的预算和写出分开计量。
+
 ## 扫描与数据布局
 
 [simdjson 的分阶段扫描](https://github.com/simdjson/simdjson/blob/master/HACKING.md)先找结构位置，[相关论文](https://arxiv.org/abs/1902.08318)分析了 SIMD 在解析中的作用。[HTML 扫描研究](https://arxiv.org/abs/2503.01662)考察小字符集合的向量分类。Markdown 的候选字符随状态变化，普通文字多时可以跨过整段，密集标记则增加掩码消费与索引写入。对比直接扫描、分组查表、按需产生局部位图和完整结构索引，分别测短行、多字节文本、长段、密集标记与末尾回退。记录实际写出的索引大小、跨组边界与回看成本。
