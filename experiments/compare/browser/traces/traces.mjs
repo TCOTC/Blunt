@@ -111,5 +111,23 @@ export function traces(distance = 64) {
     p('<a href="/real">' + code + '</a>') + unchanged)
   e.edit('real-becomes-alias', key, alias, p('[' + code + ']') + unchanged)
   e.undo()
+
+  const br = p('<br />\n<strong>跨行正文</strong>')
+  const f = start('break-context', '<br', p('&lt;br'))
+  f.append('complete', '>\r\n**跨行正文**\r\n', br, [1, 2, 6], 'break')
+  f.edit('inside-fence', '<br>', '~~~\nx\n<br>', '<pre><code>x\n&lt;br&gt;\n**跨行正文**\n</code></pre>\n')
+  f.edit('close-before-break', 'x\n<br>', 'x\n~~~\n<br>', '<pre><code>x\n</code></pre>\n' + br)
+  f.undo()
+  f.undo()
+
+  const list = p('序') + '<ul>\n'
+  const tight = list + '<li>甲\n续</li>\n' + '<li>乙</li>\n'.repeat(distance)
+  const loose = list + '<li>\n<p>甲\n续</p>\n</li>\n' + '<li>\n<p>乙</p>\n</li>\n'.repeat(distance)
+  const g = start('wide-list-tail', '序\r\n\r\n*   甲\r\n    续\r\n' + '*   乙\r\n'.repeat(distance), tight + '</ul>\n')
+  g.append('blank', '\r\n', tight + '</ul>\n', [1], 'pending-item')
+  g.append('next-item', '*   丙', loose + '<li>\n<p>丙</p>\n</li>\n</ul>\n', [1, 4, 5], 'loose')
+  g.edit('remove-blank', '\r\n\r\n*   丙', '\r\n*   丙', tight + '<li>丙</li>\n</ul>\n')
+  g.undo()
+
   return { distance, cases, sameEnd: ['stream-definition', 'committed-definition'] }
 }

@@ -3,6 +3,16 @@ import { expand } from './traces.mjs'
 const encoder = new TextEncoder()
 const decoder = () => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
 
+function text(s) {
+  if (typeof s !== 'string' || /[\uD800-\uDFFF]/u.test(s)) throw new Error('invalid Unicode text')
+  return s
+}
+
+function range(pair, limit) {
+  return Array.isArray(pair) && pair.length === 2 && pair.every(Number.isSafeInteger) &&
+    pair[0] >= 0 && pair[0] <= pair[1] && pair[1] <= limit
+}
+
 export function* frames({ cases, sameEnd }) {
   const names = new Set()
   const finalSources = new Set()
@@ -12,28 +22,31 @@ export function* frames({ cases, sameEnd }) {
     if (!name || names.has(name) || !trace.steps.length) throw new Error('invalid trace ' + name)
     names.add(name)
     const ids = new Set(['initial'])
-    let md = expand(trace.initial)
-    yield { name, id: 'initial', md, html: expand(trace.eof) }
+    let md = text(expand(trace.initial))
+    yield { name, id: 'initial', md, html: text(expand(trace.eof)) }
     for (const step of trace.steps) {
-      const [a, b] = step.utf16
-      const [lo, hi] = step.utf8
       const error = message => { throw new Error(name + '/' + step.id + ' ' + message) }
       if (!step.id || ids.has(step.id)) error('invalid frame id')
       ids.add(step.id)
-      if (md.slice(a, b) !== step.remove) error('removed text')
       const raw = encoder.encode(md)
-      const bytes = encoder.encode(step.insert)
+      if (!range(step.utf16, md.length) || !range(step.utf8, raw.length)) error('range')
+      const [a, b] = step.utf16
+      const [lo, hi] = step.utf8
+      if (md.slice(a, b) !== step.remove) error('removed text')
+      const bytes = encoder.encode(text(step.insert))
       if (decoder().decode(raw.subarray(0, lo)) !== md.slice(0, a) ||
           decoder().decode(raw.subarray(lo, hi)) !== step.remove ||
           decoder().decode(raw.subarray(hi)) !== md.slice(b)) error('coordinates')
       const chunks = []
-      if (step.ends) {
+      if (step.preview !== undefined || step.ends !== undefined) {
+        if (typeof step.preview !== 'string' || !step.preview) error('append label')
+        if (!Array.isArray(step.ends) || !step.ends.length) error('chunk list')
         if (a !== md.length || a !== b) error('append position')
         const stream = decoder()
         let start = 0
         let decoded = ''
         for (const end of step.ends) {
-          if (end <= start || end > bytes.length) error('chunk size')
+          if (!Number.isSafeInteger(end) || end <= start || end > bytes.length) error('chunk size')
           const chunk = bytes.subarray(start, end)
           chunks.push(chunk)
           decoded += stream.decode(chunk, { stream: true })
@@ -42,8 +55,9 @@ export function* frames({ cases, sameEnd }) {
         if (start !== bytes.length || decoded + stream.decode() !== step.insert) error('wire data')
       }
       md = md.slice(0, a) + step.insert + md.slice(b)
-      if (step.caret[0] !== lo + bytes.length || step.caret[1] !== a + step.insert.length) error('caret')
-      yield { name, id: step.id, step, chunks, md, html: expand(step.eof) }
+      if (!Array.isArray(step.caret) || step.caret.length !== 2 ||
+          step.caret[0] !== lo + bytes.length || step.caret[1] !== a + step.insert.length) error('caret')
+      yield { name, id: step.id, step, chunks, md, html: text(expand(step.eof)) }
     }
     if (sameEnd.includes(name)) {
       finalSources.add(md)
