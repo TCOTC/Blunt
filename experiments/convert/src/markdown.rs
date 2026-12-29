@@ -224,17 +224,21 @@ fn needs_blank_line(item: &Handle, flow: &mut ItemFlow) -> bool {
     false
 }
 
-fn literal(node: &Handle, out: &mut String) {
+fn literal(node: &Handle, out: &mut String) -> Result<(), Error> {
     match &node.data {
         NodeData::Text { contents } => out.push_str(&contents.borrow()),
         NodeData::Element { .. } if hidden(tag(node)) => {}
         NodeData::Element { .. } if tag(node) == "br" => out.push('\n'),
+        NodeData::Element { .. } if tag(node) == "img" && !transparent(node) => {
+            return Err(Error::Unsupported("img".into()));
+        }
         _ => {
             for child in node.children.borrow().iter() {
-                literal(child, out);
+                literal(child, out)?;
             }
         }
     }
+    Ok(())
 }
 
 fn hidden(name: &str) -> bool {
@@ -830,12 +834,12 @@ impl Writer {
             "hr" => self.rule(),
             "code" => {
                 let mut content = String::new();
-                literal(node, &mut content);
+                literal(node, &mut content)?;
                 self.inline_code(&content);
             }
             "pre" => {
                 let mut content = String::new();
-                literal(node, &mut content);
+                literal(node, &mut content)?;
                 let class = node
                     .children
                     .borrow()

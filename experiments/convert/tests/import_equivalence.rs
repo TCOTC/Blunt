@@ -150,6 +150,41 @@ fn plain_runs_preserve_escape_and_whitespace_state() {
 }
 
 #[test]
+fn code_cannot_silently_drop_images() {
+    let code = "<p><code>A<img src=x alt=Y>B</code></p>";
+    for html in [
+        code,
+        "<pre><img src=x></pre>",
+        "<pre><code><!--x--><span>A<img src=\"\">B</span></code></pre>",
+    ] {
+        assert_eq!(check(html), Err(Error::Unsupported("img".into())), "{html}");
+    }
+    assert_eq!(
+        check("<p><code>&lt;img src=x&gt;</code></p>").unwrap(),
+        "<code>&lt;img src=x&gt;</code>\n"
+    );
+    assert_eq!(
+        check("<pre><code>&lt;img src=x&gt;</code></pre>").unwrap(),
+        "```\n<img src=x>\n```\n"
+    );
+    let hidden = "<script><img src=x></script><template><img src=x></template>";
+    assert_eq!(
+        check(&format!("<p><code>A<img>{hidden}B</code></p>")).unwrap(),
+        "`AB`\n"
+    );
+    let link = "<p><a href='bad:x'>x</a></p>";
+    assert_eq!(check(&format!("{link}{code}")), Err(Error::Destination));
+    assert_eq!(
+        check(&format!("{code}{link}")),
+        Err(Error::Unsupported("img".into()))
+    );
+    assert_eq!(
+        check(&format!("{code}{}", "<span>".repeat(100))),
+        Err(Error::Depth)
+    );
+}
+
+#[test]
 fn depth_precedes_writing_errors() {
     let link = r#"<p><a href="Stream::map">甲</a></p>"#;
     let width = table("题", "甲</td><td>乙");
