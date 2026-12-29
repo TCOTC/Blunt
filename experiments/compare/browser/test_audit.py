@@ -51,16 +51,29 @@ def fixture(mode="measure"):
 class AuditTests(unittest.TestCase):
     def test_archived_samples(self):
         results = Path(__file__).resolve().parents[1] / "results"
-        run = results / "browser"
-        argv = ["audit", "--checks", str(results / "html/checks.csv"), "--build", str(run / "build.json"),
-                "--verification", str(run / "verify.json"), *map(str, sorted((run / "samples").glob("*.json")))]
-        output = io.StringIO()
-        with patch.object(sys, "argv", argv), redirect_stdout(output):
-            audit.main()
-        with (run / "timing.csv").open(encoding="utf-8-sig", newline="") as file:
-            expected = list(csv.DictReader(file))
-        output.seek(0)
-        self.assertEqual(expected, list(csv.DictReader(output)))
+        for root, checks, strict in ((results, "html", False), (results / "containers", "documents", True)):
+            run = root / "browser"
+            argv = ["audit", "--checks", str(root / checks / "checks.csv"), "--build", str(run / "build.json"),
+                    "--verification", str(run / "verify.json")]
+            if strict:
+                argv.extend(["--strict", "--meter", str(run / "meter.csv")])
+            with self.subTest(archive=run):
+                samples = sorted((run / "samples").glob("*.json"))
+                output = io.StringIO()
+                with patch.object(sys, "argv", argv + list(map(str, samples))), redirect_stdout(output):
+                    audit.main()
+                with (run / "timing.csv").open(encoding="utf-8-sig", newline="") as file:
+                    expected = list(csv.DictReader(file))
+                output.seek(0)
+                self.assertEqual(expected, list(csv.DictReader(output)))
+
+            if strict:
+                excluded = sorted((run / "excluded").glob("*.json"))
+                self.assertEqual([p.stem for p in excluded], ["d4-a2", "d4-b21", "d4-b23", "d4-b3"])
+                for path in excluded:
+                    with self.subTest(excluded=path.name), patch.object(sys, "argv", [*argv, str(path)]):
+                        with self.assertRaisesRegex(SystemExit, ": CPU before="):
+                            audit.main()
 
     def test_complete_corpus(self):
         report, cases = fixture()

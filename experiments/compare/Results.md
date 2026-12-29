@@ -25,12 +25,12 @@ Chrome 159 在同一页面[核对所有共同文档](results/containers/browser/
 - `033` 为 18.0、95.2、97.5。
 - `062` 为 107.1、289.7、411.9。
 
-[计时表](results/containers/browser/timing.csv)由[逐批记录](results/containers/browser/samples)重算。额外的 Wasm 输入对照仅 `033` 有合格数据，字符串、预编码字节分别为 20.8 和 5.8 微秒。每项只在该前台会话短时轮换，不能推断冷启动、单次尾延迟或编辑器收益。[排除记录](results/containers/browser/excluded)保留不合格的前置或重叠窗口。将下列命令中的目录指向审查用检出。最后一条要求转换器和构建脚本与 `a4af507` 对应，归档目录可另用绝对路径。
+[计时表](results/containers/browser/timing.csv)由[逐批记录](results/containers/browser/samples)重算。额外的 Wasm 输入对照仅 `033` 有合格数据，字符串、预编码字节分别为 20.8 和 5.8 微秒。每项只在该前台会话短时轮换，不能推断冷启动、单次尾延迟或编辑器收益。[宿主记录](results/containers/browser/meter.csv)按时间连接两次计量，各次采样的前置与重叠窗口均位于同一计量段。[排除记录](results/containers/browser/excluded)保留负载未达要求的报告。最后一条命令要求转换器和构建脚本与 `a4af507` 对应，归档目录可另用绝对路径。
 
 ```powershell
 $page = "$run/browser"
 $samples = Get-ChildItem -LiteralPath "$page/samples" -File | Sort-Object Name | ForEach-Object FullName
-python -B "$lab/browser/audit.py" --checks "$run/documents/checks.csv" --build "$page/build.json" --verification "$page/verify.json" @samples
+python -B "$lab/browser/audit.py" --checks "$run/documents/checks.csv" --build "$page/build.json" --verification "$page/verify.json" --strict --meter "$page/meter.csv" @samples
 python -B "$lab/provenance.py" verify "$run/source.json" --run "$run/html" --run "$run/documents" --run $page
 ```
 
