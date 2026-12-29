@@ -1,0 +1,62 @@
+use blunt_convert::{Error, to_html};
+
+#[test]
+fn retry_restores_ticks_in_link_and_image_destinations() {
+    for (label, expected) in [
+        ("[x]", r#"<a href="/%60">x</a>"#),
+        ("![x]", r#"<img src="/%60" alt="x" />"#),
+    ] {
+        assert_eq!(
+            to_html(&format!("<u>`</u>{label}(/`)")).unwrap(),
+            format!("<p><u>`</u>{expected}</p>\n")
+        );
+        assert_eq!(
+            to_html(&format!("<u>`</u>{label}(z:z`)")),
+            Err(Error::Destination)
+        );
+    }
+}
+
+#[test]
+fn parent_code_skips_ticks_in_complete_children() {
+    for width in [1, 2, 3, 7, 15, 32] {
+        let ticks = "`".repeat(width);
+        let other = "`".repeat(width + 1);
+        for body in [
+            "<u>!</u>",
+            " ^^<kbd>^!^</kbd> ^",
+            " <u>!</u> ",
+            "a<mark><u>!</u></mark>b",
+            "<u>a\\|b!^</u>",
+            "<u>!</u><sup>!</sup>",
+            "a<u>!\\\\</u>b",
+        ] {
+            let body = body.replace('!', &ticks);
+            for shell in [
+                "a@z",
+                "**@**",
+                "<u>@</u>",
+                "[x @](/x)",
+                "![x @](/x)",
+                "|h|i|\n|-|-|\n|@|b|",
+                "- a@z",
+                "a@z `x`",
+                "a@z <code>`</code> and <code>`</code>",
+            ] {
+                let input = shell.replace('@', &format!("{ticks}{body}{ticks}"));
+                let expected = shell.replace('@', &format!("{other}{body}{other}"));
+                assert_eq!(
+                    to_html(&input),
+                    to_html(&expected),
+                    "{input:?} => {expected:?}"
+                );
+            }
+        }
+        for (prefix, continuation) in [("> a", "> "), ("- a", "  "), ("a", "")] {
+            let body = format!(" a <u>\r\n{continuation} ^{ticks}^ \n{continuation}</u>b ");
+            let input = format!("{prefix}{ticks}{body}{ticks}z");
+            let expected = format!("{prefix}{other}{body}{other}z");
+            assert_eq!(to_html(&input), to_html(&expected), "{input:?}");
+        }
+    }
+}

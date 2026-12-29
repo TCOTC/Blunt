@@ -213,6 +213,7 @@ fn repaired_suffix_respects_block_context_and_global_definitions() {
         "- 项目\n  - 内层 HERE\n\n后续",
         "前文\n\n> 引用\n>\n> HERE",
         "前文\r\n\r\nHERE\r\n\r\n结束",
+        "前文\r\rHERE\r\r结束",
         "段落\n\n| 按键 |\n| --- |\n| HERE |",
         "开头 [1]\n\n按 HERE 见 [1]\n\n[1]: /doc",
         "[1]: /doc\n\n开头 [1]\n\nHERE [1]",
@@ -229,6 +230,14 @@ fn repaired_suffix_respects_block_context_and_global_definitions() {
             assert_eq!(expected.matches("href=\"/doc\"").count(), 2, "{expected}");
         }
     }
+}
+
+#[test]
+fn a_retried_block_cannot_reinterpret_indentation_before_cr() {
+    assert_eq!(
+        to_html("a\n\tb\r\r<u>`</u>`[](:)"),
+        Err(blunt_convert::Error::Destination)
+    );
 }
 
 #[test]
@@ -272,5 +281,139 @@ fn backslash_before_a_closer_stays_inside_code() {
             format!("<p>{body}</p>\n"),
             "{source}"
         );
+    }
+}
+
+#[test]
+fn explicit_marks_allow_adjacent_and_empty_formatting() {
+    for body in [
+        "<em></em>",
+        "<strong>甲</strong><strong>乙</strong>",
+        "<del>甲</del><del>乙</del>",
+        "<code></code><code>x</code>",
+        "<mark><em>音</em></mark>",
+        "<sup><strong>甲</strong></sup>",
+    ] {
+        assert_eq!(to_html(body).unwrap(), format!("<p>{body}</p>\n"));
+    }
+    assert_eq!(
+        to_html("<em>**内**</em>").unwrap(),
+        "<p><em><strong>内</strong></em></p>\n"
+    );
+}
+
+#[test]
+fn explicit_code_is_literal_except_for_entities() {
+    for (source, body) in [
+        ("<code>**x**</code>", "<code>**x**</code>"),
+        ("**<code>**</code>**", "<strong><code>**</code></strong>"),
+        (
+            "<code>`</code> 和 <code>`</code>",
+            "<code>`</code> 和 <code>`</code>",
+        ),
+        (
+            "<code>`**x**` &amp; &#96;</code>",
+            "<code>`**x**` &amp; `</code>",
+        ),
+        (
+            "<code>\\*x\\* [a](/url)</code>",
+            "<code>\\*x\\* [a](/url)</code>",
+        ),
+        (
+            "<code><u>abc</u></code>",
+            "<code>&lt;u&gt;abc&lt;/u&gt;</code>",
+        ),
+        ("<CODE>~~s~~</CODE>", "<code>~~s~~</code>"),
+        ("<code>**x**", "&lt;code&gt;<strong>x</strong>"),
+        (
+            "`<code>**x**</code>`",
+            "<code>&lt;code&gt;**x**&lt;/code&gt;</code>",
+        ),
+        ("![<code>*x*</code>](/a)", "<img src=\"/a\" alt=\"*x*\" />"),
+        (
+            "<code title='a'>**x**</code>",
+            "&lt;code title='a'&gt;<strong>x</strong>&lt;/code&gt;",
+        ),
+    ] {
+        assert_eq!(
+            to_html(source).unwrap(),
+            format!("<p>{body}</p>\n"),
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn standalone_breaks_respect_block_boundaries() {
+    assert_eq!(
+        to_html("<br>\r\n**后**").unwrap(),
+        "<p><br />\n<strong>后</strong></p>\n"
+    );
+    assert_eq!(
+        to_html("- <br>\n  - 乙").unwrap(),
+        "<ul>\n<li><br />\n<ul>\n<li>乙</li>\n</ul>\n</li>\n</ul>\n"
+    );
+    for source in [
+        "<!--\n<br>\n-->",
+        "<pre>\n<br>\n</pre>",
+        "<div data-x='\n<br>\n'>",
+        "~~~\n<br>\n~~~",
+    ] {
+        let html = to_html(source).unwrap();
+        assert!(html.contains("&lt;br&gt;"), "{source:?} -> {html:?}");
+    }
+    assert_eq!(
+        to_html("[r]\n\n<br>\n# x\n[r]: /u").unwrap(),
+        "<p><a href=\"/u\">r</a></p>\n<p><br />\n</p>\n<h1>x</h1>\n",
+    );
+}
+
+#[test]
+fn explicit_breaks_preserve_trailing_and_empty_lines() {
+    for source in ["<br>", "<br/>", "<br />", "<BR>"] {
+        assert_eq!(to_html(source).unwrap(), "<p><br />\n</p>\n", "{source}");
+        assert_eq!(
+            to_html(&format!("甲{source}")).unwrap(),
+            "<p>甲<br />\n</p>\n"
+        );
+    }
+    assert_eq!(
+        to_html("甲<br><br>乙").unwrap(),
+        "<p>甲<br />\n<br />\n乙</p>\n"
+    );
+    assert!(!to_html("甲<br class=x>乙").unwrap().contains("<br"));
+}
+
+#[test]
+fn quoted_tags_cannot_steal_visible_pairs_or_merge_siblings() {
+    for name in ["u", "kbd", "sup", "del"] {
+        let open = format!("<{name}>");
+        let close = format!("</{name}>");
+        let sibling = format!("{open}`{close}");
+        let mut samples = vec![
+            (sibling.clone(), sibling.clone()),
+            (
+                format!("{open}`X`{close}"),
+                format!("{open}<code>X</code>{close}"),
+            ),
+        ];
+        for text in [&open, &close, "<mark>", "</mark>", "<kbd>X</kbd>"] {
+            let escaped = text.replace('<', "&lt;").replace('>', "&gt;");
+            for (ticks, tail) in [("`", ""), ("``", "`X")] {
+                samples.push((
+                    format!("{open}{ticks}{text}{tail}{ticks}Y{close}"),
+                    format!("{open}<code>{escaped}{tail}</code>Y{close}"),
+                ));
+            }
+        }
+        for (a, left) in &samples {
+            for (b, right) in &samples {
+                for (prefix, suffix) in [("", ""), (&*open, &*close)] {
+                    let input = format!("{prefix}{a}{b}{suffix}");
+                    let expected = format!("<p>{prefix}{left}{right}{suffix}</p>\n");
+                    assert_eq!(to_html(&input).unwrap(), expected, "{input}");
+                }
+            }
+        }
     }
 }

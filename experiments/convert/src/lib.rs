@@ -1,5 +1,7 @@
+mod address;
 mod inline;
 mod markdown;
+mod simple;
 
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd, html};
 use std::fmt::{self, Display, Write};
@@ -48,6 +50,33 @@ struct Output {
     budget: usize,
 }
 
+#[derive(Clone, Copy)]
+struct Checkpoint {
+    bytes: usize,
+    budget: usize,
+}
+
+impl Output {
+    fn new(source_len: usize) -> Self {
+        Self {
+            html: String::with_capacity(source_len + "<p></p>\n".len()),
+            budget: source_len.saturating_mul(32).max(1024 * 1024),
+        }
+    }
+
+    fn checkpoint(&self) -> Checkpoint {
+        Checkpoint {
+            bytes: self.html.len(),
+            budget: self.budget,
+        }
+    }
+
+    fn rewind(&mut self, checkpoint: Checkpoint) {
+        self.html.truncate(checkpoint.bytes);
+        self.budget = checkpoint.budget;
+    }
+}
+
 impl Write for Output {
     fn write_str(&mut self, text: &str) -> fmt::Result {
         self.budget = self.budget.checked_sub(text.len()).ok_or(fmt::Error)?;
@@ -57,128 +86,157 @@ impl Write for Output {
 }
 
 pub fn to_html(source: &str) -> Result<String, Error> {
-    let options = Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES;
-    let mut output = Output {
-        html: String::with_capacity(source.len()),
-        budget: source.len().saturating_mul(32).max(1024 * 1024),
-    };
-    let parser = Parser::new_ext(source, options);
-    let Some(first) = memchr::memchr(b'<', source.as_bytes()) else {
-        render(&mut output, source.len(), parser)?;
+    if source.is_empty() {
+        return Ok(String::new());
+    }
+    let mut output = Output::new(source.len());
+    let first = memchr::memchr(b'<', source.as_bytes());
+    let start = output.checkpoint();
+    if simple::blocks(&mut output, source, first).is_ok() {
         return Ok(output.html);
+    }
+    output.rewind(start);
+    render_document(&mut output, source, first)?;
+    Ok(output.html)
+}
+
+fn render_document(output: &mut Output, source: &str, first: Option<usize>) -> Result<(), Error> {
+    let options = Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES;
+    let Some(first) = first else {
+        return render(output, source.len(), Parser::new_ext(source, options));
     };
-    let split = first > 0 && parser.reference_definitions().iter().next().is_none();
+    let original_len = source.len();
+    let prepared = inline::breaks::prepare(source, first, options);
+    let source = prepared.as_ref();
+    let parser = Parser::new_ext(source, options);
+    let references = parser.reference_definitions().iter().next().is_some();
+    let split = first > 0 && !references;
     let mut events = parser.into_offset_iter().peekable();
     let mut restart = 0;
     if split {
         let prefix = std::iter::from_fn(|| {
             let (_, range) = events.peek()?;
             if range.end > first {
-                restart = source[..range.start].rfind('\n').map_or(0, |i| i + 1);
+                restart = source[..range.start]
+                    .rfind(['\r', '\n'])
+                    .map_or(0, |i| i + 1);
                 return None;
             }
             events.next().map(|(event, _)| event)
         });
-        render(&mut output, source.len(), prefix)?;
+        render(output, original_len, prefix)?;
     }
-    let checkpoint = output.html.len();
-    let budget = output.budget;
-    let mut current = std::borrow::Cow::Borrowed(&source[restart..]);
-    let mut original =
-        Some(events.map(|(event, range)| (event, range.start - restart..range.end - restart)));
-    for _ in 0..4 {
-        let mut conflicts = inline::Conflicts::default();
-        let result = if let Some(events) = original.take() {
-            render(
-                &mut output,
-                source.len(),
-                inline::resolve(&source[restart..], events, &mut conflicts),
-            )
-        } else {
-            let parser = Parser::new_ext(&current, options);
-            render(
-                &mut output,
-                source.len(),
-                inline::resolve(&current, parser.into_offset_iter(), &mut conflicts),
-            )
-        };
-        let Some(next) = conflicts.escaped(&current) else {
-            result?;
-            return Ok(output.html);
-        };
-        output.html.truncate(checkpoint);
-        output.budget = budget;
-        current = std::borrow::Cow::Owned(next);
+    let original = events.map(|(event, range)| (event, range.start - restart..range.end - restart));
+    inline::retry::render(
+        output,
+        original_len,
+        &source[restart..],
+        original,
+        options,
+        references,
+    )
+}
+
+struct ReferenceBudget(usize);
+
+impl ReferenceBudget {
+    fn new(source_len: usize) -> Self {
+        Self(source_len.max(100_000))
     }
-    Err(Error::AmbiguousInline)
+
+    fn charge(&mut self, url: &str, title: &str) -> bool {
+        self.0 = self.0.saturating_sub(url.len() + title.len());
+        self.0 != 0
+    }
+}
+
+fn reference(link_type: LinkType) -> bool {
+    matches!(
+        link_type,
+        LinkType::Reference
+            | LinkType::Collapsed
+            | LinkType::Shortcut
+            | LinkType::CollapsedUnknown
+            | LinkType::ShortcutUnknown
+            | LinkType::ReferenceUnknown
+    )
 }
 
 fn render<'a>(
     output: &mut Output,
     source_len: usize,
-    input: impl Iterator<Item = Event<'a>>,
+    mut input: impl Iterator<Item = Event<'a>>,
 ) -> Result<(), Error> {
     let mut error = None;
-    let mut references = source_len.max(100_000);
-    let events = input.map_while(|event| {
-        if let Event::Start(
-            Tag::Link {
-                link_type,
-                dest_url,
-                title,
-                ..
-            }
-            | Tag::Image {
-                link_type,
-                dest_url,
-                title,
-                ..
-            },
-        ) = &event
+    let mut references = ReferenceBudget::new(source_len);
+    let mut code = false;
+    let mut needs_lf = false;
+    let mut close_code = false;
+    let writer = address::Writer::new(output);
+    let mut host = None;
+    let mut images = 0usize;
+    let normalized = std::iter::from_fn(|| {
+        if let Some(patch) = host.take()
+            && !writer.restore(patch)
         {
-            if !allowed(dest_url) {
-                error = Some(Error::Destination);
-                return None;
-            }
-            if matches!(
-                link_type,
-                LinkType::Reference | LinkType::Collapsed | LinkType::Shortcut
-            ) {
-                references = references.saturating_sub(dest_url.len() + title.len());
-                if references == 0 {
-                    error = Some(Error::Expansion);
-                    return None;
-                }
-            }
+            error = Some(Error::Destination);
+            return None;
         }
-        Some(match event {
+        if std::mem::take(&mut close_code) {
+            return Some(Event::End(TagEnd::CodeBlock));
+        }
+        let event = match input.next()? {
             Event::Start(Tag::HtmlBlock) => Event::Start(Tag::Paragraph),
             Event::End(TagEnd::HtmlBlock) => Event::End(TagEnd::Paragraph),
             Event::Html(text) => Event::Text(text),
             other => other,
-        })
-    });
-    let mut code = false;
-    let mut needs_lf = false;
-    let normalized = events.fuse().flat_map(|event| {
-        let mut prefix = None;
+        };
         match &event {
+            Event::Start(
+                Tag::Link {
+                    link_type,
+                    dest_url,
+                    title,
+                    ..
+                }
+                | Tag::Image {
+                    link_type,
+                    dest_url,
+                    title,
+                    ..
+                },
+            ) => {
+                if !allowed(dest_url) {
+                    error = Some(Error::Destination);
+                    return None;
+                }
+                if reference(*link_type) && !references.charge(dest_url, title) {
+                    error = Some(Error::Expansion);
+                    return None;
+                }
+                let image = matches!(event, Event::Start(Tag::Image { .. }));
+                if images == 0 {
+                    host = writer.position(dest_url, image);
+                }
+                images += usize::from(image);
+            }
+            Event::End(TagEnd::Image) => images -= 1,
             Event::Start(Tag::CodeBlock(_)) => code = true,
             Event::Text(text) if code && !text.is_empty() => needs_lf = !text.ends_with('\n'),
             Event::End(TagEnd::CodeBlock) => {
-                if needs_lf {
-                    prefix = Some(Event::Text("\n".into()));
-                }
                 code = false;
-                needs_lf = false;
+                if std::mem::take(&mut needs_lf) {
+                    close_code = true;
+                    return Some(Event::Text("\n".into()));
+                }
             }
             _ => {}
         }
-        prefix.into_iter().chain(std::iter::once(event))
+        Some(event)
     });
-    html::write_html_fmt(output, normalized).map_err(|_| Error::Expansion)?;
-    if let Some(error) = error {
-        return Err(error);
+    html::write_html_fmt(&writer, normalized.fuse()).map_err(|_| Error::Expansion)?;
+    if host.is_some() {
+        return Err(Error::Destination);
     }
-    Ok(())
+    error.map_or(Ok(()), Err)
 }

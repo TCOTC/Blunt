@@ -166,7 +166,7 @@ case,section,forward,reverse,stable
 165,"HTML blocks",different,different,true
 166,"HTML blocks",different,different,true
 167,"HTML blocks",different,unsupported,false
-168,"HTML blocks",different,exact,true
+168,"HTML blocks",exact,exact,true
 169,"HTML blocks",different,different,true
 170,"HTML blocks",different,different,true
 171,"HTML blocks",different,unsupported,false

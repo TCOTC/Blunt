@@ -1,3 +1,6 @@
+#[path = "verification/spec.rs"]
+mod spec;
+
 use blunt_convert::{Fragment, to_html, to_markdown};
 use html5ever::{QualName, local_name, ns, parse_fragment, tendril::TendrilSink};
 use markup5ever_rcdom::{Handle, NodeData, RcDom};
@@ -32,18 +35,30 @@ fn equivalent(a: &Handle, b: &Handle, spaces: bool) -> bool {
     let spaces = match (&a.data, &b.data) {
         (NodeData::Document, NodeData::Document) => spaces,
         (
-            NodeData::Element { name, attrs, .. },
+            NodeData::Element {
+                name,
+                attrs,
+                template_contents,
+                ..
+            },
             NodeData::Element {
                 name: other,
                 attrs: flags,
+                template_contents: template,
                 ..
             },
         ) if name == other && *attrs.borrow() == *flags.borrow() => {
-            spaces
+            let spaces = spaces
                 && !matches!(
                     &*name.local,
                     "pre" | "code" | "textarea" | "script" | "style"
-                )
+                );
+            match (&*template_contents.borrow(), &*template.borrow()) {
+                (None, None) => {}
+                (Some(x), Some(y)) if equivalent(x, y, spaces) => {}
+                _ => return false,
+            }
+            spaces
         }
         (NodeData::Text { contents: x }, NodeData::Text { contents: y }) => {
             return *x.borrow() == *y.borrow()
@@ -78,8 +93,7 @@ fn compare(expected: &str, actual: &str) -> &'static str {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let spec = std::fs::read_to_string(root.join("../../.tmp/commonmark-spec/spec.txt"))?
-        .replace("\r\n", "\n");
+    let text = spec::read()?;
     let verify = std::env::args().nth(1).as_deref() == Some("--verify");
     let saved = if verify {
         std::fs::read_to_string(root.join("corpus.csv"))?
@@ -87,34 +101,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         String::new()
     };
     let mut baseline = saved.lines().skip(1);
-    let fence = "`".repeat(32);
     let mut count = 0;
-    let mut lines = spec.lines();
-    let mut section = "";
     if !verify {
         println!("case,section,forward,reverse,stable");
     }
-    while let Some(line) = lines.next() {
-        if line.starts_with('#') {
-            section = line.trim_start_matches('#').trim();
-        }
-        if line.strip_prefix(&fence) != Some(" example") {
-            continue;
-        }
+    for (section, md, expected) in spec::examples(&text) {
         count += 1;
-        let mut part = |stop: &str| {
-            let mut s = String::new();
-            for line in lines.by_ref() {
-                if line == stop {
-                    return s.replace('→', "\t");
-                }
-                s.push_str(line);
-                s.push('\n');
-            }
-            panic!("样例截断");
-        };
-        let md = part(".");
-        let expected = part(&fence);
         let forward = to_html(&md).map_or("rejected", |html| compare(&expected, &html));
         let candidate = to_markdown(&expected);
         let reference = Fragment::parse(&expected).and_then(|dom| dom.to_markdown());
@@ -151,6 +143,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 #[test]
 fn comparison_keeps_inline_boundaries_and_literal_whitespace() {
+    assert_eq!(
+        compare(
+            "<template><p>a</p></template>",
+            "<template><p>b</p></template>"
+        ),
+        "different"
+    );
     assert_eq!(compare("<p>&quot;</p>", "<p>\"</p>"), "dom");
     assert_eq!(compare("<p>a\nb</p>", "<p>a b</p>"), "whitespace");
     assert_eq!(

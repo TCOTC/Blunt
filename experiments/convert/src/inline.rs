@@ -1,29 +1,46 @@
+pub(crate) mod breaks;
+mod buffer;
+mod labels;
+mod literal;
+pub(crate) mod retry;
+mod styles;
 mod ticks;
 
-use pulldown_cmark::{Event, Tag, TagEnd};
-use std::collections::VecDeque;
+use buffer::Buffer;
+use pulldown_cmark::{Event, LinkType, Tag, TagEnd};
 use std::ops::Range;
 
 pub(crate) struct Element {
     pub name: &'static str,
     pub open: &'static str,
     pub close: &'static str,
+    pub preserve: bool,
 }
 
 macro_rules! elements {
-    ($($name:literal),+) => {
-        const ELEMENTS: &[Element] = &[$(Element {
+    ($($preserve:literal => [$($name:literal),+]),+) => {
+        const ELEMENTS: &[Element] = &[$($(Element {
             name: $name,
             open: concat!("<", $name, ">"),
             close: concat!("</", $name, ">"),
-        }),+];
+            preserve: $preserve,
+        }),+),+];
     }
 }
 
-elements!("u", "ins", "sup", "sub", "kbd", "mark", "samp", "var");
+elements!(
+    true => ["u", "ins", "sup", "sub", "kbd", "mark", "samp", "var"],
+    false => ["em", "strong", "del"]
+);
 
 pub(crate) fn lookup(name: &str) -> Option<&'static Element> {
     kind(name).map(|id| &ELEMENTS[id])
+}
+
+pub(super) fn strip_opening(text: &str) -> Option<(&'static Element, &str)> {
+    ELEMENTS
+        .iter()
+        .find_map(|tag| Some((tag, text.strip_prefix(tag.open)?)))
 }
 
 fn kind(name: &str) -> Option<usize> {
@@ -41,10 +58,20 @@ fn token(raw: &str) -> Option<(usize, bool)> {
     Some((kind(name)?, closing))
 }
 
+fn line_break(raw: &str) -> bool {
+    let Some(inner) = raw.strip_prefix('<').and_then(|s| s.strip_suffix('>')) else {
+        return false;
+    };
+    inner
+        .strip_suffix('/')
+        .unwrap_or(inner)
+        .trim_ascii_end()
+        .eq_ignore_ascii_case("br")
+}
+
 struct Opening {
     kind: usize,
     previous: Option<usize>,
-    depth: usize,
     position: usize,
 }
 
@@ -55,12 +82,11 @@ struct Openings {
 }
 
 impl Openings {
-    fn push(&mut self, kind: usize, depth: usize, position: usize) {
+    fn push(&mut self, kind: usize, position: usize) {
         let previous = self.last[kind].replace(self.stack.len());
         self.stack.push(Opening {
             kind,
             previous,
-            depth,
             position,
         });
     }
@@ -70,11 +96,15 @@ impl Openings {
         self.last[item.kind] = item.previous;
     }
 
-    fn close(&mut self, kind: usize, depth: usize) -> Option<usize> {
-        let i = self.last[kind]?;
-        if self.stack[i].depth != depth {
-            return None;
+    fn clear(&mut self) {
+        if !self.stack.is_empty() {
+            self.stack.clear();
+            self.last.fill(None);
         }
+    }
+
+    fn close(&mut self, kind: usize) -> Option<usize> {
+        let i = self.last[kind]?;
         let paired = i + 1 == self.stack.len();
         let position = self.stack[i].position;
         while self.stack.len() > i {
@@ -97,82 +127,87 @@ fn scoped(tag: TagEnd) -> bool {
     decoration(tag) || matches!(tag, TagEnd::Link | TagEnd::Image)
 }
 
-#[derive(Default)]
-pub(crate) struct Conflicts {
-    ticks: Vec<usize>,
-    labels: Vec<usize>,
+fn boundary(event: &Event<'_>) -> bool {
+    match event {
+        Event::Start(tag) => !scoped(tag.to_end()),
+        Event::End(tag) => !scoped(*tag),
+        Event::Rule => true,
+        _ => false,
+    }
 }
 
-impl Conflicts {
-    pub fn escaped(&self, source: &str) -> Option<String> {
-        if self.ticks.is_empty() && self.labels.is_empty() {
-            return None;
-        }
-        let mut literal = vec![false; source.len()];
-        for &start in &self.ticks {
-            for (i, _) in source.as_bytes()[start..]
-                .iter()
-                .take_while(|&&b| b == b'`')
-                .enumerate()
-            {
-                literal[start + i] = true;
-            }
-        }
-        for &start in &self.labels {
-            literal[start] = true;
-        }
-        let mut out = String::with_capacity(source.len() + self.ticks.len() + self.labels.len());
-        let mut from = 0;
-        for (at, _) in literal.iter().enumerate().filter(|(_, escape)| **escape) {
-            out.push_str(&source[from..at]);
-            out.push('\\');
-            from = at;
-        }
-        out.push_str(&source[from..]);
-        Some(out)
-    }
+#[derive(Default)]
+struct Conflicts {
+    markers: Vec<usize>,
+    shield: Vec<Range<usize>>,
+    labels: Vec<usize>,
+    code: literal::Plan,
 }
 
 fn paired<'a>(
     source: &'a str,
-    events: impl Iterator<Item = Located<'a>>,
-    ticks: &mut Vec<usize>,
+    mut events: impl Iterator<Item = Located<'a>>,
+    markers: &mut Vec<usize>,
+    shield: &mut Vec<Range<usize>>,
 ) -> impl Iterator<Item = Located<'a>> {
     let mut block = memchr::memchr(b'`', source.as_bytes()).map(|_| ticks::Block::default());
-    let mut events = events.inspect(move |e| {
-        if let Some(block) = &mut block {
-            block.observe(source, e, ticks);
-        }
-    });
-    let mut depth = 0;
     let mut pending = Openings::default();
-    let mut buffer = VecDeque::<Located>::new();
+    let mut buffer = Buffer::default();
+    let mut after_break = false;
     std::iter::from_fn(move || {
         loop {
             if pending.stack.is_empty() && !buffer.is_empty() {
                 return buffer.pop_front();
             }
-            let Some((mut event, range)) = events.next() else {
-                pending.stack.clear();
+            let Some(located) = events.next() else {
+                if let Some(block) = &mut block {
+                    block.finish(shield);
+                }
+                pending.clear();
                 return buffer.pop_front();
             };
+            if let Some(block) = &mut block {
+                block.observe(source, &located, shield);
+            }
+            let (mut event, range) = located;
+            if std::mem::take(&mut after_break) && matches!(event, Event::SoftBreak) {
+                continue;
+            }
             match event {
-                Event::Start(ref tag) if !scoped(tag.to_end()) => depth += 1,
-                Event::End(tag) if !scoped(tag) => {
-                    while pending.stack.last().is_some_and(|item| item.depth == depth) {
-                        pending.pop();
+                Event::Start(
+                    Tag::Link {
+                        link_type: LinkType::Reference,
+                        ref id,
+                        ..
                     }
-                    depth -= 1;
+                    | Tag::Image {
+                        link_type: LinkType::Reference,
+                        ref id,
+                        ..
+                    },
+                ) if !pending.stack.is_empty() && id.starts_with("</") => {
+                    if let Some(end) = id.find('>')
+                        && let Some((kind, true)) = token(&id[..=end])
+                        && pending.last[kind].is_some()
+                        && let Some(at) = source[range.clone()].rfind('[')
+                    {
+                        markers.push(range.start + at);
+                    }
+                }
+                ref other if boundary(other) => pending.clear(),
+                Event::InlineHtml(ref raw) if line_break(raw) => {
+                    event = Event::HardBreak;
+                    after_break = true;
                 }
                 Event::InlineHtml(raw) => {
                     let parsed = token(&raw);
                     event = Event::Text(raw);
                     match parsed {
-                        Some((kind, false)) => pending.push(kind, depth, buffer.len()),
+                        Some((kind, false)) => pending.push(kind, buffer.len()),
                         Some((kind, true)) => {
-                            if let Some(position) = pending.close(kind, depth) {
+                            if let Some(position) = pending.close(kind) {
                                 let element = &ELEMENTS[kind];
-                                buffer[position].0 = Event::InlineHtml(element.open.into());
+                                buffer.replace(position, Event::InlineHtml(element.open.into()));
                                 event = Event::InlineHtml(element.close.into());
                             }
                         }
@@ -184,96 +219,54 @@ fn paired<'a>(
             if pending.stack.is_empty() && buffer.is_empty() {
                 return Some((event, range));
             }
-            buffer.push_back((event, range));
+            buffer.push_back(event, range);
         }
     })
 }
 
-struct Decoration<'a> {
-    position: usize,
-    parent: Option<usize>,
-    marker: &'a str,
-}
-
-fn marker(source: &str, tag: TagEnd) -> &str {
-    let width = match tag {
-        TagEnd::Strong => 2,
-        TagEnd::Strikethrough if source.starts_with("~~") => 2,
-        _ => 1,
-    };
-    &source[..width]
-}
-
-pub(crate) fn resolve<'a>(
+fn resolve<'a>(
     source: &'a str,
     input: impl Iterator<Item = Located<'a>>,
     conflicts: &mut Conflicts,
+    projected: Option<&'a str>,
+    changed: &[usize],
 ) -> impl Iterator<Item = Event<'a>> {
-    let mut events = paired(source, input, &mut conflicts.ticks);
-    let check_children = memchr::memchr(b'[', source.as_bytes()).is_some()
-        || memchr::memchr3(b'*', b'_', b'~', source.as_bytes()).is_some();
-    let labels = &mut conflicts.labels;
-    let mut brackets = Vec::<(usize, Option<usize>, bool)>::new();
-    let mut parents = Vec::new();
-    let mut styles = Vec::<Decoration>::new();
-    let mut output = VecDeque::new();
-    let mut images = 0;
+    let collapsed = literal::collapse(source, input, projected, &mut conflicts.code);
+    let mut events = paired(
+        projected.unwrap_or(source),
+        collapsed,
+        &mut conflicts.markers,
+        &mut conflicts.shield,
+    );
+    let brackets = memchr::memchr(b'[', source.as_bytes()).is_some();
+    let decorations = memchr::memchr3(b'*', b'_', b'~', source.as_bytes()).is_some();
+    let mut labels = labels::Labels::new(changed, projected);
+    let literal = &mut conflicts.labels;
+    let mut styles = styles::Styles::default();
     std::iter::from_fn(move || {
-        if !check_children {
+        if !decorations && !brackets {
             return events.next().map(|(event, _)| event);
         }
         loop {
-            if styles.is_empty() && !output.is_empty() {
-                return output.pop_front();
-            }
-            let (mut event, range) = events.next()?;
-            match &event {
-                Event::InlineHtml(tag) => {
-                    if tag.starts_with("</") {
-                        parents.pop();
-                    } else {
-                        parents.push(range.start);
-                    }
-                    if images > 0 {
-                        event = Event::Text("".into());
-                    }
-                }
-                Event::Start(Tag::Image { .. } | Tag::Link { .. }) => {
-                    let image = matches!(event, Event::Start(Tag::Image { .. }));
-                    if !image && let Some(&(at, _, false)) = brackets.last() {
-                        labels.push(at);
-                    }
-                    let at = range.start + usize::from(image);
-                    brackets.push((at, parents.last().copied(), image));
-                    images += usize::from(image);
-                }
-                Event::End(TagEnd::Image | TagEnd::Link) => {
-                    let (at, parent, image) = brackets.pop().expect("paired label");
-                    if parent != parents.last().copied() {
-                        labels.push(at);
-                    }
-                    images -= usize::from(image);
-                }
-                Event::Start(tag) if decoration(tag.to_end()) => {
-                    styles.push(Decoration {
-                        position: output.len(),
-                        parent: parents.last().copied(),
-                        marker: marker(&source[range], tag.to_end()),
-                    });
-                }
-                Event::End(tag) if decoration(*tag) => {
-                    let start = styles.pop().expect("paired decoration");
-                    if start.parent != parents.last().copied() {
-                        output[start.position] = Event::Text(start.marker.into());
-                        event = Event::Text(start.marker.into());
-                    }
-                }
-                _ => {}
-            }
-            if styles.is_empty() && output.is_empty() {
+            if let Some(event) = styles.next() {
                 return Some(event);
             }
-            output.push_back(event);
+            let Some((mut event, range)) = events.next() else {
+                styles.finish(source);
+                return styles.next();
+            };
+            if brackets || matches!(event, Event::InlineHtml(_)) {
+                labels.observe(source, &event, &range, literal);
+            }
+            if labels.in_image() && matches!(event, Event::InlineHtml(_)) {
+                event = Event::Text("".into());
+            }
+            if !decorations {
+                return Some(event);
+            }
+            if let Some(event) = styles.observe(source, event, range, labels.parent()) {
+                return Some(event);
+            }
         }
     })
 }
@@ -285,9 +278,9 @@ mod tests {
 
     #[test]
     fn nested_elements_roundtrip_in_all_orders() {
-        for a in ELEMENTS {
-            for b in ELEMENTS {
-                for c in ELEMENTS {
+        for a in ELEMENTS.iter().filter(|e| e.preserve) {
+            for b in ELEMENTS.iter().filter(|e| e.preserve) {
+                for c in ELEMENTS.iter().filter(|e| e.preserve) {
                     let body = format!(
                         "{}甲{}乙{}丙{}丁{}戊{}",
                         a.open, b.open, c.open, c.close, b.close, a.close
@@ -302,8 +295,8 @@ mod tests {
 
     #[test]
     fn adjacent_tags_have_independent_boundaries() {
-        for a in ELEMENTS {
-            for b in ELEMENTS {
+        for a in ELEMENTS.iter().filter(|e| e.preserve) {
+            for b in ELEMENTS.iter().filter(|e| e.preserve) {
                 let body = format!("{}甲{}{}乙{}", a.open, a.close, b.open, b.close);
                 let html = format!("<p>{body}</p>\n");
                 assert_eq!(to_html(&body).unwrap(), html);
