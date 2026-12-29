@@ -50,7 +50,7 @@ struct Output {
     budget: usize,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 struct Checkpoint {
     bytes: usize,
     budget: usize,
@@ -91,12 +91,9 @@ pub fn to_html(source: &str) -> Result<String, Error> {
     }
     let mut output = Output::new(source.len());
     let first = memchr::memchr(b'<', source.as_bytes());
-    let start = output.checkpoint();
-    if simple::blocks(&mut output, source, first).is_ok() {
-        return Ok(output.html);
+    if let Err(fallback) = simple::blocks(&mut output, source, first) {
+        fallback.render(&mut output)?;
     }
-    output.rewind(start);
-    render_document(&mut output, source, first)?;
     Ok(output.html)
 }
 

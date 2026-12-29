@@ -1,4 +1,4 @@
-use super::{Output, allowed};
+use super::{Checkpoint, Error, Output, ReferenceBudget, allowed, render_document};
 use pulldown_cmark_escape::{FmtWriter, escape_href, escape_html, escape_html_body_text};
 use std::fmt::{self, Write};
 
@@ -167,16 +167,42 @@ fn inline(out: &mut Output, mut text: &str) -> fmt::Result {
     Ok(())
 }
 
-fn paragraph_line(out: &mut Output, text: &str, prefix: &str) -> fmt::Result {
-    if text.is_empty()
-        || text.starts_with([' ', '#', '>', '+', '-', '=', '\u{feff}'])
-        || text.starts_with("```")
-        || text.ends_with(' ')
-        || text.as_bytes()[0].is_ascii_digit()
-            && text
+#[derive(PartialEq, Eq)]
+enum Line {
+    Blank,
+    Heading,
+    Item,
+    Quote,
+    Fence,
+    Text,
+}
+
+fn classify(text: &str) -> Result<Line, fmt::Error> {
+    let Some(&start) = text.as_bytes().first() else {
+        return Ok(Line::Blank);
+    };
+    match start {
+        b'#' => Ok(Line::Heading),
+        b'-' if text.starts_with("- ") => Ok(Line::Item),
+        b'>' if text.starts_with("> ") => Ok(Line::Quote),
+        b'`' if text.starts_with("```") => Ok(Line::Fence),
+        b'~' if text.starts_with("~~~") => Ok(Line::Fence),
+        b' ' | b'=' | b'+' | b'>' | b'-' => Err(fmt::Error),
+        0xef if text.starts_with('\u{feff}') => Err(fmt::Error),
+        b'0'..=b'9'
+            if text
                 .trim_start_matches(|c: char| c.is_ascii_digit())
-                .starts_with(['.', ')'])
-    {
+                .starts_with(['.', ')']) =>
+        {
+            Err(fmt::Error)
+        }
+        _ if text.ends_with(' ') => Err(fmt::Error),
+        _ => Ok(Line::Text),
+    }
+}
+
+fn paragraph_line(out: &mut Output, text: &str, prefix: &str) -> fmt::Result {
+    if classify(text)? != Line::Text {
         return Err(fmt::Error);
     }
     out.write_str(prefix)?;
@@ -203,43 +229,202 @@ fn heading(out: &mut Output, text: &str) -> fmt::Result {
     out.write_str(close)
 }
 
-pub(super) fn blocks(out: &mut Output, source: &str, first: Option<usize>) -> fmt::Result {
+struct Lines<'a>(&'a str);
+
+impl<'a> Iterator for Lines<'a> {
+    type Item = &'a str;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.0.is_empty() {
+            return None;
+        }
+        let Some((line, rest)) = self.0.split_once('\n') else {
+            return Some(std::mem::take(&mut self.0));
+        };
+        self.0 = rest;
+        Some(line.strip_suffix('\r').unwrap_or(line))
+    }
+}
+
+impl<'a> Lines<'a> {
+    fn content(&mut self) -> Option<&'a str> {
+        let start = self.0;
+        match self.next() {
+            Some("") => {
+                self.0 = start;
+                None
+            }
+            row => row,
+        }
+    }
+}
+
+fn close_paragraph(out: &mut Output, paragraph: &mut bool) -> fmt::Result {
+    if std::mem::take(paragraph) {
+        out.write_str("</p>\n")?;
+    }
+    Ok(())
+}
+
+fn quote(out: &mut Output, first: &str, lines: &mut Lines<'_>) -> fmt::Result {
+    paragraph_line(out, first, "<blockquote>\n<p>")?;
+    let mut paragraph = true;
+    while let Some(row) = lines.content() {
+        if matches!(row, ">" | "> ") {
+            close_paragraph(out, &mut paragraph)?;
+        } else {
+            let text = row.strip_prefix("> ").ok_or(fmt::Error)?;
+            paragraph_line(out, text, if paragraph { "\n" } else { "<p>" })?;
+            paragraph = true;
+        }
+    }
+    close_paragraph(out, &mut paragraph)?;
+    out.write_str("</blockquote>\n")
+}
+
+fn fenced(out: &mut Output, first: &str, lines: &mut Lines<'_>) -> fmt::Result {
+    let marker = char::from(first.as_bytes()[0]);
+    let tail = first.trim_start_matches(marker);
+    let fence = &first[..first.len() - tail.len()];
+    let language = tail.trim_matches(' ');
+    if language.is_empty() {
+        out.write_str("<pre><code>")?;
+    } else {
+        if !language
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'+' | b'.' | b'#'))
+        {
+            return Err(fmt::Error);
+        }
+        out.write_str("<pre><code class=\"language-")?;
+        out.write_str(language)?;
+        out.write_str("\">")?;
+    }
+    for row in lines {
+        if row.contains(['\r', '\0']) {
+            return Err(fmt::Error);
+        }
+        let text = row.trim_start_matches(' ');
+        if row.len() - text.len() <= 3
+            && let Some(rest) = text.strip_prefix(fence)
+            && rest.trim_start_matches(marker).bytes().all(|b| b == b' ')
+        {
+            return out.write_str("</code></pre>\n");
+        }
+        escape_html_body_text(FmtWriter(&mut *out), row)?;
+        out.write_str("\n")?;
+    }
+    Err(fmt::Error)
+}
+
+fn tight_list(out: &mut Output, first: &str, lines: &mut Lines<'_>) -> fmt::Result {
+    paragraph_line(out, first, "<ul>\n<li>")?;
+    while let Some(row) = lines.content() {
+        if let Some(item) = row.strip_prefix("- ") {
+            paragraph_line(out, item, "</li>\n<li>")?;
+        } else {
+            let text = row.strip_prefix("  ").ok_or(fmt::Error)?;
+            paragraph_line(out, text, "\n")?;
+        }
+    }
+    out.write_str("</li>\n</ul>\n")
+}
+
+#[derive(Debug)]
+pub(super) struct Fallback<'a> {
+    source: &'a str,
+    first: Option<usize>,
+    point: Checkpoint,
+}
+
+impl Fallback<'_> {
+    pub(super) fn render(self, out: &mut Output) -> Result<(), Error> {
+        out.rewind(self.point);
+        render_document(out, self.source, self.first)
+    }
+}
+
+pub(super) fn blocks<'a>(
+    out: &mut Output,
+    source: &'a str,
+    first: Option<usize>,
+) -> Result<(), Fallback<'a>> {
+    let mut fallback = Fallback {
+        source,
+        first,
+        point: out.checkpoint(),
+    };
+    let mut saved = None;
+    if write_blocks(out, source, first, &mut saved).is_ok() {
+        return Ok(());
+    }
+    if let Some((tail, point)) = saved
+        && point.bytes > fallback.point.bytes
+    {
+        let cut = source.len() - tail.len();
+        let valid = if first.is_some_and(|pos| pos < cut) {
+            memchr::memchr2(b'<', b'[', tail.as_bytes()).is_none()
+        } else {
+            let same = first.is_none()
+                && ReferenceBudget::new(source.len()).0 == ReferenceBudget::new(tail.len()).0;
+            same || !tail.contains("]:")
+        };
+        if valid {
+            fallback.source = tail;
+            fallback.first = first.and_then(|pos| pos.checked_sub(cut));
+            fallback.point = point;
+        }
+    }
+    Err(fallback)
+}
+
+fn write_blocks<'a>(
+    out: &mut Output,
+    source: &'a str,
+    first: Option<usize>,
+    saved: &mut Option<(&'a str, Checkpoint)>,
+) -> fmt::Result {
     if let Some(at) = first {
         element(&source[at..]).ok_or(fmt::Error)?;
     }
     let mut paragraph = false;
     let mut after_list = false;
-    let mut lines = source.lines();
-    while let Some(text) = lines.next() {
-        if text.is_empty() || text.starts_with('#') {
-            if paragraph {
-                out.write_str("</p>\n")?;
-                paragraph = false;
+    let mut lines = Lines(source);
+    loop {
+        let rest = lines.0;
+        let Some(text) = lines.next() else { break };
+        match classify(text)? {
+            Line::Blank => {
+                close_paragraph(out, &mut paragraph)?;
+                if !after_list {
+                    *saved = Some((rest, out.checkpoint()));
+                }
             }
-            if !text.is_empty() {
+            Line::Heading => {
+                close_paragraph(out, &mut paragraph)?;
                 heading(out, text)?;
                 after_list = false;
             }
-        } else if text.starts_with("- ") {
-            if paragraph || after_list {
-                return Err(fmt::Error);
+            Line::Text => {
+                out.write_str(if paragraph { "\n" } else { "<p>" })?;
+                inline(out, text)?;
+                paragraph = true;
+                after_list = false;
             }
-            out.write_str("<ul>\n")?;
-            for row in std::iter::once(text).chain(lines.by_ref().take_while(|s| !s.is_empty())) {
-                let item = row.strip_prefix("- ").ok_or(fmt::Error)?;
-                paragraph_line(out, item, "<li>")?;
-                out.write_str("</li>\n")?;
+            Line::Item if !paragraph && !after_list => {
+                tight_list(out, &text[2..], &mut lines)?;
+                after_list = true;
             }
-            out.write_str("</ul>\n")?;
-            after_list = true;
-        } else {
-            after_list = false;
-            paragraph_line(out, text, if paragraph { "\n" } else { "<p>" })?;
-            paragraph = true;
+            Line::Quote if !paragraph => {
+                quote(out, &text[2..], &mut lines)?;
+                after_list = false;
+            }
+            Line::Fence if !paragraph => {
+                fenced(out, text, &mut lines)?;
+                after_list = false;
+            }
+            _ => return Err(fmt::Error),
         }
     }
-    if paragraph {
-        out.write_str("</p>\n")?;
-    }
-    Ok(())
+    close_paragraph(out, &mut paragraph)
 }

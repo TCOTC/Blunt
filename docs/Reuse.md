@@ -24,8 +24,8 @@
 
 以下为针对 pulldown-cmark 0.13.6、表格和删除线选项的源码推导。依赖包所载提交为 `014b61d38d235f382935bb676bab872b7680afa2`。前提是[直写入口](../experiments/convert/src/simple.rs)已经完成的内容与通用路径逐字节等价，包含地址验证和预算。新增直写语法时需要重新核对此前提及下列各项。对所有 UTF-8 输入的完整实现等价仍需独立验证。
 
-- 只在顶层普通段落或严格 ATX 标题已经闭合且其后有完整空行时保留检查点。后缀从最后一个空行的起点开始，保留 LF 或整个 CRLF。进入新非空行之前尚无打开的段落，也不处于列表待续状态。空输出不值得复用。列表结束后出现明确的顶层段落或标题才重新取得候选资格。[块解析](https://github.com/pulldown-cmark/pulldown-cmark/blob/014b61d38d235f382935bb676bab872b7680afa2/pulldown-cmark/src/firstpass.rs)中的 `parse_paragraph`、`finish_list`、`continue_list` 决定这一差别。保留空行还使真正正文行的上一字符和非零位置保持一致。
-- 保留区只能包含已消歧的内容。当前简化链接和图片必须带行内目标，代码跨度内的方括号属于字面量。已经配平的简单行内元素内部不含嵌套标记，受限前缀不能留下待重放遮罩、引用读取或定义。输出以 LF 结束，标签、代码与地址恢复过程均已结束，符合[上游 HTML 写入器](https://github.com/pulldown-cmark/pulldown-cmark/blob/014b61d38d235f382935bb676bab872b7680afa2/pulldown-cmark/src/html.rs)的初始换行状态。
+- 顶层段落、严格 ATX 标题、独立引用块或围栏代码已闭合且其后有完整空行时，保留检查点。后缀从最后一个空行的起点开始，保留 LF 或整个 CRLF。进入新非空行之前尚无打开的段落，也不处于列表待续状态。空输出不值得复用。列表后须先完成一个能确定边界的其他顶层块，才能保留更新的检查点。[块解析](https://github.com/pulldown-cmark/pulldown-cmark/blob/014b61d38d235f382935bb676bab872b7680afa2/pulldown-cmark/src/firstpass.rs)中的 `parse_paragraph`、`finish_list`、`continue_list` 决定这一差别。保留空行还使真正正文行的上一字符和非零位置保持一致。
+- 保留区只能包含已消歧的内容。当前简化链接和图片必须带行内目标，代码跨度内的方括号属于字面量。围栏体内的左尖括号、定义形状和空行均归代码所有，引用内的空标记行只关闭当前引用段。真正的空行由外层读入，才能作为可恢复的起点。已经配平的简单行内元素内部不含嵌套标记，受限前缀不能留下待重放遮罩、引用读取或定义。输出以 LF 结束，标签、代码与地址恢复过程均已结束，符合[上游 HTML 写入器](https://github.com/pulldown-cmark/pulldown-cmark/blob/014b61d38d235f382935bb676bab872b7680afa2/pulldown-cmark/src/html.rs)的初始换行状态。
 - `Output` 按完整原文总长度初始化。失败时同时恢复 HTML 字节数和剩余额度，保留同一个缓冲区。IPv6 主机有临时补额和原地恢复，任意中间写入点不能替代稳定检查点。跨版本追加改变总长度时，须从新总额和已确认消耗重新计算余额。
 - [上游引用解析](https://github.com/pulldown-cmark/pulldown-cmark/blob/014b61d38d235f382935bb676bab872b7680afa2/pulldown-cmark/src/parse.rs)与 Blunt 的 `ReferenceBudget` 分别按各自输入长度初始化。后缀不含原始字节对 `]:` 时，`parse_refdef_total` 得不到定义。当前换行准备、正文遮蔽、反引号保护和方括号字符引用不会生成这对新字节。占位定义只在真实引用的恢复流程中使用。因此较短后缀的引用额度差异不可见。命中 `]:` 仅说明需进一步判断，代码文字也可能含该字节对。
 - 整篇不含 `<` 时，原文由 `Parser` 直接处理。若全文与后缀的引用初始额度相等，且前缀无定义、无引用消耗，则允许后缀定义，也可以略去 `]:` 搜索。比较共用的额度函数即可。带 `<` 时可能产生不同长度的投影和占位输入，只看原始长度无法证明各轮额度相同。

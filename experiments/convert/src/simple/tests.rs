@@ -28,15 +28,26 @@ fn forward_coverage() {
     let root = PathBuf::from(env::var_os("BLUNT_CORPUS").expect("缺少 BLUNT_CORPUS"));
     let project = Path::new(option_env!("CARGO_MANIFEST_DIR").unwrap_or("."));
     let manifest = fs::read_to_string(project.join("research/documents.tsv")).unwrap();
-    let mut totals = BTreeMap::<_, (usize, usize, usize)>::new();
-    println!("\nid,forward,source_bytes,discarded_html_bytes,unguarded_html_bytes");
+    #[derive(Default)]
+    struct Totals {
+        docs: usize,
+        bytes: usize,
+        discarded: usize,
+        retained_source: usize,
+        retained_html: usize,
+    }
+    let mut totals = BTreeMap::<_, Totals>::new();
+    println!(
+        "\nid,forward,source_bytes,discarded_html_bytes,unguarded_html_bytes,retained_source_bytes,retained_html_bytes"
+    );
     for line in manifest.lines().skip(1) {
         let id = line.split_once('\t').unwrap().0;
         let source = fs::read_to_string(root.join("inputs").join(format!("{id}.md"))).unwrap();
         let first = source.find('<');
         let mut trial = Output::new(source.len());
         let mut bypass = Output::new(source.len());
-        let direct = blocks(&mut trial, &source, first).is_ok();
+        let attempt = blocks(&mut trial, &source, first);
+        let direct = attempt.is_ok();
         let mut normal = Output::new(source.len());
         let expected = render_document(&mut normal, &source, first);
         assert_eq!(
@@ -62,21 +73,96 @@ fn forward_coverage() {
         } else {
             "body"
         };
-        let discarded = if direct { 0 } else { trial.html.len() };
+        let (discarded, retained_source, retained_html) = if let Err(fallback) = attempt {
+            let saved = fallback.point.bytes;
+            let cut = source.len() - fallback.source.len();
+            let discarded = trial.html.len() - saved;
+            assert_eq!(fallback.render(&mut trial), expected, "{id}");
+            if expected.is_ok() {
+                assert_eq!(trial.html, normal.html, "{id}");
+                assert_eq!(trial.budget, normal.budget, "{id}");
+            }
+            (discarded, cut, saved)
+        } else {
+            (0, 0, 0)
+        };
         println!(
-            "{id},{route},{},{discarded},{}",
+            "{id},{route},{},{discarded},{},{retained_source},{retained_html}",
             source.len(),
             bypass.html.len()
         );
-        let (docs, bytes, wasted) = totals.entry(route).or_default();
-        *docs += 1;
-        *bytes += source.len();
-        *wasted += discarded;
+        let total = totals.entry(route).or_default();
+        total.docs += 1;
+        total.bytes += source.len();
+        total.discarded += discarded;
+        total.retained_source += retained_source;
+        total.retained_html += retained_html;
     }
     assert!(!totals.is_empty());
-    for (route, (docs, bytes, wasted)) in totals {
-        println!("{route} documents={docs} source_bytes={bytes} discarded_html_bytes={wasted}");
+    for (route, total) in totals {
+        println!(
+            "{route} documents={} source_bytes={} discarded_html_bytes={} retained_source_bytes={} retained_html_bytes={}",
+            total.docs, total.bytes, total.discarded, total.retained_source, total.retained_html
+        );
     }
+}
+
+fn resume_at(source: &str, cut: usize) -> Result<(), Error> {
+    let first = source.find('<');
+    let mut trial = Output::new(source.len());
+    let fallback = blocks(&mut trial, source, first).unwrap_err();
+    assert_eq!(fallback.source, &source[cut..]);
+    assert_eq!(fallback.first, fallback.source.find('<'));
+    let actual = fallback.render(&mut trial);
+    let mut full = Output::new(source.len());
+    let expected = render_document(&mut full, source, first);
+    assert_eq!(actual, expected);
+    if actual.is_ok() {
+        assert_eq!(trial.html, full.html);
+        assert_eq!(trial.budget, full.budget);
+    }
+    assert_eq!(to_html(source), expected.map(|()| full.html));
+    actual
+}
+
+#[test]
+fn complete_blank_lines_preserve_closed_blocks() {
+    for (source, cut) in [
+        ("A\n\r\n_x_", 2),
+        ("A\r\n\n_x_", 3),
+        ("A\r\n\r\n_x_", 3),
+        ("A\r_x_", 0),
+        ("A\n---", 0),
+        ("## A\n\n## B\n_only_", 5),
+        ("- a\n\n\n- b", 0),
+        ("- a\n\n  b", 0),
+        ("A\n\n- a\n\n- b", 2),
+        ("> a\n\n_x_", 4),
+        ("> a\n\n---", 4),
+        ("- a\n\n_x_", 0),
+        ("- a\n\n> x\n\n_x_", 9),
+        ("~~~\nx\n~~~\n\n_x_", 10),
+        ("~~~\n~~~\t\n[x]: /u\n~~~\n\n[x]", 21),
+        ("A\n\n[[x]](z:z)\n\n[x]: /ok", 2),
+        ("A\n\n<u>x</u> [x]\n\n[x]: /ok", 0),
+        ("A\n\n<u>x</u> [a<u>]</u>]", 2),
+        ("a<u>b</u>\n\n_x_ ]:", 10),
+        ("a<u>b</u>\n\n_x_ [r](/)", 0),
+    ] {
+        resume_at(source, cut).unwrap();
+    }
+}
+
+#[test]
+fn definition_budget_preserves_the_first_error() {
+    let title = "t".repeat(49_998);
+    let tail = format!("\n[h] [h] [z]\n\n[h]: /h \"{title}\"\n[z]: z:z");
+    let cut = 100_000 - tail.len();
+    let prefix = "p".repeat(cut - 1);
+    let equal = format!("{prefix}\n{tail}");
+    assert_eq!(resume_at(&equal, cut), Err(Error::Expansion));
+    let longer = format!("p{equal}");
+    assert_eq!(resume_at(&longer, 0), Err(Error::Destination));
 }
 
 #[test]
@@ -280,6 +366,11 @@ fn tight_rows_and_border_cases() {
         "- a\n\n  - b",
         "- a\n\n  b",
         "- a\nb",
+        "- a\n  b\n\n- c",
+        "- a\n  - b",
+        "- a\n   b",
+        "- a\n\tb",
+        "- a\n  `x\n  y`",
         "- a\n# 标题",
         "a\n- b",
         "-   a",
@@ -302,6 +393,58 @@ fn tight_rows_and_border_cases() {
         "- `unclosed\n- end`",
     ] {
         assert!(!compare(md), "{md:?}");
+    }
+}
+
+#[test]
+fn quote_paragraphs_and_list_continuations() {
+    for (source, html) in [
+        (
+            "> 甲\n>\n> 乙\n\n```\nx\n```",
+            "<blockquote>\n<p>甲</p>\n<p>乙</p>\n</blockquote>\n<pre><code>x\n</code></pre>\n",
+        ),
+        (
+            "- [a](/) `strict`\n  enabled;\n- b",
+            "<ul>\n<li><a href=\"/\">a</a> <code>strict</code>\nenabled;</li>\n<li>b</li>\n</ul>\n",
+        ),
+    ] {
+        assert!(compare(source), "{source:?}");
+        assert_eq!(to_html(source).as_deref(), Ok(html));
+    }
+    for source in [
+        "- a\n  *b*\n\n> c\n> d\n\n- e",
+        "> 甲\r\n> \r\n>\r\n> 乙\r\n\r\n~~~js\r\na & b\r\n  ~~~~ \r\n- 字",
+        "```rust\nx\n```",
+    ] {
+        assert!(compare(source), "{source:?}");
+    }
+    for source in [
+        "> a\nb",
+        "> a\n> ===",
+        "> a\n> - b",
+        "> `a|b`\n> -|-",
+        "> a\n> `x\n> y`",
+        "- a\n\n  > b\n\n- c",
+        "~~~rust extra\nx\n~~~",
+        "~~~\nx",
+    ] {
+        assert!(!compare(source), "{source:?}");
+    }
+}
+
+#[test]
+fn container_boundaries_control_destination_checks() {
+    for row in ["~~", "~~~\t", "    ~~~", "~~~x", "```"] {
+        let md = format!("~~~\n{row}\n[x](z:z)\n~~~");
+        assert!(compare(&md), "{md:?}");
+    }
+    for md in [
+        "~~~\n   ~~~~ \n[x](z:z)",
+        "> a\n>\n> [x]: z:z\n\n[x]",
+        "- a\n  b\n\n  [x]: z:z\n\n[x]",
+    ] {
+        assert!(!compare(md), "{md:?}");
+        assert_eq!(to_html(md), Err(Error::Destination), "{md:?}");
     }
 }
 
@@ -428,7 +571,6 @@ fn ambiguous_code_runs_fall_back() {
         "例 ``<u>x</u>``",
         "<kbd>``x``</kbd>",
         "<u>``</u> 和 <u>``</u>",
-        "```rust\nx\n```",
         "- ```\n  x\n  ```",
         "前 `a\n例 ``x`y`` 末`",
         "前 ``a\n例 `x` 末``",
