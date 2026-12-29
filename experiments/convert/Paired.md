@@ -21,6 +21,18 @@ python -B "$lab/pairs.py" run $run --core $core --wait 90
 
 指定 `--corpus` 时，`run --cases 006 033 062 real_forward` 可单独计量对应编号的 Markdown 文档和按文件名排序的整个集合。单篇和整组共用冻结文件。省略 `--cases` 时只运行顶层样本。
 
+## 核对源码
+
+[来源核对](research/source_identity.py)先重算采样记录，再核对两份源码、配对驱动、测量程序源码、主机计数模块和锁文件。`--source` 与 `--before` 可传本地提交哈希或 `src` 路径，`--driver` 可传提交哈希或仓库根目录。关闭直接写出的对照由候选派生，省略 `--before`。新构建尚未采样时可显式使用 `--build-only`。另传 `--inputs` 指向准备后的 `inputs` 目录才核对完整语料树。来源检查仅处理原始输入和构建材料，工具链与生成程序的身份另见 `build.json`。
+
+```powershell
+$lab = 'experiments/convert/research'
+python -B "$lab/source_identity.py" "$lab/results/blocks" --before 1f04f20 --source a4af507 --driver 66a9c00 --replay-eol
+python -B "$lab/source_identity.py" "$lab/results/breaks" --before e1d91de --source 4cac2cc --driver 4cac2cc --replay-eol
+```
+
+默认逐文件按原字节核对，Git 对象与 Windows 工作区可能换行不同。`--replay-eol` 在内存中对源码与驱动分别尝试 LF、CRLF 和仅末行 CRLF，列出命中形式，仅接受完整摘要相同的重建结果。语料始终按原字节检查。上述两组按此方法复核通过。用 `--before a4af507 --source e1d91de --driver e1d91de --replay-eol` 核对 `guard` 仍会报告独立测试文件差异并返回失败，下文列明原因。两次交换构建位置的结果另用 `mirror.py` 复核。
+
 ## 比较方法
 
 [配对程序](research/paired.rs)在计时外先比对每篇完整输出。分配阶段还把候选 HTML 导入与强制建树的结果比对。拒绝行为由[真实文档](Documents.md)、[单元测试](tests)和规范样例独立核验。调用前准备原文，计入转换、写出和释放结果的成本。一组真实文档的单次调用按文件名排序处理整个集合，独立转换各篇。
