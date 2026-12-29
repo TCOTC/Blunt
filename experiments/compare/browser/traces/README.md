@@ -10,6 +10,8 @@ node experiments/compare/browser/traces/emit.mjs --verify
 
 在模式参数前加正整数可指定隔开编辑位置与受影响内容的段落数。`--verify` 可追加一个新目录路径。`--pairs 新目录` 只导出文件对，`--wasm` 只核对 Wasm 轨迹。省略模式时，标准输出为包含操作、分片位置和预期的 JSON。
 
+在 [`09418f3` 对应的构建](../../results/source.json)上，`emit.mjs --verify` 和 `emit.mjs 256 --verify` 分别以 64 和 256 段间隔重放。每次 29 帧，原生程序、Node 中的 Wasm 字符串和字节入口均与手写的全文 HTML 逐字节一致。另通过 Wasm 接口的错误与结果持有检查。这些结果只覆盖每帧全文转换。
+
 ## 前台浏览器
 
 上述 Wasm 核验使用 Node。要对照浏览器内其他引擎，另运行 `node experiments/compare/browser/serve.mjs --traces`，在前台点击核对全部。保存 `/build.json` 和页面核验报告 `verify.json` 到独立目录，运行 `python -B experiments/compare/browser/trace_audit.py 目录`。指定距离时在 `--traces` 后追加正整数，在复核时用 `--distance` 指定相同值。逐帧输出存在差异时保留整份表并返回非零状态。此入口只核对每一帧的完整输出。

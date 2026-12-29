@@ -2,6 +2,7 @@ import csv
 import json
 import sys
 import unittest
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -15,6 +16,7 @@ with patch.dict(sys.modules, machine=SimpleNamespace()):
     import compare_builds
     import contrast
     import paired_docs
+    import provenance
     import real
 
 
@@ -51,6 +53,13 @@ class ContrastTests(unittest.TestCase):
     def test_release_cohorts(self):
         root = Path(__file__).parent / "results"
         optimized, documents = root / "optimized", root / "documents"
+        record = provenance.load(root / "source.json")
+        checksum = record.pop("checksum")
+        self.assertEqual(checksum, digest(provenance.stamp(record)))
+        finished = datetime.fromisoformat(record["finished_at"])
+        for folder in (optimized, documents):
+            provenance.check_run(folder, record["artifacts"], finished)
+
         change = compare_builds.compare(root / "html", optimized)
         self.assertEqual(change, json.loads((root / "change.json").read_text(encoding="utf-8")))
         self.assertIn(RUST.name, change["changed_files"])
