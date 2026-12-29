@@ -4,7 +4,7 @@ mod note;
 use anyhow::{Context, Result, ensure};
 use note::{Rendered, reopen, replay};
 use ortok_notes::{
-    block::Kind,
+    block::{Kind, WebAddress},
     document::{Document, Position, Selection, transfer::Slice},
 };
 use std::process::Command;
@@ -391,6 +391,44 @@ fn wide_list(f: &[Frame], distance: usize) -> Result<()> {
     Ok(())
 }
 
+fn reference_shadow(frames: &[Frame]) -> Result<()> {
+    let [initial, promoted, restored] = frames else {
+        anyhow::bail!("missing reference trace")
+    };
+    assert_eq!(initial.body, restored.body);
+    assert_ne!(initial.body, promoted.body);
+    let mut doc = fixture(initial)?;
+    let p = &doc.rows()[1];
+    assert_eq!(p.text, "甲、乙");
+    assert_eq!(p.spans.len(), 2);
+    let first = WebAddress::parse("https://example.org/a").context("first address")?;
+    let other = WebAddress::parse("https://example.org/b").context("other address")?;
+    let backup = WebAddress::parse("https://example.org/c").context("backup address")?;
+    assert!(p.spans[0].code);
+    assert_eq!(p.spans[0].range, 0.."甲".len());
+    assert_eq!(p.spans[0].href.as_ref(), Some(&first));
+    assert_eq!(p.spans[1].href.as_ref(), Some(&other));
+    doc.selection = Selection {
+        anchor: Position {
+            row: 1,
+            byte: "甲".len(),
+        },
+        head: Position { row: 1, byte: 0 },
+    };
+    assert_eq!(doc.web_link(), Some(&first));
+    let old = reopen(&doc)?;
+    doc.set_web_link(Some(&backup))?;
+    assert_eq!(doc.changed(), 1..2);
+    assert_eq!(doc.rows()[1].id, old.rows()[1].id);
+    assert_eq!(doc.rows()[1].text, old.rows()[1].text);
+    assert_eq!(doc.rows()[1].spans[1], old.rows()[1].spans[1]);
+    assert_eq!(doc.web_link(), Some(&backup));
+    let updated = verify(&doc, promoted)?;
+    replay(&mut doc, false, &old, old.selection)?;
+    verify(&doc, restored)?;
+    replay(&mut doc, true, &updated, updated.selection)
+}
+
 #[test]
 #[ignore = "requires Node to replay the browser fixtures"]
 fn browser_traces_in_native_model() -> Result<()> {
@@ -423,5 +461,11 @@ fn browser_traces_in_native_model() -> Result<()> {
         "wide-list-tail",
         "initial blank next-item remove-blank undo-remove-blank",
     )?;
-    wide_list(&list, distance)
+    wide_list(&list, distance)?;
+    let links = trace(
+        &rows,
+        "ascii-reference-shadow",
+        "initial promote-backup undo-promote-backup",
+    )?;
+    reference_shadow(&links)
 }

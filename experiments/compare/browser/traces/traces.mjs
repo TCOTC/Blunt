@@ -129,5 +129,11 @@ export function traces(distance = 64) {
   g.edit('remove-blank', '\r\n\r\n*   丙', '\r\n*   丙', tight + '<li>丙</li>\n</ul>\n')
   g.undo()
 
+  const route = id => p(`<a href="https://example.org/${id}"><code>甲</code></a>、<a href="https://example.org/b">乙</a>`)
+  const h = start('ascii-reference-shadow',
+    '[`甲`][Id]、[乙][b]\n\n[id]: https://example.org/a\n[B]: https://example.org/b\n[ID]: https://example.org/c\n', route('a'))
+  h.edit('promote-backup', 'id', 'go', route('c'))
+  h.undo()
+
   return { distance, cases, sameEnd: ['stream-definition', 'committed-definition'] }
 }

@@ -15,6 +15,12 @@ node experiments/compare/browser/traces/emit.mjs --verify
 
 复核旧版报告时，使用该次采集对应检出中的 `trace_audit.py` 和轨迹生成器。上述历史记录对应 `09418f3` 的轨迹。新增轨迹追加到原列表之后，整组核验仍要求每一帧均有记录。
 
+## 自然定稿
+
+另按[预览构建说明](../../../web/README.md)准备同一次检出的 Web Wasm。在仓库根目录运行 `node --test experiments/compare/browser/traces/finalization.test.mjs`。该检查只用 Node 与两套现成 Wasm 产物，独立于 `--verify` 和前台浏览器。
+
+[定稿检查](finalization.test.mjs)在 `stream-definition` 每个步骤分别自然结束。首段用实际单处加粗预览，后段用[引用修订](../../../web/Revisions.md)。接收时暂存未闭合标记，引用先显示字面，`/do` 仅在此处结束时生效。继续接收则确认带标题的 `/doc`。最终对照分段结果、原始分片合并后 Blunt 全文转换的字节及手写预期。另核对预览正常结束而全文拒绝链接的输入。段落和定义边界由固定样本给定，动画另按[预览验收](../../../web/Preview.md)核对。
+
 ## 前台浏览器
 
 上述 Wasm 核验使用 Node。要对照浏览器内其他引擎，另运行 `node experiments/compare/browser/serve.mjs --traces`，在前台点击核对全部。保存 `/build.json` 和页面核验报告 `verify.json` 到独立目录，运行 `python -B experiments/compare/browser/trace_audit.py 目录`。指定距离时在 `--traces` 后追加正整数，在复核时用 `--distance` 指定相同值。逐帧输出存在差异时保留整份表并返回非零状态。此入口只核对每一帧的完整输出。
@@ -28,5 +34,6 @@ node experiments/compare/browser/traces/emit.mjs --verify
 - 未闭合标记、尚未写完的定义、同名定义替换与撤销、围栏变化及行内遮罩用于检查旧内容是否需要更新。等长目标替换仍会改变前文链接，修改未生效的定义则应保留原输出。
 - `break-context` 从未写完的 `<br` 追加到完整换行和加粗正文，再在前面插入围栏，依次检查代码里的字面标签、围栏后的换行和两次撤销。
 - `wide-list-tail` 用星号后三个空格及对齐续行。间隔参数控制中间同级项的数量。仅在末尾出现空行时原列表仍紧，追加同级项后整份列表都变松。删除空行再撤销，检查每一项的段落标签和列表前的正文。
+- `ascii-reference-shadow` 用大小写不同的 ASCII 键交叉引用行内代码与普通文字。改动首条定义须让备用定义生效，撤销后恢复原链接。
 - 转换器每帧接收完整文本。分片重组和光标计算由重放器完成，`preview` 是场景标记。此对照能给增量实现提供每步定稿的正确性基准。实际分片消费、预览时机、局部失效范围、输入法交互、选区与撤销栈仍需在相应实现中验证。
 - 本命令只核对内容。增量加速、内存复用、浏览器渲染和 Ortok 可见延迟需要独立测量。
