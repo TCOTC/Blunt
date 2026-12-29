@@ -19,11 +19,11 @@ python -B "$lab/pairs.py" run $run --core $core --wait 90
 
 [驱动](research/pairs.py)用 Cargo 构建锁定依赖，再用相同 Rust 编译器与发布优化参数编译两份源码。保留输入、源码、驱动、工具版本和程序摘要。`run --memory-only` 可先核对输出与分配。用 `--cases` 选择指定文件的主名，续测沿用第一次选定的集合和配对次数。变更选择时另建目录。
 
-指定 `--corpus` 时，`run --cases 006 033 062 real_forward` 可单独计量对应编号的 Markdown 文档和按文件名排序的整个集合。单篇和整组共用冻结文件。省略 `--cases` 时只运行顶层样本。
+在 `prepare` 指定 `--corpus` 后，`run` 加 `--cases 006 033 062 real_forward` 可单独计量对应编号的 Markdown 文档和按文件名排序的整个集合。单篇和整组共用冻结文件。省略 `--cases` 时只运行顶层样本。续测显式传回相同的 `--core`、`--pairs` 和样本选择。更换计划时从新目录重新准备。
 
 ## 核对源码
 
-[来源核对](research/source_identity.py)先重算采样记录，再核对两份源码、配对驱动、测量程序源码、主机计数模块和锁文件。`--source` 与 `--before` 可传本地提交哈希或 `src` 路径，`--driver` 可传提交哈希或仓库根目录。关闭直接写出的对照由候选派生，省略 `--before`。新构建尚未采样时可显式使用 `--build-only`。另传 `--inputs` 指向准备后的 `inputs` 目录才核对完整语料树。来源检查仅处理原始输入和构建材料，工具链与生成程序的身份另见 `build.json`。
+[来源核对](research/source_identity.py)先重算采样记录，再核对两份源码、配对驱动、测量程序源码、主机计数模块和锁文件。`--source` 与 `--before` 可传本地提交哈希或 `src` 路径，`--driver` 可传提交哈希或仓库根目录，检查 `pairs.py`、`paired.rs`、`machine.py` 和 `Cargo.lock`。关闭直接写出的对照由候选派生，省略 `--before`。新构建尚未采样时可显式使用 `--build-only`。语料生成器可独立变化，另传 `--inputs` 指向准备后的 `inputs` 目录核对完整语料树。工具链与生成程序的身份另见 `build.json`。
 
 ```powershell
 $lab = 'experiments/convert/research'
@@ -31,7 +31,7 @@ python -B "$lab/source_identity.py" "$lab/results/blocks" --before 1f04f20 --sou
 python -B "$lab/source_identity.py" "$lab/results/breaks" --before e1d91de --source 4cac2cc --driver 4cac2cc --replay-eol
 ```
 
-默认逐文件按原字节核对，Git 对象与 Windows 工作区可能换行不同。`--replay-eol` 在内存中对源码与驱动分别尝试 LF、CRLF 和仅末行 CRLF，列出命中形式，仅接受完整摘要相同的重建结果。语料始终按原字节检查。上述两组按此方法复核通过。用 `--before a4af507 --source e1d91de --driver e1d91de --replay-eol` 核对 `guard` 仍会报告独立测试文件差异并返回失败，下文列明原因。两次交换构建位置的结果另用 `mirror.py` 复核。
+默认逐文件按原字节核对，Git 对象与 Windows 工作区可能换行不同。`--replay-eol` 在内存中对源码与驱动分别尝试 LF、CRLF 和仅末行 CRLF，列出命中形式，仅接受完整摘要相同的重建结果。上述两组按此方法复核通过。用 `--before a4af507 --source e1d91de --driver e1d91de --replay-eol` 核对 `guard` 仍会报告独立测试文件差异并返回失败，下文列明原因。另以准备时保留的 `inputs` 目录复核 `blocks`、`guard` 与 `breaks`，分别有 223、232 和 248 个输入文件与记录逐字节一致。交换构建位置的结果另用 `mirror.py` 复核。
 
 ## 比较方法
 
@@ -58,7 +58,7 @@ python -B "$lab/source_identity.py" "$lab/results/breaks" --before e1d91de --sou
 
 ## 容器与前缀复用
 
-在同一主机与逻辑核比较 `1f04f20` 和 `a4af507` 的 `experiments/convert/src`。使用本节配套驱动，将两个目录分别传给 `--before` 和 `--source`，再另建目录交换参数。两次均指定 `--corpus`，运行时用 `--cases $cases` 传入[计划](research/results/blocks/plan.json)中的样本，其他选项沿用上文。旧版与新版的区别包括行分类、容器支持和前缀复用，配对只估计这些改动的合计影响。
+在同一主机与逻辑核比较 `1f04f20` 和 `a4af507` 的 `experiments/convert/src`。使用本节配套驱动，将两个目录分别传给 `--before` 和 `--source`，再另建目录交换参数。两次 `prepare` 均指定 `--corpus`，运行时用 `--cases $cases` 和 `--pairs 16` 传入[计划](research/results/blocks/plan.json)中的样本和配对次数。原记录使用逻辑核 10，复测时按本机选择可用的同一逻辑核。旧版与新版的区别包括行分类、容器支持和前缀复用，配对只估计这些改动的合计影响。
 
 ```powershell
 $lab = 'experiments/convert/research'
