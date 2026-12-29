@@ -8,7 +8,7 @@
 
 ## 复现
 
-在本目录运行，使用已配置的 Rust WebAssembly 目标、与 Cargo.lock 匹配的 wasm-bindgen CLI 及 Node.js。浏览器打开终端输出的本机地址，完成后用 Ctrl+C 结束服务。
+在本目录使用 Rust 的 `wasm32-unknown-unknown` 目标、与[锁文件](Cargo.lock)匹配的 `wasm-bindgen-cli 0.2.105` 和 Node.js。下列命令和[本机服务](serve.mjs)按各实验的默认 `target` 目录定位原生程序和 Wasm。浏览器打开终端输出的回环地址，完成后用 Ctrl+C 结束服务。
 
 ```powershell
 cargo build --locked --release

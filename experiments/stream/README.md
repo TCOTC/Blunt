@@ -22,4 +22,6 @@
 
 完成[跨端实验](../web/README.md)的 Wasm 构建后，在本目录运行 `node emphasis.mjs` 复核[流式语义反例](../../docs/Streaming.md)。Lezer 标记范围使用 UTF-16 码元，追加事件使用 UTF-8 字节。
 
+在本目录用 `pnpm check:pairs` 核对原生与 Wasm 配对、增量字节输入和[预览分片](../web/Preview.md)。运行 `pnpm check:references` 前另按[标记对照](Delimiters.md)准备 cmark，按[中日韩分类](Cjk.md)准备插件测试语料。
+
 [原始记录](reads.csv)按样本、UTF-16 长度和追加步长组织。每次追加后比较 Lezer 全量与复用树的节点类型、嵌套和位置。fresh 与 reuse 分别累计按行接口 chunk 和范围接口 read 返回的 UTF-16 单位数。统计包含重复请求，不能据此推算 CPU 时间或实际复制量。样本使用 ASCII，具体生成方式见 [check.ts](check.ts)。
