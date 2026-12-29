@@ -30,6 +30,7 @@ $lab = 'experiments/convert/research'
 python -B "$lab/source_identity.py" "$lab/results/blocks" --before 1f04f20 --source a4af507 --driver 66a9c00 --replay-eol
 python -B "$lab/source_identity.py" "$lab/results/breaks" --before e1d91de --source 4cac2cc --driver 4cac2cc --replay-eol
 python -B "$lab/source_identity.py" "$lab/results/lists" --before 4cac2cc --source 5266c27 --driver e47fb67 --replay-eol
+python -B "$lab/source_identity.py" "$lab/results/references" --before 5266c27 --source f255454 --driver 320e22e --replay-eol
 ```
 
 默认逐文件按原字节核对，Git 对象与 Windows 工作区可能换行不同。`--replay-eol` 在内存中对源码与驱动分别尝试 LF、CRLF 和仅末行 CRLF，列出命中形式，仅接受完整摘要相同的重建结果。上述两组按此方法复核通过。用 `--before a4af507 --source e1d91de --driver e1d91de --replay-eol` 核对 `guard` 仍会报告独立测试文件差异并返回失败，下文列明原因。另以准备时保留的 `inputs` 目录复核 `blocks`、`guard` 与 `breaks`，分别有 223、232 和 248 个输入文件与记录逐字节一致。`lists` 的两种构建顺序均核对了两份源码、驱动和 248 个输入文件。交换构建位置的结果另用 `mirror.py` 复核。
@@ -127,3 +128,13 @@ python -B "$lab/mirror.py" "$lab/results/breaks" "$lab/results/breaks-swapped"
 - `list_star_miss` 仅在松列表末尾再放一行缩进的 `_`，旧行按紧项与松项各写一次后仍须交回通用解析。中位数 1.275 和 1.163，P10 分别为 1.020 和 0.998。累计申请同为 493556 字节，扩容发生得更早，峰值从 370236 升至 389208 字节。即使保留更早的块，也不能消除列表内部的无效工作。
 
 局部消融用同一批列表另试过全列表先找空行、复制旧正文并插入松项外壳，以及让分行器逐行预判空行。完整预读增加短列表的额外检查，复制使属性转义样本同时持有大段旧输出。逐行预判与当前实现覆盖和分配相同，各自对旧版的计时无法辨明差异。采用首行后只查紧邻空行、其余沿用已有分行器的方案。见[写出界及反例](../../docs/ListOutput.md)。
+
+## 集中定义的段落补写
+
+[原位](research/results/references/summary.csv)与[换位](research/results/references-swapped/summary.csv)对照 `5266c27` 与 `f255454`，耗时比均按后者除以前者。使用[同一配对计划](research/results/references/plan.json)的样本顺序与重复次数。四次采样均满足既定限额，主机平均负载为 33.30% 至 44.79%。[分配记录](research/results/references/memory.csv)另测。两种构建顺序均核对了两份源码、驱动和 269 个输入文件。
+
+- `062` 从保留前缀转为完整命中。中位比为 0.650 和 0.699，P90 为 0.753 和 0.738，峰值从 33721 降至 16633 字节。`real_forward` 为 0.989 和 0.952，两次 P10 至 P90 均跨一，峰值仍为 216905 字节。`013` 未能取到完整定义区，额外分配一次 148 字节。
+- `cross_references` 为 0.167 和 0.158，峰值从 598732 降至 47896 字节。`ref_duplicate_first` 与 `ref_duplicate_last` 把被查询的定义分别置于一串重复键之前、之后，定义与空行恰好填满探测窗口。两例中位比均在 0.169 至 0.194 之间，峰值从 683048 降至 27820 字节。
+- 线性查表原型按正文顺序找第一个命中。把 `[k]: /` 放在 584 条同名无关键之后时，1024 次使用需比较 599040 次。局部对照中 `ref_last_256` 为 0.307 和 0.296，`ref_first_256` 为 0.102 和 0.127。改为散列表后，本轮两例都在 0.148 至 0.162 之间。前者是独立试验，未归档，不把两轮差额当作散列的净收益。
+- [临时额度](../../docs/ReferenceWrites.md)使 `ref_cap_4` 恰好完成，耗时比 0.331 和 0.334。少一个普通字符的 `ref_cap_3` 在最后的段落收尾处回退，为 1.295 和 1.276。`ref_amplified` 的伪定义位于围栏内，为 1.124 和 1.089，峰值从 309303 增至 338136 字节。`ref_shadowed` 的较早定义含标题，较晚定义被误当候选，为 1.165 和 1.140。失败试写仍可能提前扩大结果区。
+- `list_dash` 在首轮即完整写出，仍测得 1.091 和 1.068，换位 P10 为 1.015。`cross_links` 也不需要补写，为 0.882 和 0.872。两份程序还改变了链接写出的共用函数和编译布局。单靠语法覆盖或分配相同无法解释这些变化。
