@@ -763,3 +763,129 @@ fn tagged_heading_fixture_keeps_the_whole_prefix_when_the_list_changes() {
         }
     }
 }
+
+fn open_tight_bytes(html: &str) -> usize {
+    html.strip_suffix(END_LIST)
+        .unwrap()
+        .strip_suffix(END_ITEM)
+        .unwrap()
+        .len()
+}
+
+#[test]
+fn a_tight_payload_can_change_at_every_old_byte_offset() {
+    let body = "aaaabbbb".repeat(4);
+    let separate = to_html(&format!("- {body}\n\n+ z")).unwrap();
+    let loose = to_html(&format!("- {body}\n\n- z")).unwrap();
+    let common = separate
+        .bytes()
+        .zip(loose.bytes())
+        .take_while(|(a, b)| a == b)
+        .count();
+    assert_eq!(common, LIST.len() + ITEM.len());
+    let old = common..common + body.len();
+    assert_eq!(&separate[old.clone()], body.as_str());
+    assert!(body.bytes().zip(loose[old].bytes()).all(|(a, b)| a != b));
+}
+
+#[test]
+fn every_interior_blank_can_change_the_first_item() {
+    for blanks in [4, 5, 8, 64] {
+        let original = format!("- a\n{}- b", "\n".repeat(blanks));
+        let loose = to_html(&original).unwrap();
+        let prefix = LIST.len() + ITEM.len();
+        assert_eq!(loose.as_bytes()[prefix], b'\n');
+        let candidates = 1..blanks - 2;
+        assert_eq!(candidates.len(), original.len() - 10);
+        for index in candidates {
+            let mut changed = original.clone();
+            let at = "- a\n".len() + index;
+            changed.replace_range(at..at + 1, "x");
+            let separate = to_html(&changed).unwrap();
+            assert_eq!(&separate[..prefix], &loose[..prefix]);
+            assert_eq!(separate.as_bytes()[prefix], b'a');
+            assert_eq!(separate.matches(LIST).count(), 2);
+            assert!(separate.contains("<p>x</p>"));
+        }
+    }
+}
+
+#[test]
+fn loose_fixture_counts_equal_bytes_at_fixed_offsets() {
+    for marker in ["- ", "*   ", "+    "] {
+        let indent = " ".repeat(marker.len());
+        let items = format!("{marker}站点 *东门*\n{indent}行车时间\n").repeat(512);
+        let tight = to_html(&items).unwrap();
+        let loose = to_html(&format!("{items}\n{marker}末班车\n")).unwrap();
+        let equal = tight
+            .bytes()
+            .zip(loose.bytes())
+            .filter(|(a, b)| a == b)
+            .count();
+        let both = tight.len() + loose.len();
+        assert_eq!((tight.len(), loose.len(), equal), (23_051, 27_687, 1_369));
+        assert_eq!(both - equal, 49_369);
+        assert_eq!((10_000 * equal + both / 2) / both, 270);
+        assert_eq!(open_tight_bytes(&tight), 23_039);
+    }
+}
+
+#[test]
+fn open_list_replay_model_attains_the_write_bounds() {
+    let old = Row {
+        source: "- `&`",
+        html: "<code>&amp;</code>",
+        ..MINUS
+    };
+    let before = to_html(old.source).unwrap();
+    let discarded = open_tight_bytes(&before);
+    let index = Index::new(&[old, GAP, MINUS]);
+    let complete = format!("{}\n\n{}", old.source, MINUS.source);
+    let loose = to_html(&complete).unwrap();
+    assert_eq!(index.html(0..3), loose);
+    let first = index.html(0..1);
+    let open = first
+        .strip_suffix(END_ITEM)
+        .unwrap()
+        .strip_suffix(END_PARAGRAPH)
+        .unwrap();
+    let bare = format!("{}\n\n- ", old.source);
+    let rejected = format!("{bare}_");
+    let until_marker = to_html(&rejected).unwrap().find('_').unwrap();
+    assert_eq!(until_marker, first.len() + ITEM.len() + LOOSE_OPEN.len());
+    assert_eq!(discarded, 6 * bare.len() - 27);
+    assert_eq!(discarded + open.len(), 12 * bare.len() - 50);
+    assert_eq!(discarded + until_marker, 12 * rejected.len() - 43);
+    assert_eq!((complete.len(), loose.len(), discarded), (10, 68, 27));
+    let total = loose.len() + discarded;
+    assert_eq!(total, 12 * complete.len() - 25);
+    assert!(7 * total > 53 * (complete.len() + 2));
+}
+
+#[test]
+fn the_first_gap_changes_trial_cost_even_for_identical_html() {
+    let early = "- a\n\n- b\n- c";
+    let late = "- a\n- b\n\n- c";
+    assert_eq!(early.len(), late.len());
+    assert_eq!(to_html(early).unwrap(), to_html(late).unwrap());
+    for (text, expected) in [(early, 10), (late, 21)] {
+        let (prefix, _) = text.split_once("\n\n").unwrap();
+        assert_eq!(open_tight_bytes(&to_html(prefix).unwrap()), expected);
+    }
+}
+
+#[test]
+fn a_literal_gap_and_matching_marker_are_only_a_prediction() {
+    let loose = to_html("- a\n\n- b").unwrap();
+    for input in ["-  a\n\n- b", "- a\n \n- b", "- a\r\n\n\r\n- b"] {
+        assert_eq!(to_html(input).unwrap(), loose);
+    }
+    assert_eq!(
+        to_html("- a\n\n  b").unwrap(),
+        "<ul>\n<li>\n<p>a</p>\n<p>b</p>\n</li>\n</ul>\n"
+    );
+    assert_eq!(
+        to_html("- a\n\n- - -").unwrap(),
+        "<ul>\n<li>a</li>\n</ul>\n<hr />\n"
+    );
+}
