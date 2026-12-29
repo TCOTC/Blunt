@@ -48,8 +48,20 @@ fn check(source: &str) {
     assert_eq!(last.stage, "first_pass");
     assert_eq!(rows[0].len, 1);
     assert_eq!(last.len, 4_865);
-    assert_eq!(rows[0].capacity, source.len() / 32);
-    let mut capacity = rows[0].capacity;
+    let initial = &rows[0];
+    assert_eq!(initial.capacity, source.len() / 32);
+    assert_eq!(initial.info.count_total, 2);
+    assert_eq!(
+        initial.info.bytes_total,
+        (initial.capacity * initial.node_bytes + source.len() + 8) as u64
+    );
+    if initial.capacity >= last.len {
+        assert_eq!(initial.capacity, last.len);
+        assert_eq!(rows.len(), 2);
+        assert_eq!(last.capacity, initial.capacity);
+        return;
+    }
+    let mut capacity = initial.capacity;
     let mut steps = rows[1..rows.len() - 1].chunks_exact(2);
     for pair in &mut steps {
         let (a, b) = (pair[0], pair[1]);
@@ -78,7 +90,7 @@ fn check(source: &str) {
         }
     }
     assert!(steps.remainder().is_empty());
-    assert!(capacity > rows[0].capacity);
+    assert!(capacity > initial.capacity);
     assert_eq!(last.capacity, capacity);
 }
 
@@ -87,7 +99,16 @@ fn main() {
         "input,stage,len,capacity,node_bytes,spine_bytes,allocations,total,live,peak,final_total,final_peak"
     );
     assert_eq!(blunt_convert::to_html(SOURCE).unwrap(), HTML);
-    for size in [SOURCE.len(), 19_486, 19_487, 19_488, 19_489] {
+    for size in [
+        SOURCE.len(),
+        19_486,
+        19_487,
+        19_488,
+        19_489,
+        26_359,
+        26_360,
+        155_680,
+    ] {
         let source = format!("{SOURCE}{}", "\n".repeat(size - SOURCE.len()));
         check(&source);
     }

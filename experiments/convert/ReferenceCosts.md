@@ -12,6 +12,26 @@
 
 这里的峰值与节点数组的扩容时刻一致。填充空行改变了输入长度、初始结果区和额度，不能用它替代同输入的实现对照。若改动后首遍节点数、初始预留、扩容形式或峰值归属改变，应重新检查推导。
 
+## 累计申请与输入长度
+
+仍只考虑在同一模板末尾补 LF。按[首遍分块和行内候选](https://github.com/pulldown-cmark/pulldown-cmark/blob/014b61d38d235f382935bb676bab872b7680afa2/pulldown-cmark/src/firstpass.rs)，每段有一个段落节点，两处显式引用各有四个括号与两个文本节点，代码跨度有两个反引号候选与一个文本节点，其余三段非空文字各占一个节点。空行终止段落，末尾定义和额外空行都不增加节点，故连占位节点共 L=1+19×256=4865。
+
+沿用[记录](research/reference_trace/growth.csv)中的容量规则和计数器口径，初始容量 C=⌊N/32⌋，数组满时容量翻倍，增长 g 次。只计节点数组截至首遍结束的所有申请，再加[结果区](src/lib.rs)的初始申请，合计 A。由 C·2^g≥L 和 N≥32C 得
+
+```text
+A = 48C·(2^(g+1)−1) + N + 8
+  ≥ L·(96−16/2^g) + 8
+  ≥ 389208
+```
+
+节点数组单独最少需 233520 字节，结果区要容纳 26368 字节。不能把两者相加当成可达的累计申请量。前者只申请一次且恰好装满时要求 C=4865，后者初始容量恰好装满时要求 N=26360，两者对同一 N 不相容。模型取 N=155680、C=L、g=0 时 A 达到上式下界，结果区已足够。这个等号只属于上述两项。计数器还记录其他临时结构及后续申请，整次转换的下界是否可达须另证。原模板不补空行时 N 已固定，不能借改变输入长度降低同输入对照的成本。
+
+已记录的 N 从 19487 增至 19488 时，节点数组累计从 904704 降为 438480 字节，减少 466224。整次累计从 1047561 降为 581340，减少 466221。二者相差三字节。原始记录没有逐项标识结果区的后续扩容，不能仅据此归因。A 是累计申请的子项，不代表峰值或实际访存。[Rust 的 Vec 接口](https://doc.rust-lang.org/std/vec/struct.Vec.html#guarantees)不保证固定增长策略。
+
+首批记录令 F 为 `first_pass` 的 `total`，T 为 `final_total`。在结果区需变大一次时，记录均满足 `F−A=10676` 和 `T−F−2(N+8)=73696`。若其他申请量保持不变、结果区不足时恰好翻倍一次，则预测 `T=A+84372`，仅当 `N<26360` 时再加 `2(N+8)`。
+
+追加验证取 N=26359 和 26360，两者节点容量相同。实测 T 分别为 756033 和 703300，与上述预测一致。[构造检查](tests/reference_summary.rs)的 N=155680 输入在本机也保持相同 HTML。[观察记录](research/reference_trace/growth.csv)确认此时初末容量均为 4865，全程没有节点扩容。初始两次申请合计 389208，整次累计为 473580，符合预测。峰值 454220 出现在首遍之后。此模型依赖当前结果区预留策略、分配器计数口径和特定输入族。
+
 ## 复核
 
 从仓库根目录执行。使用 Python 3.12 以上版本，先备齐[依赖](Cargo.lock)和本地 Git 提交。使用新目录，若 Cargo 注册表缓存路径不同，给准备程序加 `--cache` 指向含 `.crate` 文件的目录。
@@ -27,7 +47,7 @@ cargo run --release --locked --offline -j 1 --manifest-path "$work/convert/Cargo
 
 [准备程序](research/reference_trace.py)从 `--source` 读取 `convert/src`。清单、锁文件、观测代码与语料来自本次检出。按锁文件摘要和源提交核对 pulldown-cmark 0.13.6、allocation-counter 0.8.1 的本地压缩包，仅在新目录的副本中插入观察点。以临时锁文件和路径依赖构建，保留上游原有节点追加操作。
 
-[观察点](research/reference_trace/observe.rs)使用固定长度的线程局部数组，读取同一层 [AllocationInfo](https://docs.rs/allocation-counter/0.8.1/allocation_counter/struct.AllocationInfo.html)。[核验程序](research/reference_trace/reference_trace.rs)在同一构建中分别关闭与启用采集，核对完整 HTML、分配统计及结束净值，在转换后输出 CSV。每对 `before`、`after` 必须只多一次申请，累计量增加新数组大小，净值增加两数组之差，峰值取既有峰值与原净值加新数组大小的较大者。末次扩容须确实提高峰值并达到全程峰值。
+[观察点](research/reference_trace/observe.rs)使用固定长度的线程局部数组，读取同一层 [AllocationInfo](https://docs.rs/allocation-counter/0.8.1/allocation_counter/struct.AllocationInfo.html)。[核验程序](research/reference_trace/reference_trace.rs)在同一构建中分别关闭与启用采集，核对完整 HTML、分配统计及结束净值，在转换后输出 CSV。每对 `before`、`after` 必须只多一次申请，累计量增加新数组大小，净值增加两数组之差，峰值取既有峰值与原净值加新数组大小的较大者。发生节点扩容的样本中，末次扩容须确实提高峰值并达到全程峰值。零扩容样本单独核对初始申请与容量。
 
 ## 真实文档边界
 
