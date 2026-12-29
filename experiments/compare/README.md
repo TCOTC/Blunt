@@ -43,6 +43,7 @@ python -B "$lab/provenance.py" verify "$run/source.json" --local --run $run
 - 每次核验用新目录。构建时按固定提交取得参考源码，离线重放可加 `-Offline` 并沿用原依赖缓存。已有仓库的版本或跟踪文件不符时会停止。[真实文档](real.py)优先使用冻结输入，也可从本地提交按摘要恢复原始换行。完整语料恢复见[真实文档往返](../convert/Documents.md)。
 - `check.py --documents --parse` 使用独立目录核对 HTML 与结构计数，计时和汇总命令沿用该目录。`check.py --scale` 也使用独立目录，核对各档与边界后按整族筛选。`contrast.py $run --growth` 按输入字节变化报告同族相邻档的时间倍率。
 - `bench.py` 可重复执行。负载过高的记录保留并排除，重测从同一用例、同一引擎继续。`--wait` 给单次预检留出等待时间。`--limit` 限制新增采样次数。核对表、引擎构建、运行环境、核心或轮数改变后另建目录。以 `report.py` 成功输出 `timing.csv` 为完整运行的判据。`--partial` 只供排查进度。
+- Windows 系统累计时间在预热或采样阶段停滞时，本次无法计算该阶段的忙碌比例。采集器显示 `deferred` 并保留原位置，待下次执行时重测。只有完整样本进入 `samples.jsonl`。计数倒退时报错。驱动文件也属于构建指纹，更新驱动后用新目录采样。
 - 归档保留 `checks.csv`、`build.json` 和 `samples.jsonl`，`report.py` 可离线再生成汇总。`contrast.py` 按用例给出耗时比和顺序变化，分子是 `anchor`，小于一表示其用时较短。`stable_pair` 要求正反两轮的时间范围分离。`stable_fastest` 还要求两轮及合并后的最快对手相同且唯一。该判据只反映本次重复测量，不代表统计显著性。
 
 ## 测量口径

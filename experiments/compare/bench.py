@@ -91,6 +91,10 @@ def measure(row, inputs):
         singles = [runner.batch(1) for _ in range(SINGLES)]
         last = machine.counter()
         after, cpu_after = machine.process_clock(runner.proc.pid)
+        if not (first[0] <= warmed[0] <= last[0] and first[1] <= warmed[1] <= last[1]):
+            raise RuntimeError("CPU counter moved backwards")
+        if first[1] == warmed[1] or warmed[1] == last[1]:
+            return None
         load = machine.busy(first, last)
         peak = max(machine.busy(first, warmed), machine.busy(warmed, last))
         return {
@@ -218,6 +222,9 @@ def run(args):
                 print("deferred", *key, pre, flush=True)
                 break
             result = measure(row, folder / "inputs")
+            if result is None:
+                print("deferred", *key, "CPU sample too short", flush=True)
+                break
             entry = {
                 "utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "session": session, "checks": checks, "core": args.core, "round": key[0],

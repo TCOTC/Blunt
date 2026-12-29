@@ -44,12 +44,13 @@ def jobs(rows, cases=None):
         return [(i, r["case"], r["engine"]) for i, r in bench.jobs(FOLDER, cases, ENGINES, 2)]
 
 
-def measure(record, html=HTML):
+def measure(record, html=HTML, counters=((0, 1), (0, 2), (1, 3))):
     def start(engine, path):
         data = structures.EXPECTED["plain"].encode() if engine.endswith("-parse") else html
         return nullcontext(SimpleNamespace(html=data, error="", batch=lambda n: 100, proc=SimpleNamespace(pid=1)))
 
-    machine = SimpleNamespace(counter=lambda: 0, busy=lambda *_: 10, process_memory=lambda _: {},
+    readings = iter(counters)
+    machine = SimpleNamespace(counter=lambda: next(readings), busy=lambda *_: 10, process_memory=lambda _: {},
                               process_clock=lambda _: (0, 0))
     with (
         patch.object(Path, "read_bytes", return_value=SOURCE),
@@ -95,7 +96,7 @@ def simulate(peaks, history=(), wait=1, pre=10, limit=None):
     attempts = [
         {"cpu": 20, "max_phase_cpu": peak, "repeat": 1, "batches_ns": [10] * bench.BATCHES,
          "wall_ns": 1000, "process_ns": 990,
-         "single_ns": [10] * bench.SINGLES, "peak_working_set": 1, "private_bytes": 1}
+         "single_ns": [10] * bench.SINGLES, "peak_working_set": 1, "private_bytes": 1} if peak is not None else None
         for peak in peaks
     ]
     with (
@@ -113,6 +114,23 @@ def simulate(peaks, history=(), wait=1, pre=10, limit=None):
 
 
 class SessionTests(unittest.TestCase):
+    def test_empty_cpu_phase(self):
+        self.assertEqual(measure(row())["max_phase_cpu"], 10)
+        for totals in ((1, 1, 2), (1, 2, 2), (1, 1, 1)):
+            with self.subTest(totals=totals):
+                self.assertIsNone(measure(row(), counters=[(0, t) for t in totals]))
+
+    def test_cpu_counter_regression_is_not_deferred(self):
+        for counters in (((0, 2), (0, 1), (0, 1)), ((0, 1), (0, 2), (0, 1)), ((1, 1), (0, 2), (1, 3))):
+            with self.subTest(counters=counters), self.assertRaisesRegex(RuntimeError, "backwards"):
+                measure(row(), counters=counters)
+
+    def test_empty_cpu_phase_preserves_position(self):
+        pending, rows = simulate([20, None])
+        self.assertEqual((pending, len(rows)), (3, 1))
+        pending, resumed = simulate([20, 20, 20], history=rows)
+        self.assertEqual((pending, resumed[0]["engine"], resumed[0]["round"]), (0, "comrak", 0))
+
     def test_retry_preserves_counterbalance(self):
         pending, rows = simulate([20, 56, 20, 20, 20])
         self.assertEqual(pending, 0)
