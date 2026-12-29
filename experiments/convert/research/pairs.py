@@ -7,6 +7,7 @@ import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -14,8 +15,9 @@ from inputs import generate
 
 HERE = Path(__file__).resolve().parent
 CRATE = HERE.parent
-sys.path.insert(0, str(CRATE.parent / "compare"))
-import machine
+if os.name == "nt":
+    sys.path.insert(0, str(CRATE.parent / "compare"))
+    import machine
 
 
 def digest(path):
@@ -216,9 +218,7 @@ def run(args):
         stamp = {"plan": plan_sha, "sha256": digest(temp)}
         memory_meta.write_text(json.dumps(stamp) + "\n", encoding="utf-8")
         temp.replace(memory)
-    if json.loads(memory_meta.read_text(encoding="utf-8")) != {"plan": plan_sha, "sha256": digest(memory)}:
-        raise ValueError("memory report changed")
-    sizes = memory_sizes(memory, plan["cases"])
+    sizes = checked_memory(folder, plan, plan_sha)
     for path in paths:
         files = path.iterdir() if path.is_dir() else (path,)
         if sum(file.stat().st_size for file in files) != sizes[path.stem][0]:
@@ -244,6 +244,14 @@ def run(args):
                 raise SystemExit("no quiet sample, repeat run to resume")
     verify_snapshot(folder, config)
     summarize(folder, plan, accepted, sizes)
+
+
+def checked_memory(folder, plan, plan_sha):
+    path = folder / "memory.csv"
+    stamp = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+    if stamp != {"plan": plan_sha, "sha256": digest(path)}:
+        raise ValueError("memory report changed")
+    return memory_sizes(path, plan["cases"])
 
 
 def memory_sizes(path, cases):
@@ -295,9 +303,42 @@ def summarize(folder, plan, accepted, sizes):
             writer.writerow([case, *(round(r, 5) for r in ratios)])
 
 
+def review(folder):
+    spec = folder / "plan.json"
+    plan_sha = digest(spec)
+    plan = json.loads(spec.read_text(encoding="utf-8"))
+    build = folder / "build.json"
+    if plan["build"] != digest(build):
+        raise ValueError("build receipt changed")
+    cases, count = plan["cases"], plan["pairs"]
+    inputs = json.loads(build.read_text(encoding="utf-8"))["source"]["inputs"]
+    available = {Path(name.split("/")[0]).stem for name in inputs}
+    if (not cases or len(cases) != len(set(cases)) or not available.issuperset(cases)
+            or type(count) is not int or count < 2 or count % 2):
+        raise ValueError("invalid plan")
+    sizes = checked_memory(folder, plan, plan_sha)
+    accepted = []
+    for label in ("ab", "ba"):
+        files = {path.stem for path in folder.glob(f"{label}[0-9]*")}
+        if not files or files != {f"{label}{i}" for i in range(len(files))}:
+            raise ValueError(f"{label}: missing attempts")
+        for i in range(len(files)):
+            path = folder / f"{label}{i}.csv"
+            if not path.is_file() or not path.with_suffix(".json").is_file():
+                raise ValueError(f"{path}: incomplete attempt")
+            if cached(path, plan_sha) != (i == len(files) - 1):
+                raise ValueError(f"{label}: expected one final valid sample")
+        accepted.append(path)
+    with tempfile.TemporaryDirectory() as target:
+        summarize(Path(target), plan, accepted, sizes)
+        if digest(Path(target) / "summary.csv") != digest(folder / "summary.csv"):
+            raise ValueError("summary changed")
+    return [path.stem for path in accepted]
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
-    cli.add_argument("mode", choices=["prepare", "run"])
+    cli.add_argument("mode", choices=["prepare", "run", "review"])
     cli.add_argument("folder", type=Path)
     cli.add_argument("--before", type=Path)
     cli.add_argument("--source", type=Path)
@@ -314,6 +355,11 @@ if __name__ == "__main__":
         cli.error("run uses the frozen preparation; set source, before and corpus only in prepare")
     args.source = args.source or CRATE / "src"
     args.folder = args.folder.resolve()
+    if args.mode == "review":
+        print("verified", *review(args.folder))
+        sys.exit(0)
+    if os.name != "nt":
+        cli.error("prepare and run require Windows")
     machine.isolate(args.core)
     if args.mode == "prepare":
         prepare(args)

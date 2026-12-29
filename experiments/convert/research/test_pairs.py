@@ -13,6 +13,36 @@ with patch.dict(sys.modules, {"machine": SimpleNamespace(), "inputs": SimpleName
 
 
 class Review(unittest.TestCase):
+    def test_archived_general_paths(self):
+        folder = Path(__file__).parent / "results" / "general"
+        self.assertEqual(pairs.review(folder), ["ab1", "ba0"])
+
+    def test_review_recomputes_summary_and_accounts_for_exclusions(self):
+        self.summary()
+        build = self.root / "build.json"
+        build.write_text(json.dumps({"source": {"inputs": {"x.md": "test"}}}))
+        spec = self.root / "plan.json"
+        spec.write_text(json.dumps(dict(self.plan, build=pairs.digest(build))))
+        plan_sha = pairs.digest(spec)
+        self.memory.with_suffix(".json").write_text(json.dumps(
+            dict(sha256=pairs.digest(self.memory), plan=plan_sha)))
+        for path in self.paths:
+            meta = dict(sha256=pairs.digest(path), plan=plan_sha, code=0, pre=20, cpu=20,
+                        samples=[20], valid=True)
+            path.with_suffix(".json").write_text(json.dumps(meta))
+        self.assertEqual(pairs.review(self.root), ["ab0", "ba0"])
+        result = self.root / "summary.csv"
+        result.write_text("modified")
+        with self.assertRaisesRegex(ValueError, "summary"):
+            pairs.review(self.root)
+        self.assertEqual(result.read_text(), "modified")
+        self.paths[0].with_suffix(".json").rename(self.root / "ab1.json")
+        with self.assertRaisesRegex(ValueError, "incomplete attempt"):
+            pairs.review(self.root)
+        self.paths[0].rename(self.root / "ab1.csv")
+        with self.assertRaisesRegex(ValueError, "missing attempts"):
+            pairs.review(self.root)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

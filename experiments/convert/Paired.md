@@ -33,3 +33,11 @@ python -B "$lab/pairs.py" run $run --core $core --wait 90
 - `simple_early_*` 和 `simple_late_*` 中单独移动标题或紧列表可以完整命中。含 `_loose_` 的版本移动松列表，空行后的同类列表项使试写放弃。两端分别用[直接写出测试](src/simple/tests.rs)核对识别与等价。
 - `import_code_list` 在有序列表内混合代码、显式段落和子列表。`_early` 与 `_late` 分别将首组或末组的代码闭标签写成大写，输入长度与期望输出相同。由[导入测试](src/markdown/simple.rs)独立核对两端回退及输出。
 - 分配计数表示单线程请求，峰值为同时持有的字节数。批次耗时的分位点反映重复调用的平均值分布。配对程序监测整机忙碌率，单核抢占和频率变化仍会影响结果。
+
+## 直接路径与通用路径
+
+以 `482608a` 的源码和驱动为准。Windows 11，Ryzen 7 7840H，逻辑处理器 `10`。[构建记录](research/results/general/build.json)保存工具链、输入和两个源码快照的摘要。[计划](research/results/general/plan.json)固定顺序与重复次数。[首轮](research/results/general/ab0.json)整机平均负载 52.60%，排除后重测。[正序](research/results/general/ab1.json)与[反序](research/results/general/ba0.json)的平均负载分别为 39.17% 和 41.67%。在仓库根目录运行 `python -B experiments/convert/research/pairs.py review experiments/convert/research/results/general` 可从原始记录复核指纹关联、采样筛选、分配表与[耗时汇总](research/results/general/summary.csv)。复核只检查归档内的一致性，重建程序与重放输入另按上文操作。
+
+- 真实样本仅纳入[冻结语料](Documents.md)中完成转换的文档。Markdown 转 HTML 的耗时比中位数为 0.983，正序、反序分别为 0.992 和 0.982，P10 至 P90 为 0.857 至 1.356。整组优势尚不明确。[分配表](research/results/general/memory.csv)中分配次数从 1138 降到 1105，峰值同为 216905 字节。
+- 将同一批 HTML 导入 Markdown 的耗时比中位数为 0.151，P10 至 P90 为 0.129 至 0.194。分配次数从 53908 降到 1925，同时持有的峰值从 353808 降到 68296 字节。这里的 HTML 由 Blunt 写出，外部富文本的标签布局可能触发不同路径。
+- 与[同机对照](../compare/Results.md)共享输入的 `cross_inline_tags` 比值为 0.048。`cross_lists_quotes`、`cross_references` 和 `cross_mixed` 都接近一。松列表置于末尾的 `simple_late_loose_512` 为 1.074，两个执行顺序的中位数均高于一，分位区间跨过一。优先验证已完成块的复用，并保留引用定义、容器归属与错误先后的反例。
