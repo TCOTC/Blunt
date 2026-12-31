@@ -60,3 +60,41 @@ fn parent_code_skips_ticks_in_complete_children() {
         }
     }
 }
+
+#[test]
+fn automatic_links_restore_the_address_and_label_on_retry() {
+    for (label, href) in [
+        ("https://a`", "https://a%60"),
+        ("https://a^甲`乙^", "https://a^%E7%94%B2%60%E4%B9%99^"),
+        ("a^`@b.c", "mailto:a^%60@b.c"),
+        ("`a@b.c", "mailto:%60a@b.c"),
+        ("mailto:a`@b.c", "mailto:a%60@b.c"),
+    ] {
+        let link = format!("<a href=\"{href}\">{label}</a>");
+        for (input, prefix) in [
+            ("x `<u>`", "x <code>&lt;u&gt;</code>"),
+            ("x <u>`</u>", "x <u>`</u>"),
+        ] {
+            let md = format!("{input} <{label}>");
+            assert_eq!(
+                to_html(&md),
+                Ok(format!("<p>{prefix} {link}</p>\n")),
+                "{md}"
+            );
+        }
+    }
+}
+
+#[test]
+fn retry_keeps_automatic_and_reference_targets_distinct() {
+    let md = "x `<u>` <https://a^`> [b][k]\r\n\r\n[k]: /dest^";
+    assert_eq!(
+        to_html(md).unwrap(),
+        concat!(
+            "<p>x <code>&lt;u&gt;</code> ",
+            "<a href=\"https://a^%60\">https://a^`</a> ",
+            "<a href=\"/dest^\">b</a></p>\n"
+        )
+    );
+    assert_eq!(to_html("x `<u>` ![<zz:a`>](/ok)"), Err(Error::Destination));
+}

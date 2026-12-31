@@ -274,7 +274,22 @@ fn resolve<'a>(
 #[cfg(test)]
 mod tests {
     use super::ELEMENTS;
-    use crate::{to_html, to_markdown};
+    use crate::{Error, Output, render_document, to_html, to_markdown};
+
+    #[test]
+    fn automatic_target_escaping_is_charged_before_the_next_link() {
+        let source = "x `<u>` <https://a`>\n\n[z](z:z)";
+        let prefix = "<p>x <code>&lt;u&gt;</code> <a href=\"https://a%60\">https://a`</a></p>\n";
+        let next = prefix.len() + "<p>".len();
+        for (limit, expected) in [(next - 1, Error::Expansion), (next, Error::Destination)] {
+            let mut output = Output::new(source.len());
+            output.budget = limit;
+            let result = render_document(&mut output, source, source.find('<'));
+            assert_eq!(result, Err(expected));
+            assert!(output.html.starts_with(prefix));
+            assert_eq!(output.html.len() + output.budget, limit);
+        }
+    }
 
     #[test]
     fn nested_elements_roundtrip_in_all_orders() {

@@ -3,7 +3,7 @@ mod containers;
 use super::{Buffer, Located, boundary};
 use containers::Containers;
 use memchr::{memchr_iter, memchr3_iter};
-use pulldown_cmark::{CowStr, Event, Tag};
+use pulldown_cmark::{CowStr, Event, LinkType, Tag};
 use std::ops::Range;
 
 fn tag(bytes: &[u8]) -> bool {
@@ -204,13 +204,17 @@ fn interferes_with_label(source: &str, event: &Event<'_>, range: &Range<usize>) 
     }
 }
 
-fn restore_ticks<'a>(original: &'a str, masked: &str, code: &str) -> Option<CowStr<'a>> {
-    if original == masked
-        || !original
+fn tick_projection(original: &str, masked: &str) -> bool {
+    original.len() == masked.len()
+        && original != masked
+        && original
             .bytes()
             .zip(masked.bytes())
             .all(|(a, b)| a == b || (a, b) == (b'`', b'^'))
-    {
+}
+
+fn restore_ticks<'a>(original: &'a str, masked: &str, code: &str) -> Option<CowStr<'a>> {
+    if !tick_projection(original, masked) {
         return None;
     }
     if code == masked {
@@ -235,7 +239,7 @@ pub(super) fn collapse<'a>(
     std::iter::from_fn(move || {
         let mut skip = 0;
         'scan: loop {
-            let Some(opening) = block.next(&mut events) else {
+            let Some(mut opening) = block.next(&mut events) else {
                 if let Some(masked) = projected {
                     plan.stale |= source[from..] != masked[from..];
                 }
@@ -248,27 +252,8 @@ pub(super) fn collapse<'a>(
                 if skip != 0 {
                     continue;
                 }
-                if let Some(masked) = projected
-                    && let (Event::Code(text) | Event::Text(text), range) = &opening
-                    && let Some(restored) =
-                        restore_ticks(&source[range.clone()], &masked[range.clone()], text)
-                {
-                    let gap_changed = source[from..range.start] != masked[from..range.start];
-                    plan.stale |= gap_changed;
-                    if !gap_changed
-                        && let Some(last) = plan.restored.last_mut()
-                        && last.end == from
-                    {
-                        last.end = range.end;
-                    } else {
-                        plan.restored.push(range.clone());
-                    }
-                    from = range.end;
-                    let patched = match opening.0 {
-                        Event::Code(_) => Event::Code(restored),
-                        _ => Event::Text(restored),
-                    };
-                    return Some((patched, range.clone()));
+                if let Some(masked) = projected {
+                    plan.restore(&mut opening, source, masked, &mut from);
                 }
                 return Some(opening);
             };
@@ -312,6 +297,46 @@ pub(super) fn collapse<'a>(
 }
 
 impl Plan {
+    fn restore<'a>(
+        &mut self,
+        (event, range): &mut Located<'a>,
+        source: &'a str,
+        masked: &str,
+        from: &mut usize,
+    ) {
+        let text = match event {
+            Event::Start(Tag::Link {
+                link_type: LinkType::Autolink | LinkType::Email,
+                dest_url,
+                ..
+            }) => {
+                let address = &source[range.start + 1..range.end - 1];
+                if tick_projection(address, dest_url) {
+                    *dest_url = CowStr::Borrowed(address);
+                }
+                return;
+            }
+            Event::Code(text) | Event::Text(text) => text,
+            _ => return,
+        };
+        let Some(restored) = restore_ticks(&source[range.clone()], &masked[range.clone()], text)
+        else {
+            return;
+        };
+        *text = restored;
+        let gap_changed = source[*from..range.start] != masked[*from..range.start];
+        self.stale |= gap_changed;
+        if !gap_changed
+            && let Some(last) = self.restored.last_mut()
+            && last.end == *from
+        {
+            last.end = range.end;
+        } else {
+            self.restored.push(range.clone());
+        }
+        *from = range.end;
+    }
+
     pub(super) fn pending(&self) -> bool {
         self.retry || self.stale
     }
