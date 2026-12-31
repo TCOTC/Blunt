@@ -1,0 +1,157 @@
+diff --git a/src/inline/retry.rs b/src/inline/retry.rs
+--- a/src/inline/retry.rs
++++ b/src/inline/retry.rs
+@@ -1,7 +1,8 @@
+ use super::{Conflicts, Located, boundary, labels, resolve};
+-use crate::{Error, Output};
+-use pulldown_cmark::{Event, Options, Parser};
++use crate::{Error, Output, ReferenceBudget};
++use pulldown_cmark::{Event, Options, Parser, Tag};
+ use std::borrow::Cow;
++use std::iter::Peekable;
+ use std::ops::Range;
+ 
+ const FENCE: &str = "&#32;";
+@@ -206,11 +207,66 @@
+     }
+ }
+ 
++fn next_risk(source: &str, start: usize) -> usize {
++    let bytes = source.as_bytes();
++    memchr::memchr3_iter(b'<', b'~', b'\\', &bytes[start..])
++        .map(|i| start + i)
++        .find(|&at| {
++            bytes[at] != b'\\' || bytes[..at].ends_with(b"]") && bytes.get(at + 1) == Some(&b'[')
++        })
++        .unwrap_or(source.len())
++}
++
++fn initial<'a>(
++    output: &mut Output,
++    source_len: usize,
++    source: &'a str,
++    restart: usize,
++    mut events: Peekable<impl Iterator<Item = Located<'a>>>,
++    conflicts: &mut Conflicts,
++) -> Result<(), Error> {
++    let mut budget = ReferenceBudget::new(source_len);
++    let mut limit = restart + next_risk(source, 0);
++    let mut result = Ok(());
++    if events.peek().is_some_and(|(event, range)| {
++        range.end <= limit || matches!(event, Event::Start(Tag::CodeBlock(_)))
++    }) {
++        let mut depth = 0usize;
++        let prefix = std::iter::from_fn(|| {
++            let (event, range) = events.peek()?;
++            if depth == 0 && range.end > limit {
++                if range.start > limit || !matches!(event, Event::Start(Tag::CodeBlock(_))) {
++                    return None;
++                }
++                limit = restart + next_risk(source, range.end - restart);
++            }
++            match event {
++                Event::Start(_) => depth += 1,
++                Event::End(_) => depth -= 1,
++                _ => {}
++            }
++            events.next().map(|(event, _)| event)
++        });
++        result = render_inline(output, &mut budget, prefix);
++        if matches!(result, Err(Error::Expansion)) || events.peek().is_none() {
++            return result;
++        }
++    }
++    let rest = events.map(|(event, range)| (event, range.start - restart..range.end - restart));
++    let suffix = resolve(source, rest, conflicts, None, &[]);
++    if result.is_err() {
++        suffix.for_each(drop);
++        return result;
++    }
++    render_inline(output, &mut budget, suffix)
++}
++
+ pub(crate) fn render<'a>(
+     output: &mut Output,
+     original_len: usize,
+     source: &'a str,
+-    events: impl Iterator<Item = Located<'a>>,
++    restart: usize,
++    events: Peekable<impl Iterator<Item = Located<'a>>>,
+     options: Options,
+     references: bool,
+ ) -> Result<(), Error> {
+@@ -222,10 +278,13 @@
+     for remaining in (0..MAX_PASSES).rev() {
+         let mut conflicts = Conflicts::default();
+         let result = if let Some(events) = original.take() {
+-            render_inline(
++            initial(
+                 output,
+                 original_len,
+-                resolve(source, events, &mut conflicts, None, &changed),
++                source,
++                restart,
++                events,
++                &mut conflicts,
+             )
+         } else {
+             let raw = references.then(labels::Recovery::default);
+@@ -242,7 +301,7 @@
+                 );
+                 let result = render_inline(
+                     output,
+-                    original_len,
++                    &mut ReferenceBudget::new(original_len),
+                     resolve(&current, input, &mut conflicts, masked.as_deref(), &changed),
+                 );
+                 let Some(state) = raw.as_ref().filter(|state| state.exhausted.get()) else {
+@@ -270,10 +329,10 @@
+ 
+ fn render_inline<'a>(
+     output: &mut Output,
+-    source_len: usize,
++    budget: &mut ReferenceBudget,
+     mut input: impl Iterator<Item = Event<'a>>,
+ ) -> Result<(), Error> {
+-    let result = crate::render(output, source_len, &mut input);
++    let result = crate::render_part(output, budget, &mut input);
+     if matches!(result, Err(Error::Destination)) {
+         input.for_each(drop);
+     }
+diff --git a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -148,12 +148,12 @@
+         });
+         render(output, original_len, prefix)?;
+     }
+-    let original = events.map(|(event, range)| (event, range.start - restart..range.end - restart));
+     inline::retry::render(
+         output,
+         original_len,
+         &source[restart..],
+-        original,
++        restart,
++        events,
+         options,
+         references,
+     )
+@@ -187,10 +187,17 @@
+ fn render<'a>(
+     output: &mut Output,
+     source_len: usize,
++    input: impl Iterator<Item = Event<'a>>,
++) -> Result<(), Error> {
++    render_part(output, &mut ReferenceBudget::new(source_len), input)
++}
++
++fn render_part<'a>(
++    output: &mut Output,
++    references: &mut ReferenceBudget,
+     mut input: impl Iterator<Item = Event<'a>>,
+ ) -> Result<(), Error> {
+     let mut error = None;
+-    let mut references = ReferenceBudget::new(source_len);
+     let mut code = false;
+     let mut needs_lf = false;
+     let mut close_code = false;

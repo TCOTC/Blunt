@@ -1,0 +1,3 @@
+ab0 accepted 19.04
+CPU 44.92%, deferred
+ba0 accepted 20.06

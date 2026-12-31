@@ -1,0 +1,57 @@
+splitw1-ba
+ab0 accepted 34.96
+ba0 accepted 29.81
+
+splitw1-ab
+CPU 45.31%, deferred
+ab0 accepted 21.28
+ba0 excluded 49.28
+no quiet sample, repeat run to resume
+ba1 accepted 16.65
+
+splitw2-ab
+CPU 62.44%, deferred
+ab0 accepted 15.03
+ba0 excluded 46.48
+no quiet sample, repeat run to resume
+ba1 accepted 23.65
+
+splitw2-ba
+ab0 accepted 19.08
+ba0 accepted 11.0
+
+splitw3-ba
+ab0 accepted 15.07
+ba0 accepted 38.57
+
+splitw3-ab
+ab0 accepted 18.68
+ba0 accepted 13.01
+
+splitw4-ab
+CPU 42.83%, deferred
+ab0 accepted 23.96
+ba0 accepted 9.71
+
+splitw4-ba
+ab0 accepted 8.78
+ba0 accepted 16.13
+
+splitw5-ba
+ab0 accepted 17.57
+ba0 accepted 12.77
+
+splitw5-ab
+ab0 accepted 9.03
+ba0 accepted 9.69
+
+splitw6-ab
+ab0 excluded 33.96
+no quiet sample, repeat run to resume
+ab1 accepted 19.27
+ba0 accepted 15.12
+
+splitw6-ba
+ab0 accepted 44.44
+CPU 47.07%, deferred
+ba0 accepted 24.77

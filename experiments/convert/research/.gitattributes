@@ -1,2 +1,3 @@
 results/** -text whitespace=cr-at-eol
 results/**/*.patch -text whitespace=-blank-at-eol,cr-at-eol
+results/split/handoff.tsv -text whitespace=-blank-at-eol,cr-at-eol

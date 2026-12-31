@@ -1,0 +1,271 @@
+diff --git a/src/inline/retry.rs b/src/inline/retry.rs
+--- a/src/inline/retry.rs
++++ b/src/inline/retry.rs
+@@ -1,7 +1,8 @@
+ use super::{Conflicts, Located, boundary, labels, resolve};
+-use crate::{Error, Output};
+-use pulldown_cmark::{Event, Options, Parser};
++use crate::{Checkpoint, Error, Output, ReferenceBudget};
++use pulldown_cmark::{Event, Options, Parser, Tag};
+ use std::borrow::Cow;
++use std::iter::Peekable;
+ use std::ops::Range;
+ 
+ const FENCE: &str = "&#32;";
+@@ -173,7 +174,7 @@
+         projected: &mut Option<String>,
+         changed: &mut Vec<usize>,
+         options: Options,
+-    ) -> bool {
++    ) {
+         let mask = self.code.mask(
+             source,
+             projected.as_deref(),
+@@ -186,9 +187,7 @@
+             if !self.markers.is_empty() {
+                 self.labels = self.markers;
+             }
+-            if self.labels.is_empty() {
+-                return false;
+-            }
++            debug_assert!(!self.labels.is_empty());
+             self.labels.sort_unstable();
+             self.labels.dedup();
+         }
+@@ -202,78 +201,153 @@
+         if let Some(next) = protected.or(replacement) {
+             *source = Cow::Owned(next);
+         }
+-        true
+-    }
++    }
++}
++
++fn next_risk(source: &str, start: usize) -> usize {
++    let bytes = source.as_bytes();
++    memchr::memchr3_iter(b'<', b'~', b'\\', &bytes[start..])
++        .map(|i| start + i)
++        .find(|&at| {
++            bytes[at] != b'\\' || bytes[..at].ends_with(b"]") && bytes.get(at + 1) == Some(&b'[')
++        })
++        .unwrap_or(source.len())
++}
++
++fn initial<'a>(
++    output: &mut Output,
++    source_len: usize,
++    source: &'a str,
++    restart: usize,
++    mut events: Peekable<impl Iterator<Item = Located<'a>>>,
++    conflicts: &mut Conflicts,
++) -> Result<(), Error> {
++    let mut budget = ReferenceBudget::new(source_len);
++    let mut limit = restart + next_risk(source, 0);
++    let mut result = Ok(());
++    if events.peek().is_some_and(|(event, range)| {
++        range.end <= limit || matches!(event, Event::Start(Tag::CodeBlock(_)))
++    }) {
++        let mut depth = 0usize;
++        let prefix = std::iter::from_fn(|| {
++            let (event, range) = events.peek()?;
++            if depth == 0 && range.end > limit {
++                if range.start > limit || !matches!(event, Event::Start(Tag::CodeBlock(_))) {
++                    return None;
++                }
++                limit = restart + next_risk(source, range.end - restart);
++            }
++            match event {
++                Event::Start(_) => depth += 1,
++                Event::End(_) => depth -= 1,
++                _ => {}
++            }
++            events.next().map(|(event, _)| event)
++        });
++        result = render_inline(output, &mut budget, prefix);
++        if matches!(result, Err(Error::Expansion)) || events.peek().is_none() {
++            return result;
++        }
++    }
++    let rest = events.map(|(event, range)| (event, range.start - restart..range.end - restart));
++    let suffix = resolve(source, rest, conflicts, None, &[]);
++    if result.is_err() {
++        suffix.for_each(drop);
++        return result;
++    }
++    render_inline(output, &mut budget, suffix)
+ }
+ 
+ pub(crate) fn render<'a>(
+     output: &mut Output,
+     original_len: usize,
+     source: &'a str,
+-    events: impl Iterator<Item = Located<'a>>,
++    restart: usize,
++    events: Peekable<impl Iterator<Item = Located<'a>>>,
+     options: Options,
+     references: bool,
+ ) -> Result<(), Error> {
+     let checkpoint = output.checkpoint();
++    let mut conflicts = Conflicts::default();
++    let result = initial(
++        output,
++        original_len,
++        source,
++        restart,
++        events,
++        &mut conflicts,
++    );
++    if !conflicts.pending() {
++        return result;
++    }
++    replay(
++        output,
++        original_len,
++        source,
++        options,
++        references,
++        checkpoint,
++        conflicts,
++    )
++}
++
++fn replay(
++    output: &mut Output,
++    original_len: usize,
++    source: &str,
++    options: Options,
++    references: bool,
++    checkpoint: Checkpoint,
++    mut conflicts: Conflicts,
++) -> Result<(), Error> {
+     let mut current = Cow::Borrowed(source);
+-    let mut original = Some(events);
+     let mut masked = None::<String>;
+     let mut changed = Vec::new();
+-    for remaining in (0..MAX_PASSES).rev() {
+-        let mut conflicts = Conflicts::default();
+-        let result = if let Some(events) = original.take() {
+-            render_inline(
++    for _ in 1..MAX_PASSES {
++        conflicts.advance(&mut current, &mut masked, &mut changed, options);
++        output.rewind(checkpoint);
++        conflicts = Conflicts::default();
++        let raw = references.then(labels::Recovery::default);
++        let text = masked.as_deref().unwrap_or(&current);
++        let mut placeholders = None;
++        let result = loop {
++            let input = labels::retry(
++                &current,
++                text,
++                options,
++                raw.as_ref(),
++                &changed,
++                placeholders.as_deref(),
++            );
++            let result = render_inline(
+                 output,
+-                original_len,
+-                resolve(source, events, &mut conflicts, None, &changed),
+-            )
+-        } else {
+-            let raw = references.then(labels::Recovery::default);
+-            let text = masked.as_deref().unwrap_or(&current);
+-            let mut placeholders = None;
+-            loop {
+-                let input = labels::retry(
+-                    &current,
+-                    text,
+-                    options,
+-                    raw.as_ref(),
+-                    &changed,
+-                    placeholders.as_deref(),
+-                );
+-                let result = render_inline(
+-                    output,
+-                    original_len,
+-                    resolve(&current, input, &mut conflicts, masked.as_deref(), &changed),
+-                );
+-                let Some(state) = raw.as_ref().filter(|state| state.exhausted.get()) else {
+-                    break result;
+-                };
+-                if placeholders.is_some() {
+-                    break result.and(Err(Error::Expansion));
+-                }
+-                placeholders = Some(state.placeholders(text).ok_or(Error::Expansion)?);
+-                state.exhausted.set(false);
+-                output.rewind(checkpoint);
+-                conflicts = Conflicts::default();
++                &mut ReferenceBudget::new(original_len),
++                resolve(&current, input, &mut conflicts, masked.as_deref(), &changed),
++            );
++            let Some(state) = raw.as_ref().filter(|state| state.exhausted.get()) else {
++                break result;
++            };
++            if placeholders.is_some() {
++                break result.and(Err(Error::Expansion));
+             }
++            placeholders = Some(state.placeholders(text).ok_or(Error::Expansion)?);
++            state.exhausted.set(false);
++            output.rewind(checkpoint);
++            conflicts = Conflicts::default();
+         };
+-        if remaining == 0 && conflicts.pending() {
+-            break;
+-        }
+-        if !conflicts.advance(&mut current, &mut masked, &mut changed, options) {
++        if !conflicts.pending() {
+             return result;
+         }
+-        output.rewind(checkpoint);
+     }
+     Err(Error::AmbiguousInline)
+ }
+ 
+ fn render_inline<'a>(
+     output: &mut Output,
+-    source_len: usize,
++    budget: &mut ReferenceBudget,
+     mut input: impl Iterator<Item = Event<'a>>,
+ ) -> Result<(), Error> {
+-    let result = crate::render(output, source_len, &mut input);
++    let result = crate::render_part(output, budget, &mut input);
+     if matches!(result, Err(Error::Destination)) {
+         input.for_each(drop);
+     }
+diff --git a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -148,12 +148,12 @@
+         });
+         render(output, original_len, prefix)?;
+     }
+-    let original = events.map(|(event, range)| (event, range.start - restart..range.end - restart));
+     inline::retry::render(
+         output,
+         original_len,
+         &source[restart..],
+-        original,
++        restart,
++        events,
+         options,
+         references,
+     )
+@@ -187,10 +187,17 @@
+ fn render<'a>(
+     output: &mut Output,
+     source_len: usize,
++    input: impl Iterator<Item = Event<'a>>,
++) -> Result<(), Error> {
++    render_part(output, &mut ReferenceBudget::new(source_len), input)
++}
++
++fn render_part<'a>(
++    output: &mut Output,
++    references: &mut ReferenceBudget,
+     mut input: impl Iterator<Item = Event<'a>>,
+ ) -> Result<(), Error> {
+     let mut error = None;
+-    let mut references = ReferenceBudget::new(source_len);
+     let mut code = false;
+     let mut needs_lf = false;
+     let mut close_code = false;

@@ -1,0 +1,156 @@
+diff --git a/inline_trace.py b/inline_trace.py
+--- a/inline_trace.py
++++ b/inline_trace.py
+@@ -96,29 +96,36 @@
+             #[cfg(test)] crate::inline_trace::record("prefix_error", 0, 0);
+             return Err(error);
+         }""")
+-    observe("lib", "let original = events.map(", "restart", "restart", "usize::from(references)")
+-    splice("inline/retry", "let mut pending = Some((events.peekable(), conflicts));",
+-           """#[cfg(test)] let events = crate::inline_trace::native(events);
+-    let mut pending = Some((events.peekable(), conflicts));""")
+-    observe("inline/retry", "let mut depth = 0usize;", "initial", "limit", "source.len()")
+-    splice("inline/retry", "limit = next_risk(source, range.end);",
+-           """limit = next_risk(source, range.end);
+-                #[cfg(test)] crate::inline_trace::record("advance", range.end, limit);""")
+-    splice("inline/retry", "return input.next().map(|(event, _)| event);",
+-           """return input.next().map(|(event, span)| {
+-                    #[cfg(test)] crate::inline_trace::record("direct", span.start, span.end);
+-                    event
+-                });""")
+-    observe("inline/retry", "let (input, conflicts) = pending.take()?;", "switch", "range.start", "range.end")
+-    splice("inline/retry", "suffix = Some(resolve(source, input, conflicts, None, &[]));",
+-           """#[cfg(test)] let input = input.inspect(|(_, span)| {
+-                crate::inline_trace::record("routed", span.start, span.end);
+-            });
+-            suffix = Some(resolve(source, input, conflicts, None, &[]));""")
+-    splice("inline/retry", "suffix.as_mut()?.next()",
+-           """suffix.as_mut()?.next().inspect(|_| {
+-            #[cfg(test)] crate::inline_trace::record("resolved", 0, 0);
+-        })""")
++    observe("lib", "inline::retry::render(", "restart", "restart", "usize::from(references)")
++    splice("inline/retry", "let mut result = Ok(());", """#[cfg(test)]
++    let mut events = crate::inline_trace::native(events.by_ref(), restart).peekable();
++    #[cfg(test)] crate::inline_trace::record("initial", limit - restart, source.len());
++    let mut result = Ok(());""")
++    splice("inline/retry", "limit = restart + next_risk(source, range.end - restart);",
++           """limit = restart + next_risk(source, range.end - restart);
++                #[cfg(test)] crate::inline_trace::record("advance", range.end - restart, limit - restart);""")
++    splice("inline/retry", "events.next().map(|(event, _)| event)",
++           """events.next().map(|(event, span)| {
++                #[cfg(test)] crate::inline_trace::record("direct", span.start - restart, span.end - restart);
++                event
++            })""")
++    observe("inline/retry", "result = render_inline(output, &mut budget, prefix);", "pre_render", "budget.0")
++    observe("inline/retry", "if matches!(result, Err(Error::Expansion))", "pre_done",
++            "budget.0", "usize::from(result.is_err())")
++    splice("inline/retry", "let rest = events.map(", """#[cfg(test)] {
++        let (_, range) = events.peek().expect("frozen suffix");
++        crate::inline_trace::record("switch", range.start - restart, range.end - restart);
++    }
++    let rest = events.map(""")
++    splice("inline/retry", "let suffix = resolve(source, rest, conflicts, None, &[]);",
++           """#[cfg(test)] let rest = rest.inspect(|(_, span)| {
++        crate::inline_trace::record("routed", span.start, span.end);
++    });
++    let suffix = resolve(source, rest, conflicts, None, &[]);
++    #[cfg(test)] let suffix = suffix.inspect(|_| crate::inline_trace::record("resolved", 0, 0));""")
++    observe("inline/retry", "suffix.for_each(drop);", "post_discard", "budget.0")
++    observe("inline/retry", "render_inline(output, &mut budget, suffix)", "post_render", "budget.0")
++    observe("inline/retry", "input.for_each(drop);", "drain")
+     observe("inline/breaks", "let bytes = source.as_bytes();", "prepare", "first", "source.len()")
+     for text in ("probe", "prefix"):
+         parser("inline/breaks", f"Parser::new_ext({text}, options)", '"break"', text)
+@@ -226,7 +233,10 @@
+                     and limit < b and not (pending[0] == "raw_code" and a <= limit), f"bad switch: {key}")
+             result.update(switch_at=offset+a, switch_end=offset+b, switch_risk=offset+limit)
+         elif kind in ("direct", "routed"):
+-            direct = kind == "direct"
++            direct = kind == "direct"
++            if direct:
++                require(count["pre_render"] == 1 and not count["pre_done"], key)
++                count["pre_dropped"] += count["pre_destination"]
+             require(pending and pending[1:3] == (a, b) and count["pass"] == count["switch"] == int(not direct),
+                     f"lost or duplicated event: {key}")
+             shape, _, _, old = pending
+@@ -257,8 +267,28 @@
+             require(not stack and pending is None and (a, b) == (count["native"], 0), f"incomplete input: {key}")
+             if not count["switch"]:
+                 result["through_eof"] = offset + size
+-        elif kind == "resolved":
+-            require(count["switch"] == count["pass"] == 1, f"unexpected suffix output: {key}")
++        elif kind == "pre_render":
++            require(count["initial"] == 1 and not count["switch"], key)
++            count["start_budget"] = a
++        elif kind == "pre_done":
++            require(count["pre_render"] == 1 and b == count["pre_destination"] and a <= count["start_budget"], key)
++            count["remaining"] = a
++        elif kind in ("post_render", "post_discard"):
++            require(count["switch"] == count["pass"] == 1 and count["pre_done"] == count["pre_render"], key)
++            require((kind == "post_discard") == bool(count["pre_destination"]), key)
++            require(not count["pre_done"] or count["remaining"] == a, f"budget changed: {key}")
++            count["suffix_budget"] = a
++        elif kind == "drain":
++            if not count["pass"]:
++                require(count["pre_render"] == 1 and not count["pre_done"], key)
++                count["pre_destination"] += 1
++            elif count["pass"] == 1:
++                require(count["post_render"] == 1, key)
++                count["post_destination"] += 1
++        elif kind == "resolved":
++            require(count["switch"] == count["pass"] == 1, f"unexpected suffix output: {key}")
++            require(count["post_render"] + count["post_discard"] == 1, key)
++            count["post_dropped"] += count["post_discard"] + count["post_destination"]
+         else:
+             if kind == "main":
+                 count["main_size"] = a
+@@ -271,7 +301,15 @@
+     require(count["restart"] == count["initial"] == count["native_eof"] <= 1, f"missing EOF: {key}")
+     require(count["native"] == count["direct"] + count["routed"] and not stack and pending is None, key)
+     require(bool(count["switch"]) == bool(count["pass"]) == bool(count["routed"]), f"resolve entry: {key}")
+-    result.update({k: count[k] for k in cols}, no_resolve=count["initial"] - count["switch"])
++    require(count["pre_render"] == count["pre_done"] <= 1, key)
++    require(count["switch"] == count["post_render"] + count["post_discard"], key)
++    require(count["post_destination"] <= count["post_render"], key)
++    fields = ("pre_render pre_destination pre_dropped post_render post_discard post_destination post_dropped").split()
++    handoff = dict(id=key, **{k: count[k] for k in fields},
++                   pre_input=count["direct"] - count["pre_dropped"], post_input=count["resolved"] - count["post_dropped"],
++                   pre_budget=count.get("start_budget", ""), pre_remaining=count.get("remaining", ""),
++                   post_budget=count.get("suffix_budget", ""))
++    result.update({k: count[k] for k in cols}, no_resolve=count["initial"] - count["switch"], handoff=handoff)
+     return iter(kept), result
+ 
+ 
+@@ -381,7 +419,9 @@
+     for row in first.values():
+         if row["group"] in ("old", "extra"):
+             require(not row["hidden_tokens"], f"hidden token in excluded document: {row['id']}")
+-    tables = {"documents.tsv": tsv(docs), "passes.tsv": tsv(passes), "roots.tsv": tsv(roots)}
++    handoffs = [d.pop("handoff") for d in docs]
++    tables = {"documents.tsv": tsv(docs), "passes.tsv": tsv(passes), "roots.tsv": tsv(roots),
++              "handoff.tsv": tsv(handoffs)}
+     result = dict(revision=receipt["revision"], source=sha(encoded(receipt["source"])),
+                   receipt=sha(encoded(receipt)), trace=sha(raw), prefix=sha(prefix),
+                   tables={k: sha(v) for k, v in tables.items()})
+diff --git a/inline_trace.rs b/inline_trace.rs
+--- a/inline_trace.rs
++++ b/inline_trace.rs
+@@ -19,7 +19,8 @@
+ }
+ 
+ pub(crate) fn native<'a>(
+-    mut events: impl Iterator<Item = (pulldown_cmark::Event<'a>, std::ops::Range<usize>)>,
++    mut events: impl Iterator<Item = (pulldown_cmark::Event<'a>, std::ops::Range<usize>)>,
++    restart: usize,
+ ) -> impl Iterator<Item = (pulldown_cmark::Event<'a>, std::ops::Range<usize>)> {
+     use pulldown_cmark::{Event, Tag};
+ 
+@@ -51,7 +52,7 @@
+             _ => "raw_leaf",
+         };
+         count += 1;
+-        record(kind, span.start, span.end);
++        record(kind, span.start - restart, span.end - restart);
+         Some((event, span))
+     })
+ }

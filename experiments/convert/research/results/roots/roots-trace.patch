@@ -1,0 +1,211 @@
+diff --git a/inline_trace.py b/inline_trace.py
+--- a/inline_trace.py
++++ b/inline_trace.py
+@@ -97,6 +97,28 @@
+             return Err(error);
+         }""")
+     observe("lib", "let original = events.map(", "restart", "restart", "usize::from(references)")
++    splice("inline/retry", "let mut pending = Some((events.peekable(), conflicts));",
++           """#[cfg(test)] let events = crate::inline_trace::native(events);
++    let mut pending = Some((events.peekable(), conflicts));""")
++    observe("inline/retry", "let mut depth = 0usize;", "initial", "limit", "source.len()")
++    splice("inline/retry", "limit = next_risk(source, range.end);",
++           """limit = next_risk(source, range.end);
++                #[cfg(test)] crate::inline_trace::record("advance", range.end, limit);""")
++    splice("inline/retry", "return input.next().map(|(event, _)| event);",
++           """return input.next().map(|(event, span)| {
++                    #[cfg(test)] crate::inline_trace::record("direct", span.start, span.end);
++                    event
++                });""")
++    observe("inline/retry", "let (input, conflicts) = pending.take()?;", "switch", "range.start", "range.end")
++    splice("inline/retry", "suffix = Some(resolve(source, input, conflicts, None, &[]));",
++           """#[cfg(test)] let input = input.inspect(|(_, span)| {
++                crate::inline_trace::record("routed", span.start, span.end);
++            });
++            suffix = Some(resolve(source, input, conflicts, None, &[]));""")
++    splice("inline/retry", "suffix.as_mut()?.next()",
++           """suffix.as_mut()?.next().inspect(|_| {
++            #[cfg(test)] crate::inline_trace::record("resolved", 0, 0);
++        })""")
+     observe("inline/breaks", "let bytes = source.as_bytes();", "prepare", "first", "source.len()")
+     for text in ("probe", "prefix"):
+         parser("inline/breaks", f"Parser::new_ext({text}, options)", '"break"', text)
+@@ -174,7 +196,87 @@
+         yield row["kind"], int(row["a"]), int(row["b"])
+ 
+ 
+-def analyze(key, events, group, status, size, passes):
++def audit_roots(key, events, roots):
++    kept = []
++    stack = []
++    pending = None
++    limit = size = offset = 0
++    count = Counter()
++    cols = ("native direct roots_passed root_bytes code_roots code_bytes advanced routed "
++            "first_event resolved outside_root beyond_limit").split()
++    result = dict.fromkeys(("first_risk", "switch_at", "switch_end", "switch_risk", "through_eof"), "")
++    for kind, a, b in events:
++        if kind == "initial":
++            require(count["restart"] == 1 and not count["initial"] and 0 <= a <= b, key)
++            limit, size = a, b
++            require(offset + size == count["main_size"], f"restart coordinates: {key}")
++            result["first_risk"] = offset + a
++        elif kind in ("raw_start", "raw_code", "raw_end", "raw_leaf", "raw_rule"):
++            require(count["initial"] and not count["native_eof"] and pending is None and 0 <= a <= b <= size,
++                    f"unexpected raw event: {key}")
++            pending = (kind, a, b, limit)
++            count["native"] += 1
++        elif kind == "advance":
++            require(not stack and not count["switch"] and pending and pending[0] == "raw_code"
++                    and pending[1] <= limit < pending[2] == a <= b <= size, f"invalid advance: {key}")
++            limit = b
++            count["advanced"] += 1
++        elif kind == "switch":
++            require(not stack and not count["switch"] and pending and pending[1:3] == (a, b)
++                    and limit < b and not (pending[0] == "raw_code" and a <= limit), f"bad switch: {key}")
++            result.update(switch_at=offset+a, switch_end=offset+b, switch_risk=offset+limit)
++        elif kind in ("direct", "routed"):
++            direct = kind == "direct"
++            require(pending and pending[1:3] == (a, b) and count["pass"] == count["switch"] == int(not direct),
++                    f"lost or duplicated event: {key}")
++            shape, _, _, old = pending
++            pending = None
++            if not stack:
++                require(shape != "raw_end" and (not direct or b <= limit), f"bad root: {key}")
++                row = dict(id=key, ordinal=count["native"], route=kind, shape=shape,
++                           start=offset+a, end=offset+b, risk_before=offset+old if direct else "",
++                           risk_after=offset+limit if direct else "", events=0, outside=0, beyond=0)
++                roots.append(row)
++                if direct:
++                    count["roots_passed"] += 1
++                    count["root_bytes"] += b - a
++                    if shape == "raw_code":
++                        count["code_roots"] += 1
++                        count["code_bytes"] += b - a
++            row["events"] += 1
++            outside = not row["start"] <= offset + a <= offset + b <= row["end"]
++            row["outside"] += outside
++            row["beyond"] += direct and b > limit
++            count["outside_root"] += outside
++            count["beyond_limit"] += direct and b > limit
++            if shape in ("raw_start", "raw_code"):
++                stack.append((a, b))
++            elif shape == "raw_end":
++                require(stack and stack.pop() == (a, b), f"bad end: {key}")
++        elif kind == "native_eof":
++            require(not stack and pending is None and (a, b) == (count["native"], 0), f"incomplete input: {key}")
++            if not count["switch"]:
++                result["through_eof"] = offset + size
++        elif kind == "resolved":
++            require(count["switch"] == count["pass"] == 1, f"unexpected suffix output: {key}")
++        else:
++            if kind == "main":
++                count["main_size"] = a
++            elif kind == "restart":
++                offset = a
++            elif kind == "event" and count["pass"] == 1:
++                count["first_event"] += 1
++            kept.append((kind, a, b))
++        count[kind] += 1
++    require(count["restart"] == count["initial"] == count["native_eof"] <= 1, f"missing EOF: {key}")
++    require(count["native"] == count["direct"] + count["routed"] and not stack and pending is None, key)
++    require(bool(count["switch"]) == bool(count["pass"]) == bool(count["routed"]), f"resolve entry: {key}")
++    result.update({k: count[k] for k in cols}, no_resolve=count["initial"] - count["switch"])
++    return iter(kept), result
++
++
++def analyze(key, events, group, status, size, passes, roots):
++    events, root_stats = audit_roots(key, events, roots)
+     require(next(events, None) == (status, size, 0), f"outcome: {key}")
+     counts = Counter()
+     current = None
+@@ -214,8 +316,8 @@
+             current["shield_scope_bytes"] += span * bool(b)
+             span = calls = hidden = 0
+     require(not calls and not hidden, f"unfinished scope: {key}")
+-    require(counts["pass"] == counts["paired"] == counts["restart"] + counts["retry"] +
+-            counts["placeholder"], f"resolve count: {key}")
++    require(counts["pass"] == counts["paired"] == counts["restart"] - root_stats["no_resolve"] +
++            counts["retry"] + counts["placeholder"], f"resolve count: {key}")
+     require(counts["main"] == counts["generic"] <= 1 and counts["prepare"] <= counts["main"]
+             and counts["prepare"] == counts["restart"] + counts["prefix_error"],
+             f"initial parser count: {key}")
+@@ -223,7 +325,7 @@
+         require(status != "ok" and not counts["pass"], f"prefix failure: {key}")
+     keys = STAGES + ["generic_bytes"] + [k for p in PARSERS for k in (p, p + "_bytes")]
+     return dict(id=key, status=status, group=group, size=size, restart_at=counts.get("restart_at", ""),
+-                references=counts.get("references", ""), **{k: counts[k] for k in keys})
++                references=counts.get("references", ""), **{k: counts[k] for k in keys}, **root_stats)
+ 
+ 
+ def tsv(rows):
+@@ -266,9 +368,9 @@
+     plan["prefix"] = ("control", "Destination", len(b"[x](z:z)\n\n<q>"))
+     trace = csv.DictReader(io.StringIO((raw + prefix).decode(), newline=""), delimiter="\t")
+     require(trace.fieldnames == ["id", "kind", "a", "b"], "trace schema")
+-    docs, passes = [], []
+-    for key, events in groupby(trace, lambda r: r["id"]):
+-        docs.append(analyze(key, read_events(events), *plan[key], passes))
++    docs, passes, roots = [], [], []
++    for key, events in groupby(trace, lambda r: r["id"]):
++        docs.append(analyze(key, read_events(events), *plan[key], passes, roots))
+     require([r["id"] for r in docs] == list(plan), "missing or reordered cases")
+     first = {r["id"]: r for r in passes if r["attempt"] == 1}
+     by_id = {d["id"]: d for d in docs}
+@@ -279,7 +381,7 @@
+     for row in first.values():
+         if row["group"] in ("old", "extra"):
+             require(not row["hidden_tokens"], f"hidden token in excluded document: {row['id']}")
+-    tables = {"documents.tsv": tsv(docs), "passes.tsv": tsv(passes)}
++    tables = {"documents.tsv": tsv(docs), "passes.tsv": tsv(passes), "roots.tsv": tsv(roots)}
+     result = dict(revision=receipt["revision"], source=sha(encoded(receipt["source"])),
+                   receipt=sha(encoded(receipt)), trace=sha(raw), prefix=sha(prefix),
+                   tables={k: sha(v) for k, v in tables.items()})
+diff --git a/inline_trace.rs b/inline_trace.rs
+--- a/inline_trace.rs
++++ b/inline_trace.rs
+@@ -18,6 +18,44 @@
+     });
+ }
+ 
++pub(crate) fn native<'a>(
++    mut events: impl Iterator<Item = (pulldown_cmark::Event<'a>, std::ops::Range<usize>)>,
++) -> impl Iterator<Item = (pulldown_cmark::Event<'a>, std::ops::Range<usize>)> {
++    use pulldown_cmark::{Event, Tag};
++
++    let mut stack = Vec::new();
++    let mut count = 0;
++    let mut ended = false;
++    std::iter::from_fn(move || {
++        let Some((event, span)) = events.next() else {
++            if !ended {
++                record("native_eof", count, stack.len());
++                ended = true;
++            }
++            return None;
++        };
++        assert!(!ended);
++        let kind = match &event {
++            Event::Start(tag) => {
++                stack.push(tag.to_end());
++                match tag {
++                    Tag::CodeBlock(_) => "raw_code",
++                    _ => "raw_start",
++                }
++            }
++            Event::End(tag) => {
++                assert_eq!(stack.pop().as_ref(), Some(tag));
++                "raw_end"
++            }
++            Event::Rule => "raw_rule",
++            _ => "raw_leaf",
++        };
++        count += 1;
++        record(kind, span.start, span.end);
++        Some((event, span))
++    })
++}
++
+ fn case(out: &mut String, id: &str, source: &str, expected: Result<String, Error>) {
+     TRACE.with_borrow_mut(|t| assert!(t.replace(Vec::new()).is_none()));
+     let actual = to_html(source);

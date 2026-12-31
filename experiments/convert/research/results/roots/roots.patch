@@ -1,0 +1,63 @@
+diff --git a/src/inline/retry.rs b/src/inline/retry.rs
+--- a/src/inline/retry.rs
++++ b/src/inline/retry.rs
+@@ -204,6 +204,50 @@
+         }
+         true
+     }
++}
++
++fn next_risk(source: &str, start: usize) -> usize {
++    let bytes = source.as_bytes();
++    memchr::memchr3_iter(b'<', b'~', b'\\', &bytes[start..])
++        .map(|i| start + i)
++        .find(|&at| {
++            bytes[at] != b'\\' || bytes[..at].ends_with(b"]") && bytes.get(at + 1) == Some(&b'[')
++        })
++        .unwrap_or(source.len())
++}
++
++fn initial<'a>(
++    source: &'a str,
++    events: impl Iterator<Item = Located<'a>>,
++    conflicts: &mut Conflicts,
++) -> impl Iterator<Item = Event<'a>> {
++    let mut pending = Some((events.peekable(), conflicts));
++    let mut suffix = None;
++    let mut limit = next_risk(source, 0);
++    let mut depth = 0usize;
++    std::iter::from_fn(move || {
++        if let Some((input, _)) = &mut pending {
++            let (event, range) = input.peek()?;
++            if depth == 0
++                && range.start <= limit
++                && limit < range.end
++                && matches!(event, Event::Start(pulldown_cmark::Tag::CodeBlock(_)))
++            {
++                limit = next_risk(source, range.end);
++            }
++            if range.end <= limit || depth != 0 {
++                match event {
++                    Event::Start(_) => depth += 1,
++                    Event::End(_) => depth -= 1,
++                    _ => {}
++                }
++                return input.next().map(|(event, _)| event);
++            }
++            let (input, conflicts) = pending.take()?;
++            suffix = Some(resolve(source, input, conflicts, None, &[]));
++        }
++        suffix.as_mut()?.next()
++    })
+ }
+ 
+ pub(crate) fn render<'a>(
+@@ -225,7 +269,7 @@
+             render_inline(
+                 output,
+                 original_len,
+-                resolve(source, events, &mut conflicts, None, &changed),
++                initial(source, events, &mut conflicts),
+             )
+         } else {
+             let raw = references.then(labels::Recovery::default);

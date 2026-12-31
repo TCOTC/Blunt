@@ -1,0 +1,1581 @@
+id	ordinal	route	shape	start	end	risk_before	risk_after	events	outside	beyond
+011	1	routed	raw_start	5750	6951			86	0	0
+011	87	routed	raw_start	6951	7008			3	0	0
+011	90	routed	raw_start	7010	7272			18	0	0
+011	108	routed	raw_start	7272	7311			3	0	0
+011	111	routed	raw_start	7313	7616			34	0	0
+011	145	routed	raw_start	7616	7658			3	0	0
+011	148	routed	raw_code	7660	8128			18	0	0
+011	166	routed	raw_start	8132	8154			4	0	0
+011	170	routed	raw_code	8156	8208			5	0	0
+011	175	routed	raw_start	8212	8248			3	0	0
+011	178	routed	raw_code	8250	8730			18	0	0
+011	196	routed	raw_start	8734	8796			3	0	0
+011	199	routed	raw_start	8798	8832			3	0	0
+011	202	routed	raw_code	8834	9047			9	0	0
+011	211	routed	raw_start	9051	9095			3	0	0
+011	214	routed	raw_start	9097	9417			79	0	0
+011	293	routed	raw_start	9419	9446			3	0	0
+011	296	routed	raw_start	9448	9583			11	0	0
+011	307	routed	raw_rule	9583	9588			1	0	0
+011	308	routed	raw_start	9590	9637			3	0	0
+011	311	routed	raw_start	9639	9742			5	0	0
+011	316	routed	raw_start	9744	9765			3	0	0
+011	319	routed	raw_start	9767	10023			11	0	0
+011	330	routed	raw_start	10025	10084			3	0	0
+011	333	routed	raw_start	10086	10206			7	0	0
+011	340	routed	raw_start	10208	10240			3	0	0
+011	343	routed	raw_start	10242	10605			66	0	0
+011	409	routed	raw_start	10607	10895			8	0	0
+011	417	routed	raw_start	10895	10959			3	0	0
+011	420	routed	raw_start	10961	11047			3	0	0
+011	423	routed	raw_start	11049	11345			69	0	0
+011	492	routed	raw_start	11347	11546			10	0	0
+011	502	routed	raw_start	11546	11612			3	0	0
+011	505	routed	raw_start	11614	11909			7	0	0
+011	512	routed	raw_start	11911	11974			3	0	0
+011	515	routed	raw_start	11976	12109			5	0	0
+011	520	routed	raw_code	12111	12225			4	0	0
+011	524	routed	raw_start	12229	12255			3	0	0
+011	527	routed	raw_start	12257	12296			3	0	0
+011	530	routed	raw_start	12298	12612			22	0	0
+011	552	routed	raw_start	12612	12630			3	0	0
+011	555	routed	raw_start	12632	12870			5	0	0
+011	560	routed	raw_rule	12872	12877			1	0	0
+011	561	routed	raw_start	12879	12907			3	0	0
+011	564	routed	raw_start	12909	12942			3	0	0
+011	567	routed	raw_start	12944	13155			19	0	0
+011	586	routed	raw_start	13157	13291			15	0	0
+011	601	routed	raw_start	13293	13398			15	0	0
+011	616	routed	raw_start	13400	13478			11	0	0
+011	627	routed	raw_start	13480	13521			3	0	0
+011	630	routed	raw_start	13523	13742			7	0	0
+011	637	routed	raw_start	13744	13844			5	0	0
+011	642	routed	raw_start	13846	14305			3	0	0
+011	645	routed	raw_start	14307	14333			3	0	0
+011	648	routed	raw_start	14335	14518			11	0	0
+011	659	routed	raw_rule	14520	14525			1	0	0
+011	660	routed	raw_start	14527	14577			3	0	0
+011	663	routed	raw_start	14579	14600			3	0	0
+011	666	routed	raw_start	14602	14716			6	0	0
+011	672	routed	raw_start	14718	14910			6	0	0
+011	678	routed	raw_start	14912	15026			6	0	0
+011	684	routed	raw_start	15028	15167			6	0	0
+011	690	routed	raw_start	15169	15193			3	0	0
+011	693	routed	raw_start	15195	15634			40	0	0
+011	733	routed	raw_start	15636	15663			5	0	0
+011	738	routed	raw_rule	15665	15670			1	0	0
+011	739	routed	raw_start	15672	15692			3	0	0
+011	742	routed	raw_start	15694	15992			13	0	0
+011	755	routed	raw_start	15994	16676			99	0	0
+011	854	routed	raw_start	16678	16702			3	0	0
+011	857	routed	raw_start	16704	17011			70	0	0
+011	927	routed	raw_start	17013	17253			9	0	0
+011	936	routed	raw_start	17255	17274			3	0	0
+011	939	routed	raw_code	17276	17537			11	0	0
+011	950	routed	raw_rule	17541	17546			1	0	0
+011	951	routed	raw_start	17548	17568			3	0	0
+011	954	routed	raw_start	17570	18108			43	0	0
+011	997	routed	raw_start	18108	18250			3	0	0
+011	1000	routed	raw_start	18252	18490			11	0	0
+011	1011	routed	raw_rule	18492	18497			1	0	0
+011	1012	routed	raw_start	18499	18531			3	0	0
+011	1015	routed	raw_start	18533	18557			3	0	0
+011	1018	routed	raw_code	18559	18848			10	0	0
+011	1028	routed	raw_start	18852	18873			3	0	0
+011	1031	routed	raw_start	18875	18933			3	0	0
+011	1034	routed	raw_start	18935	19264			28	0	0
+011	1062	routed	raw_start	19264	19457			5	0	0
+011	1067	routed	raw_rule	19459	19464			1	0	0
+011	1068	routed	raw_start	19466	19490			5	0	0
+015	1	direct	raw_code	646	1340	706	1590	50	0	0
+015	51	direct	raw_start	1342	1364	1590	1590	3	0	0
+015	54	direct	raw_start	1365	1400	1590	1590	4	0	0
+015	58	direct	raw_start	1401	1423	1590	1590	3	0	0
+015	61	direct	raw_start	1424	1465	1590	1590	4	0	0
+015	65	direct	raw_start	1466	1528	1590	1590	4	0	0
+015	69	direct	raw_code	1533	1588	1590	1590	3	0	0
+016	1	direct	raw_start	0	24	297	297	3	0	0
+016	4	direct	raw_start	26	174	297	297	11	0	0
+016	15	direct	raw_start	176	228	297	297	5	0	0
+016	20	routed	raw_start	275	324			7	0	0
+016	27	routed	raw_start	326	476			7	0	0
+016	34	routed	raw_start	478	540			3	0	0
+016	37	routed	raw_start	542	651			14	0	0
+016	51	routed	raw_start	651	816			10	0	0
+016	61	routed	raw_start	818	882			3	0	0
+016	64	routed	raw_start	884	1013			10	0	0
+016	74	routed	raw_code	1019	1063			4	0	0
+016	78	routed	raw_start	1065	1170			5	0	0
+016	83	routed	raw_code	1176	1217			4	0	0
+016	87	routed	raw_start	1219	1265			3	0	0
+016	90	routed	raw_start	1267	1467			15	0	0
+016	105	routed	raw_code	1469	1604			9	0	0
+016	114	routed	raw_start	1690	1710			3	0	0
+016	117	routed	raw_start	1712	1838			11	0	0
+016	128	routed	raw_code	1844	1978			12	0	0
+016	140	routed	raw_start	1980	2271			19	0	0
+016	159	routed	raw_start	2273	2597			11	0	0
+016	170	routed	raw_start	2599	3592			35	0	0
+016	205	routed	raw_start	3594	3930			11	0	0
+016	216	routed	raw_start	3932	4004			3	0	0
+016	219	routed	raw_start	4006	4114			5	0	0
+016	224	routed	raw_start	4116	6617			134	0	0
+016	358	routed	raw_start	6617	6645			3	0	0
+016	361	routed	raw_start	6647	6944			18	0	0
+016	379	routed	raw_start	6946	6964			3	0	0
+016	382	routed	raw_start	6966	7019			3	0	0
+016	385	routed	raw_start	7021	7685			42	0	0
+016	427	routed	raw_start	7685	7866			7	0	0
+018	1	routed	raw_start	0	54			4	0	0
+018	5	routed	raw_start	56	75			3	0	0
+018	8	routed	raw_start	77	501			21	0	0
+018	29	routed	raw_start	503	925			22	0	0
+018	51	routed	raw_start	927	1102			11	0	0
+018	62	routed	raw_start	1104	1148			3	0	0
+018	65	routed	raw_start	1150	1164			3	0	0
+018	68	routed	raw_start	1166	1175			3	0	0
+018	71	routed	raw_start	1177	1194			3	0	0
+018	74	routed	raw_start	1196	1213			3	0	0
+018	77	routed	raw_start	1215	1235			3	0	0
+018	80	routed	raw_start	1237	1249			3	0	0
+018	83	routed	raw_start	1251	1281			3	0	0
+018	86	routed	raw_start	1283	1289			3	0	0
+018	89	routed	raw_start	1291	1299			3	0	0
+018	92	routed	raw_start	1301	1312			3	0	0
+018	95	routed	raw_start	1314	1330			3	0	0
+018	98	routed	raw_start	1332	1343			3	0	0
+018	101	routed	raw_start	1345	1367			3	0	0
+018	104	routed	raw_start	1369	1381			3	0	0
+018	107	routed	raw_start	1383	1397			3	0	0
+018	110	routed	raw_start	1399	1407			3	0	0
+018	113	routed	raw_start	1409	1424			3	0	0
+018	116	routed	raw_start	1426	1506			5	0	0
+018	121	routed	raw_start	1508	1519			3	0	0
+018	124	routed	raw_start	1521	1536			3	0	0
+018	127	routed	raw_start	1538	1552			3	0	0
+018	130	routed	raw_start	1554	1572			3	0	0
+018	133	routed	raw_start	1574	1581			3	0	0
+018	136	routed	raw_start	1583	1595			3	0	0
+018	139	routed	raw_start	1597	1613			3	0	0
+018	142	routed	raw_start	1615	1630			3	0	0
+018	145	routed	raw_start	1632	1648			3	0	0
+018	148	routed	raw_start	1650	1660			3	0	0
+019	1	routed	raw_start	35	170			8	0	0
+019	9	routed	raw_start	171	248			3	0	0
+019	12	routed	raw_start	251	300			6	0	0
+019	18	routed	raw_start	301	892			5	0	0
+019	23	routed	raw_start	895	945			6	0	0
+019	29	routed	raw_start	946	971			3	0	0
+019	32	routed	raw_start	972	1769			18	0	0
+019	50	routed	raw_start	1769	1913			3	0	0
+019	53	routed	raw_start	1916	1928			5	0	0
+019	58	routed	raw_start	1929	2214			9	0	0
+019	67	routed	raw_start	2215	2301			9	0	0
+019	76	routed	raw_start	2302	2691			3	0	0
+019	79	routed	raw_start	2692	2865			8	0	0
+019	87	routed	raw_code	2866	2930			3	0	0
+019	90	routed	raw_start	2932	3033			5	0	0
+019	95	routed	raw_code	3034	3154			3	0	0
+019	98	routed	raw_start	3156	3410			9	0	0
+019	107	routed	raw_start	3411	3583			14	0	0
+019	121	routed	raw_start	3584	3661			3	0	0
+019	124	routed	raw_start	3662	3777			5	0	0
+019	129	routed	raw_start	3778	3872			5	0	0
+019	134	routed	raw_start	3873	4000			5	0	0
+019	139	routed	raw_start	4001	4021			3	0	0
+019	142	routed	raw_start	4022	4254			3	0	0
+019	145	routed	raw_start	4255	4542			5	0	0
+019	150	routed	raw_start	4543	4769			5	0	0
+019	155	routed	raw_start	4770	5032			5	0	0
+019	160	routed	raw_start	5033	5042			3	0	0
+019	163	routed	raw_start	5043	5113			7	0	0
+019	170	routed	raw_start	5114	5142			3	0	0
+019	173	routed	raw_code	5143	5178			3	0	0
+019	176	routed	raw_start	5180	5199			3	0	0
+019	179	routed	raw_code	5200	5227			3	0	0
+019	182	routed	raw_start	5229	5290			3	0	0
+019	185	routed	raw_start	5291	5491			7	0	0
+019	192	routed	raw_start	5492	5662			13	0	0
+019	205	routed	raw_start	5662	5807			3	0	0
+020	1	routed	raw_start	363	510			14	0	0
+020	15	routed	raw_start	511	8674			370	0	0
+020	385	routed	raw_start	8674	8787			14	0	0
+020	399	routed	raw_start	8788	8940			14	0	0
+020	413	routed	raw_start	8941	9547			49	0	0
+020	462	routed	raw_start	9547	9698			14	0	0
+020	476	routed	raw_start	9699	9744			7	0	0
+020	483	routed	raw_start	9744	9868			14	0	0
+020	497	routed	raw_start	9869	9935			8	0	0
+020	505	routed	raw_start	9935	10062			14	0	0
+020	519	routed	raw_start	10063	10105			7	0	0
+020	526	routed	raw_start	10106	10212			8	0	0
+020	534	routed	raw_start	10213	10303			9	0	0
+020	543	routed	raw_start	10304	10409			8	0	0
+020	551	routed	raw_start	10410	10586			14	0	0
+020	565	routed	raw_start	10587	10680			14	0	0
+020	579	routed	raw_start	10680	10795			14	0	0
+020	593	routed	raw_start	10796	10843			3	0	0
+020	596	routed	raw_start	10844	10959			14	0	0
+020	610	routed	raw_start	10960	11094			5	0	0
+020	615	routed	raw_start	11095	11276			7	0	0
+020	622	routed	raw_start	11277	11428			7	0	0
+020	629	routed	raw_start	11429	11604			7	0	0
+020	636	routed	raw_code	11605	11995			3	0	0
+020	639	routed	raw_start	11997	12192			5	0	0
+020	644	routed	raw_start	12193	12383			7	0	0
+020	651	routed	raw_start	12384	12555			7	0	0
+020	658	routed	raw_start	12556	12776			7	0	0
+020	665	routed	raw_start	12777	12854			3	0	0
+020	668	routed	raw_start	12855	12966			5	0	0
+020	673	routed	raw_start	12967	13065			5	0	0
+020	678	routed	raw_start	13066	13192			5	0	0
+020	683	routed	raw_start	13193	13268			3	0	0
+020	686	routed	raw_start	13269	13647			14	0	0
+020	700	routed	raw_start	13648	13908			3	0	0
+020	703	routed	raw_start	13909	14352			18	0	0
+020	721	routed	raw_start	14352	14553			3	0	0
+020	724	routed	raw_start	14554	14954			5	0	0
+020	729	routed	raw_start	14955	15604			26	0	0
+020	755	routed	raw_start	15604	15873			5	0	0
+020	760	routed	raw_start	15874	16110			5	0	0
+020	765	routed	raw_start	16111	16597			26	0	0
+020	791	routed	raw_start	16597	16787			5	0	0
+020	796	routed	raw_start	16788	17103			5	0	0
+020	801	routed	raw_start	17104	17706			26	0	0
+020	827	routed	raw_start	17706	17950			5	0	0
+020	832	routed	raw_start	17951	18123			15	0	0
+020	847	routed	raw_start	18124	18283			15	0	0
+020	862	routed	raw_start	18284	18385			5	0	0
+020	867	routed	raw_start	18386	18525			15	0	0
+020	882	routed	raw_start	18526	18625			5	0	0
+020	887	routed	raw_start	18626	18723			6	0	0
+020	893	routed	raw_start	18724	18919			14	0	0
+020	907	routed	raw_start	18920	19213			3	0	0
+020	910	routed	raw_start	19214	19573			5	0	0
+020	915	routed	raw_start	19574	19841			5	0	0
+020	920	routed	raw_start	19842	20202			5	0	0
+020	925	routed	raw_start	20203	20411			14	0	0
+020	939	routed	raw_start	20412	20674			3	0	0
+020	942	routed	raw_start	20675	20999			5	0	0
+020	947	routed	raw_start	21000	21245			5	0	0
+020	952	routed	raw_start	21246	21573			5	0	0
+020	957	routed	raw_start	21574	21720			14	0	0
+020	971	routed	raw_start	21721	21766			5	0	0
+020	976	routed	raw_start	21767	22024			22	0	0
+020	998	routed	raw_start	22024	22077			6	0	0
+020	1004	routed	raw_start	22078	22197			8	0	0
+020	1012	routed	raw_start	22197	22428			14	0	0
+020	1026	routed	raw_start	22429	22598			9	0	0
+020	1035	routed	raw_start	22599	22793			10	0	0
+020	1045	routed	raw_start	22794	22954			11	0	0
+020	1056	routed	raw_start	22955	23141			10	0	0
+020	1066	routed	raw_start	23142	23292			9	0	0
+020	1075	routed	raw_start	23293	23523			10	0	0
+020	1085	routed	raw_start	23524	23693			11	0	0
+020	1096	routed	raw_start	23694	23910			10	0	0
+020	1106	routed	raw_code	23911	24617			3	0	0
+020	1109	routed	raw_start	24619	24739			14	0	0
+020	1123	routed	raw_start	24740	24787			7	0	0
+020	1130	routed	raw_start	24788	24876			8	0	0
+020	1138	routed	raw_start	24877	24955			9	0	0
+020	1147	routed	raw_start	24956	25051			8	0	0
+022	1	direct	raw_start	0	24	6411	6411	3	0	0
+022	4	direct	raw_start	25	3918	6411	6411	177	0	0
+022	181	direct	raw_start	3997	4037	6411	6411	3	0	0
+022	184	direct	raw_start	4038	5101	6411	6411	422	0	0
+022	606	direct	raw_start	5102	5114	6411	6411	5	0	0
+022	611	direct	raw_start	5115	5466	6411	6411	70	0	0
+022	681	direct	raw_start	5467	5822	6411	6411	71	0	0
+022	752	direct	raw_start	5823	5848	6411	6411	3	0	0
+022	755	direct	raw_start	5849	6175	6411	6411	18	0	0
+022	773	direct	raw_start	6175	6216	6411	6411	3	0	0
+022	776	direct	raw_code	6217	6679	6411	8324	3	0	0
+022	779	direct	raw_start	6681	6720	8324	8324	3	0	0
+022	782	direct	raw_start	6721	6768	8324	8324	3	0	0
+022	785	direct	raw_code	6769	7476	8324	8324	3	0	0
+022	788	direct	raw_start	7478	7495	8324	8324	3	0	0
+022	791	direct	raw_code	7496	7568	8324	8324	3	0	0
+022	794	direct	raw_start	7570	7618	8324	8324	3	0	0
+022	797	direct	raw_code	7619	8231	8324	8324	3	0	0
+022	800	direct	raw_start	8233	8250	8324	8324	3	0	0
+022	803	direct	raw_code	8251	8323	8324	8324	3	0	0
+023	1	routed	raw_start	1002	1204			11	0	0
+023	12	routed	raw_start	1205	1404			11	0	0
+023	23	routed	raw_start	1405	1598			11	0	0
+023	34	routed	raw_start	1599	1714			14	0	0
+023	48	routed	raw_start	1715	1850			5	0	0
+023	53	routed	raw_start	1851	2032			7	0	0
+023	60	routed	raw_start	2033	2184			7	0	0
+023	67	routed	raw_start	2185	2360			7	0	0
+023	74	routed	raw_code	2361	2751			3	0	0
+023	77	routed	raw_start	2753	2948			5	0	0
+023	82	routed	raw_start	2949	3139			7	0	0
+023	89	routed	raw_start	3140	3311			7	0	0
+023	96	routed	raw_start	3312	3532			7	0	0
+023	103	routed	raw_start	3533	3610			3	0	0
+023	106	routed	raw_start	3611	3722			5	0	0
+023	111	routed	raw_start	3723	3821			5	0	0
+023	116	routed	raw_start	3822	3948			5	0	0
+023	121	routed	raw_start	3949	4024			3	0	0
+023	124	routed	raw_start	4025	4140			14	0	0
+023	138	routed	raw_start	4141	4188			3	0	0
+023	141	routed	raw_start	4189	4398			14	0	0
+023	155	routed	raw_start	4399	4678			3	0	0
+023	158	routed	raw_start	4679	5122			18	0	0
+023	176	routed	raw_start	5122	5342			3	0	0
+023	179	routed	raw_start	5343	5779			5	0	0
+023	184	routed	raw_start	5780	6429			26	0	0
+023	210	routed	raw_start	6429	6734			5	0	0
+023	215	routed	raw_start	6735	6995			5	0	0
+023	220	routed	raw_start	6996	7482			26	0	0
+023	246	routed	raw_start	7482	7672			5	0	0
+023	251	routed	raw_start	7673	8013			5	0	0
+023	256	routed	raw_start	8014	8610			26	0	0
+023	282	routed	raw_start	8610	8879			5	0	0
+023	287	routed	raw_start	8880	9052			14	0	0
+023	301	routed	raw_start	9053	9258			3	0	0
+023	304	routed	raw_start	9259	9504			5	0	0
+023	309	routed	raw_start	9505	9712			5	0	0
+023	314	routed	raw_start	9713	9969			5	0	0
+023	319	routed	raw_start	9970	10102			14	0	0
+023	333	routed	raw_start	10103	10173			9	0	0
+023	342	routed	raw_start	10174	10298			10	0	0
+023	352	routed	raw_start	10299	10404			11	0	0
+023	363	routed	raw_start	10405	10511			10	0	0
+023	373	routed	raw_code	10512	10560			3	0	0
+023	376	routed	raw_start	10562	10708			9	0	0
+023	385	routed	raw_start	10709	10931			11	0	0
+023	396	routed	raw_start	10932	11095			11	0	0
+023	407	routed	raw_start	11096	11290			11	0	0
+023	418	routed	raw_start	11291	11410			14	0	0
+023	432	routed	raw_start	11411	11495			7	0	0
+023	439	routed	raw_start	11496	11649			8	0	0
+023	447	routed	raw_start	11650	11770			9	0	0
+023	456	routed	raw_start	11771	11904			8	0	0
+023	464	routed	raw_code	11905	12071			3	0	0
+023	467	routed	raw_start	12073	12281			14	0	0
+023	481	routed	raw_start	12282	12690			3	0	0
+023	484	routed	raw_start	12691	13202			5	0	0
+023	489	routed	raw_start	13203	13599			5	0	0
+023	494	routed	raw_start	13600	14103			5	0	0
+023	499	routed	raw_start	14104	14231			14	0	0
+023	513	routed	raw_start	14232	14317			3	0	0
+023	516	routed	raw_start	14318	14470			14	0	0
+023	530	routed	raw_start	14471	18720			196	0	0
+023	726	routed	raw_start	18720	18840			14	0	0
+023	740	routed	raw_start	18841	18851			3	0	0
+023	743	routed	raw_start	18852	18878			3	0	0
+023	746	routed	raw_code	18879	18903			3	0	0
+023	749	routed	raw_start	18905	18921			3	0	0
+023	752	routed	raw_start	18922	18941			3	0	0
+023	755	routed	raw_code	18942	18964			3	0	0
+023	758	routed	raw_start	18966	18999			3	0	0
+023	761	routed	raw_code	19000	19020			3	0	0
+024	1	routed	raw_start	813	996			11	0	0
+024	12	routed	raw_start	997	1186			11	0	0
+024	23	routed	raw_start	1187	1364			11	0	0
+024	34	routed	raw_start	1365	1480			14	0	0
+024	48	routed	raw_start	1481	1616			5	0	0
+024	53	routed	raw_start	1617	1798			7	0	0
+024	60	routed	raw_start	1799	1950			7	0	0
+024	67	routed	raw_start	1951	2126			7	0	0
+024	74	routed	raw_code	2127	2517			3	0	0
+024	77	routed	raw_start	2519	2594			3	0	0
+024	80	routed	raw_start	2595	2767			14	0	0
+024	94	routed	raw_start	2768	2827			3	0	0
+024	97	routed	raw_start	2828	2925			5	0	0
+024	102	routed	raw_start	2926	3013			5	0	0
+024	107	routed	raw_start	3014	3113			5	0	0
+024	112	routed	raw_start	3114	3246			14	0	0
+024	126	routed	raw_start	3247	3312			9	0	0
+024	135	routed	raw_code	3313	3356			3	0	0
+024	138	routed	raw_start	3358	3504			9	0	0
+024	147	routed	raw_start	3505	3624			14	0	0
+024	161	routed	raw_start	3625	3702			7	0	0
+024	168	routed	raw_code	3703	3954			3	0	0
+024	171	routed	raw_start	3956	3983			5	0	0
+024	176	routed	raw_code	3984	4214			3	0	0
+024	179	routed	raw_start	4216	4424			14	0	0
+024	193	routed	raw_start	4425	4687			3	0	0
+024	196	routed	raw_start	4688	5015			5	0	0
+024	201	routed	raw_start	5016	5159			5	0	0
+024	206	routed	raw_start	5160	5491			5	0	0
+024	211	routed	raw_start	5492	5619			14	0	0
+024	225	routed	raw_start	5620	5705			3	0	0
+024	228	routed	raw_start	5706	5858			14	0	0
+024	242	routed	raw_start	5859	10166			196	0	0
+027	1	routed	raw_start	1171	1394			11	0	0
+027	12	routed	raw_start	1395	1617			11	0	0
+027	23	routed	raw_start	1618	1821			11	0	0
+027	34	routed	raw_start	1822	1937			14	0	0
+027	48	routed	raw_start	1938	2073			5	0	0
+027	53	routed	raw_start	2074	2255			7	0	0
+027	60	routed	raw_start	2256	2407			7	0	0
+027	67	routed	raw_start	2408	2583			7	0	0
+027	74	routed	raw_code	2584	2974			3	0	0
+027	77	routed	raw_start	2976	3171			5	0	0
+027	82	routed	raw_start	3172	3362			7	0	0
+027	89	routed	raw_start	3363	3534			7	0	0
+027	96	routed	raw_start	3535	3755			7	0	0
+027	103	routed	raw_start	3756	3833			3	0	0
+027	106	routed	raw_start	3834	3945			5	0	0
+027	111	routed	raw_start	3946	4044			5	0	0
+027	116	routed	raw_start	4045	4171			5	0	0
+027	121	routed	raw_start	4172	4247			3	0	0
+027	124	routed	raw_start	4248	4314			5	0	0
+027	129	routed	raw_start	4315	4412			7	0	0
+027	136	routed	raw_start	4413	4499			7	0	0
+027	143	routed	raw_start	4500	4583			7	0	0
+027	150	routed	raw_start	4584	4756			14	0	0
+027	164	routed	raw_start	4757	4962			3	0	0
+027	167	routed	raw_start	4963	5208			5	0	0
+027	172	routed	raw_start	5209	5416			5	0	0
+027	177	routed	raw_start	5417	5673			5	0	0
+027	182	routed	raw_start	5674	5806			14	0	0
+027	196	routed	raw_start	5807	5903			9	0	0
+027	205	routed	raw_start	5904	6054			10	0	0
+027	215	routed	raw_start	6055	6186			11	0	0
+027	226	routed	raw_start	6187	6319			10	0	0
+027	236	routed	raw_code	6320	6394			3	0	0
+027	239	routed	raw_start	6396	6542			9	0	0
+027	248	routed	raw_start	6543	6765			11	0	0
+027	259	routed	raw_start	6766	6929			11	0	0
+027	270	routed	raw_start	6930	7124			11	0	0
+027	281	routed	raw_start	7125	7244			14	0	0
+027	295	routed	raw_start	7245	7352			7	0	0
+027	302	routed	raw_start	7353	7517			8	0	0
+027	310	routed	raw_start	7518	7658			9	0	0
+027	319	routed	raw_start	7659	7806			8	0	0
+027	327	routed	raw_code	7807	8346			3	0	0
+027	330	routed	raw_start	8348	8976			44	0	0
+027	374	routed	raw_start	8977	9104			14	0	0
+027	388	routed	raw_start	9105	9291			7	0	0
+027	395	routed	raw_start	9292	9377			3	0	0
+027	398	routed	raw_start	9378	9530			14	0	0
+027	412	routed	raw_start	9531	14376			232	0	0
+027	644	routed	raw_start	14376	14496			14	0	0
+027	658	routed	raw_start	14497	14507			3	0	0
+027	661	routed	raw_start	14508	14534			3	0	0
+027	664	routed	raw_code	14535	14559			3	0	0
+027	667	routed	raw_start	14561	14577			3	0	0
+027	670	routed	raw_start	14578	14597			3	0	0
+027	673	routed	raw_code	14598	14620			3	0	0
+027	676	routed	raw_start	14622	14655			3	0	0
+027	679	routed	raw_code	14656	14676			3	0	0
+028	1	routed	raw_start	1102	1217			14	0	0
+028	15	routed	raw_start	1218	1353			5	0	0
+028	20	routed	raw_start	1354	1535			7	0	0
+028	27	routed	raw_start	1536	1687			7	0	0
+028	34	routed	raw_start	1688	1863			7	0	0
+028	41	routed	raw_code	1864	2254			3	0	0
+028	44	routed	raw_start	2256	2451			5	0	0
+028	49	routed	raw_start	2452	2642			7	0	0
+028	56	routed	raw_start	2643	2814			7	0	0
+028	63	routed	raw_start	2815	3035			7	0	0
+028	70	routed	raw_start	3036	3113			3	0	0
+028	73	routed	raw_start	3114	3225			5	0	0
+028	78	routed	raw_start	3226	3324			5	0	0
+028	83	routed	raw_start	3325	3451			5	0	0
+028	88	routed	raw_start	3452	3527			3	0	0
+028	91	routed	raw_start	3528	3700			14	0	0
+028	105	routed	raw_start	3701	3906			3	0	0
+028	108	routed	raw_start	3907	4152			5	0	0
+028	113	routed	raw_start	4153	4360			5	0	0
+028	118	routed	raw_start	4361	4617			5	0	0
+028	123	routed	raw_start	4618	4750			14	0	0
+028	137	routed	raw_start	4751	4834			9	0	0
+028	146	routed	raw_start	4835	4972			10	0	0
+028	156	routed	raw_start	4973	5091			11	0	0
+028	167	routed	raw_start	5092	5211			10	0	0
+028	177	routed	raw_code	5212	5273			3	0	0
+028	180	routed	raw_start	5275	5421			9	0	0
+028	189	routed	raw_start	5422	5644			11	0	0
+028	200	routed	raw_start	5645	5808			11	0	0
+028	211	routed	raw_start	5809	6003			11	0	0
+028	222	routed	raw_start	6004	6123			14	0	0
+028	236	routed	raw_start	6124	6383			21	0	0
+028	257	routed	raw_start	6384	6483			3	0	0
+028	260	routed	raw_start	6484	7021			59	0	0
+028	319	routed	raw_start	7022	7262			3	0	0
+028	322	routed	raw_start	7263	7390			14	0	0
+028	336	routed	raw_start	7391	7476			3	0	0
+028	339	routed	raw_start	7477	7629			14	0	0
+028	353	routed	raw_start	7630	11714			192	0	0
+028	545	routed	raw_start	11714	11834			14	0	0
+028	559	routed	raw_start	11835	11845			3	0	0
+028	562	routed	raw_start	11846	11872			3	0	0
+028	565	routed	raw_code	11873	11897			3	0	0
+028	568	routed	raw_start	11899	11915			3	0	0
+028	571	routed	raw_start	11916	11935			3	0	0
+028	574	routed	raw_code	11936	11958			3	0	0
+028	577	routed	raw_start	11960	11993			3	0	0
+028	580	routed	raw_code	11994	12014			3	0	0
+029	1	routed	raw_start	960	1147			11	0	0
+029	12	routed	raw_start	1148	1341			11	0	0
+029	23	routed	raw_start	1342	1524			11	0	0
+029	34	routed	raw_start	1525	2758			48	0	0
+029	82	routed	raw_start	2759	2874			14	0	0
+029	96	routed	raw_start	2875	3010			5	0	0
+029	101	routed	raw_start	3011	3192			7	0	0
+029	108	routed	raw_start	3193	3344			7	0	0
+029	115	routed	raw_start	3345	3520			7	0	0
+029	122	routed	raw_code	3521	3911			3	0	0
+029	125	routed	raw_start	3913	4108			5	0	0
+029	130	routed	raw_start	4109	4299			7	0	0
+029	137	routed	raw_start	4300	4471			7	0	0
+029	144	routed	raw_start	4472	4692			7	0	0
+029	151	routed	raw_start	4693	4770			3	0	0
+029	154	routed	raw_start	4771	4882			5	0	0
+029	159	routed	raw_start	4883	4981			5	0	0
+029	164	routed	raw_start	4982	5108			5	0	0
+029	169	routed	raw_start	5109	5184			3	0	0
+029	172	routed	raw_start	5185	5300			14	0	0
+029	186	routed	raw_start	5301	5348			3	0	0
+029	189	routed	raw_start	5349	5558			14	0	0
+029	203	routed	raw_start	5559	5838			3	0	0
+029	206	routed	raw_start	5839	6282			18	0	0
+029	224	routed	raw_start	6282	6502			3	0	0
+029	227	routed	raw_start	6503	6939			5	0	0
+029	232	routed	raw_start	6940	7589			26	0	0
+029	258	routed	raw_start	7589	7894			5	0	0
+029	263	routed	raw_start	7895	8155			5	0	0
+029	268	routed	raw_start	8156	8642			26	0	0
+029	294	routed	raw_start	8642	8832			5	0	0
+029	299	routed	raw_start	8833	9173			5	0	0
+029	304	routed	raw_start	9174	9770			26	0	0
+029	330	routed	raw_start	9770	10039			5	0	0
+029	335	routed	raw_start	10040	10212			14	0	0
+029	349	routed	raw_start	10213	10418			3	0	0
+029	352	routed	raw_start	10419	10664			5	0	0
+029	357	routed	raw_start	10665	10872			5	0	0
+029	362	routed	raw_start	10873	11129			5	0	0
+029	367	routed	raw_start	11130	11262			14	0	0
+029	381	routed	raw_start	11263	11341			9	0	0
+029	390	routed	raw_start	11342	11474			10	0	0
+029	400	routed	raw_start	11475	11588			11	0	0
+029	411	routed	raw_start	11589	11703			10	0	0
+029	421	routed	raw_code	11704	11760			3	0	0
+029	424	routed	raw_start	11762	11908			9	0	0
+029	433	routed	raw_start	11909	12131			11	0	0
+029	444	routed	raw_start	12132	12295			11	0	0
+029	455	routed	raw_start	12296	12490			11	0	0
+029	466	routed	raw_start	12491	12610			14	0	0
+029	480	routed	raw_start	12611	12704			7	0	0
+029	487	routed	raw_start	12705	12855			8	0	0
+029	495	routed	raw_start	12856	12982			9	0	0
+029	504	routed	raw_start	12983	13116			8	0	0
+029	512	routed	raw_code	13117	13496			3	0	0
+029	515	routed	raw_start	13498	13706			14	0	0
+029	529	routed	raw_start	13707	14113			3	0	0
+029	532	routed	raw_start	14114	14441			5	0	0
+029	537	routed	raw_start	14442	14836			5	0	0
+029	542	routed	raw_start	14837	15338			5	0	0
+029	547	routed	raw_start	15339	15466			14	0	0
+029	561	routed	raw_start	15467	15552			3	0	0
+029	564	routed	raw_start	15553	15705			14	0	0
+029	578	routed	raw_start	15706	19850			192	0	0
+029	770	routed	raw_start	19850	19970			14	0	0
+029	784	routed	raw_start	19971	19981			3	0	0
+029	787	routed	raw_start	19982	20008			3	0	0
+029	790	routed	raw_code	20009	20033			3	0	0
+029	793	routed	raw_start	20035	20051			3	0	0
+029	796	routed	raw_start	20052	20071			3	0	0
+029	799	routed	raw_code	20072	20094			3	0	0
+029	802	routed	raw_start	20096	20129			3	0	0
+029	805	routed	raw_code	20130	20150			3	0	0
+030	1	routed	raw_start	1018	1243			11	0	0
+030	12	routed	raw_start	1244	1459			11	0	0
+030	23	routed	raw_start	1460	1662			11	0	0
+030	34	routed	raw_start	1663	1778			14	0	0
+030	48	routed	raw_start	1779	1914			5	0	0
+030	53	routed	raw_start	1915	2096			7	0	0
+030	60	routed	raw_start	2097	2248			7	0	0
+030	67	routed	raw_start	2249	2424			7	0	0
+030	74	routed	raw_code	2425	2815			3	0	0
+030	77	routed	raw_start	2817	3012			5	0	0
+030	82	routed	raw_start	3013	3203			7	0	0
+030	89	routed	raw_start	3204	3375			7	0	0
+030	96	routed	raw_start	3376	3596			7	0	0
+030	103	routed	raw_start	3597	3674			3	0	0
+030	106	routed	raw_start	3675	3786			5	0	0
+030	111	routed	raw_start	3787	3885			5	0	0
+030	116	routed	raw_start	3886	4012			5	0	0
+030	121	routed	raw_start	4013	4088			3	0	0
+030	124	routed	raw_start	4089	4155			5	0	0
+030	129	routed	raw_start	4156	4253			7	0	0
+030	136	routed	raw_start	4254	4340			7	0	0
+030	143	routed	raw_start	4341	4424			7	0	0
+030	150	routed	raw_start	4425	4597			14	0	0
+030	164	routed	raw_start	4598	4803			3	0	0
+030	167	routed	raw_start	4804	5049			5	0	0
+030	172	routed	raw_start	5050	5257			5	0	0
+030	177	routed	raw_start	5258	5514			5	0	0
+030	182	routed	raw_start	5515	5647			14	0	0
+030	196	routed	raw_start	5648	5713			9	0	0
+030	205	routed	raw_start	5714	5833			10	0	0
+030	215	routed	raw_start	5834	5934			11	0	0
+030	226	routed	raw_start	5935	6036			10	0	0
+030	236	routed	raw_code	6037	6080			3	0	0
+030	239	routed	raw_start	6082	6228			9	0	0
+030	248	routed	raw_start	6229	6451			11	0	0
+030	259	routed	raw_start	6452	6615			11	0	0
+030	270	routed	raw_start	6616	6810			11	0	0
+030	281	routed	raw_start	6811	6930			14	0	0
+030	295	routed	raw_start	6931	7045			5	0	0
+030	300	routed	raw_start	7046	7241			6	0	0
+030	306	routed	raw_start	7242	7387			7	0	0
+030	313	routed	raw_start	7388	7559			6	0	0
+030	319	routed	raw_code	7560	8236			3	0	0
+030	322	routed	raw_start	8238	8788			15	0	0
+030	337	routed	raw_start	8789	9081			46	0	0
+030	383	routed	raw_start	9082	9098			3	0	0
+030	386	routed	raw_start	9099	9817			15	0	0
+030	401	routed	raw_start	9818	10148			46	0	0
+030	447	routed	raw_start	10149	10156			3	0	0
+030	450	routed	raw_start	10157	10181			3	0	0
+030	453	routed	raw_start	10182	10739			15	0	0
+030	468	routed	raw_start	10740	11031			46	0	0
+030	514	routed	raw_start	11032	11039			3	0	0
+030	517	routed	raw_start	11040	11056			3	0	0
+030	520	routed	raw_start	11057	11688			15	0	0
+030	535	routed	raw_start	11689	12002			46	0	0
+030	581	routed	raw_start	12003	12010			3	0	0
+030	584	routed	raw_start	12011	12798			53	0	0
+030	637	routed	raw_start	12799	12899			7	0	0
+030	644	routed	raw_start	12900	13052			9	0	0
+030	653	routed	raw_start	13053	13191			9	0	0
+030	662	routed	raw_start	13192	13332			9	0	0
+030	671	routed	raw_code	13333	13517			3	0	0
+030	674	routed	raw_start	13519	14211			46	0	0
+030	720	routed	raw_start	14212	14323			3	0	0
+030	723	routed	raw_start	14324	14486			19	0	0
+030	742	routed	raw_start	14486	14762			3	0	0
+030	745	routed	raw_start	14763	15230			49	0	0
+030	794	routed	raw_start	15231	15247			3	0	0
+030	797	routed	raw_start	15248	15372			3	0	0
+030	800	routed	raw_start	15373	15548			19	0	0
+030	819	routed	raw_start	15548	15916			3	0	0
+030	822	routed	raw_start	15917	16441			51	0	0
+030	873	routed	raw_start	16442	16449			3	0	0
+030	876	routed	raw_start	16450	16474			3	0	0
+030	879	routed	raw_start	16475	16561			3	0	0
+030	882	routed	raw_start	16562	16720			19	0	0
+030	901	routed	raw_start	16720	16974			3	0	0
+030	904	routed	raw_start	16975	17491			51	0	0
+030	955	routed	raw_start	17492	17499			3	0	0
+030	958	routed	raw_start	17500	17516			3	0	0
+030	961	routed	raw_start	17517	17639			3	0	0
+030	964	routed	raw_start	17640	17811			19	0	0
+030	983	routed	raw_start	17811	18166			3	0	0
+030	986	routed	raw_start	18167	18671			51	0	0
+030	1037	routed	raw_start	18672	18679			3	0	0
+030	1040	routed	raw_start	18680	18888			14	0	0
+030	1054	routed	raw_start	18889	19278			3	0	0
+030	1057	routed	raw_start	19279	19779			5	0	0
+030	1062	routed	raw_start	19780	20159			5	0	0
+030	1067	routed	raw_start	20160	20650			5	0	0
+030	1072	routed	raw_start	20651	20778			14	0	0
+030	1086	routed	raw_start	20779	20965			7	0	0
+030	1093	routed	raw_start	20966	21051			3	0	0
+030	1096	routed	raw_start	21052	21204			14	0	0
+030	1110	routed	raw_start	21205	28208			310	0	0
+030	1420	routed	raw_start	28208	28328			14	0	0
+030	1434	routed	raw_start	28329	28339			3	0	0
+030	1437	routed	raw_start	28340	28366			3	0	0
+030	1440	routed	raw_code	28367	28391			3	0	0
+030	1443	routed	raw_start	28393	28409			3	0	0
+030	1446	routed	raw_start	28410	28429			3	0	0
+030	1449	routed	raw_code	28430	28452			3	0	0
+030	1452	routed	raw_start	28454	28487			3	0	0
+030	1455	routed	raw_code	28488	28508			3	0	0
+031	1	routed	raw_start	817	1018			11	0	0
+031	12	routed	raw_start	1019	1217			11	0	0
+031	23	routed	raw_start	1218	1407			11	0	0
+031	34	routed	raw_start	1408	2537			48	0	0
+031	82	routed	raw_start	2538	2653			14	0	0
+031	96	routed	raw_start	2654	2789			5	0	0
+031	101	routed	raw_start	2790	2971			7	0	0
+031	108	routed	raw_start	2972	3123			7	0	0
+031	115	routed	raw_start	3124	3299			7	0	0
+031	122	routed	raw_code	3300	3690			3	0	0
+031	125	routed	raw_start	3692	3887			5	0	0
+031	130	routed	raw_start	3888	4078			7	0	0
+031	137	routed	raw_start	4079	4250			7	0	0
+031	144	routed	raw_start	4251	4471			7	0	0
+031	151	routed	raw_start	4472	4549			3	0	0
+031	154	routed	raw_start	4550	4661			5	0	0
+031	159	routed	raw_start	4662	4760			5	0	0
+031	164	routed	raw_start	4761	4887			5	0	0
+031	169	routed	raw_start	4888	4963			3	0	0
+031	172	routed	raw_start	4964	5079			14	0	0
+031	186	routed	raw_start	5080	5127			3	0	0
+031	189	routed	raw_start	5128	5344			14	0	0
+031	203	routed	raw_start	5345	5624			3	0	0
+031	206	routed	raw_start	5625	6068			18	0	0
+031	224	routed	raw_start	6068	6288			3	0	0
+031	227	routed	raw_start	6289	6725			5	0	0
+031	232	routed	raw_start	6726	7375			26	0	0
+031	258	routed	raw_start	7375	7680			5	0	0
+031	263	routed	raw_start	7681	7941			5	0	0
+031	268	routed	raw_start	7942	8428			26	0	0
+031	294	routed	raw_start	8428	8618			5	0	0
+031	299	routed	raw_start	8619	8959			5	0	0
+031	304	routed	raw_start	8960	9562			26	0	0
+031	330	routed	raw_start	9562	9831			5	0	0
+031	335	routed	raw_start	9832	10004			15	0	0
+031	350	routed	raw_start	10005	10164			15	0	0
+031	365	routed	raw_start	10165	10266			5	0	0
+031	370	routed	raw_start	10267	10406			15	0	0
+031	385	routed	raw_start	10407	10506			5	0	0
+031	390	routed	raw_start	10507	10604			6	0	0
+031	396	routed	raw_start	10605	10777			14	0	0
+031	410	routed	raw_start	10778	10983			3	0	0
+031	413	routed	raw_start	10984	11229			5	0	0
+031	418	routed	raw_start	11230	11437			5	0	0
+031	423	routed	raw_start	11438	11694			5	0	0
+031	428	routed	raw_start	11695	11827			14	0	0
+031	442	routed	raw_start	11828	11893			9	0	0
+031	451	routed	raw_start	11894	12013			10	0	0
+031	461	routed	raw_start	12014	12114			11	0	0
+031	472	routed	raw_start	12115	12216			10	0	0
+031	482	routed	raw_code	12217	12260			3	0	0
+031	485	routed	raw_start	12262	12408			9	0	0
+031	494	routed	raw_start	12409	12631			11	0	0
+031	505	routed	raw_start	12632	12795			11	0	0
+031	516	routed	raw_start	12796	12990			11	0	0
+031	527	routed	raw_start	12991	13110			14	0	0
+031	541	routed	raw_start	13111	13207			5	0	0
+031	546	routed	raw_start	13208	13385			6	0	0
+031	552	routed	raw_start	13386	13513			7	0	0
+031	559	routed	raw_start	13514	13667			6	0	0
+031	565	routed	raw_code	13668	14215			3	0	0
+031	568	routed	raw_start	14217	14832			19	0	0
+031	587	routed	raw_start	14833	15117			57	0	0
+031	644	routed	raw_start	15118	15134			3	0	0
+031	647	routed	raw_start	15135	15957			19	0	0
+031	666	routed	raw_start	15958	16283			57	0	0
+031	723	routed	raw_start	16284	16291			3	0	0
+031	726	routed	raw_start	16292	16316			3	0	0
+031	729	routed	raw_start	16317	16903			19	0	0
+031	748	routed	raw_start	16904	17187			57	0	0
+031	805	routed	raw_start	17188	17195			3	0	0
+031	808	routed	raw_start	17196	17212			3	0	0
+031	811	routed	raw_start	17213	17914			19	0	0
+031	830	routed	raw_start	17915	18223			57	0	0
+031	887	routed	raw_start	18224	18231			3	0	0
+031	890	routed	raw_start	18232	18316			7	0	0
+031	897	routed	raw_start	18317	18453			9	0	0
+031	906	routed	raw_start	18454	18576			9	0	0
+031	915	routed	raw_start	18577	18701			9	0	0
+031	924	routed	raw_code	18702	18851			3	0	0
+031	927	routed	raw_start	18853	18964			3	0	0
+031	930	routed	raw_start	18965	19127			19	0	0
+031	949	routed	raw_start	19127	19403			3	0	0
+031	952	routed	raw_start	19404	19871			49	0	0
+031	1001	routed	raw_start	19872	19888			3	0	0
+031	1004	routed	raw_start	19889	20013			3	0	0
+031	1007	routed	raw_start	20014	20189			19	0	0
+031	1026	routed	raw_start	20189	20557			3	0	0
+031	1029	routed	raw_start	20558	21082			51	0	0
+031	1080	routed	raw_start	21083	21090			3	0	0
+031	1083	routed	raw_start	21091	21115			3	0	0
+031	1086	routed	raw_start	21116	21202			3	0	0
+031	1089	routed	raw_start	21203	21361			19	0	0
+031	1108	routed	raw_start	21361	21615			3	0	0
+031	1111	routed	raw_start	21616	22132			51	0	0
+031	1162	routed	raw_start	22133	22140			3	0	0
+031	1165	routed	raw_start	22141	22157			3	0	0
+031	1168	routed	raw_start	22158	22280			3	0	0
+031	1171	routed	raw_start	22281	22452			19	0	0
+031	1190	routed	raw_start	22452	22807			3	0	0
+031	1193	routed	raw_start	22808	23312			51	0	0
+031	1244	routed	raw_start	23313	23320			3	0	0
+031	1247	routed	raw_start	23321	23529			14	0	0
+031	1261	routed	raw_start	23530	23933			3	0	0
+031	1264	routed	raw_start	23934	24440			5	0	0
+031	1269	routed	raw_start	24441	24832			5	0	0
+031	1274	routed	raw_start	24833	25331			5	0	0
+031	1279	routed	raw_start	25332	25459			14	0	0
+031	1293	routed	raw_start	25460	25545			3	0	0
+031	1296	routed	raw_start	25546	25698			14	0	0
+031	1310	routed	raw_start	25699	32918			310	0	0
+031	1620	routed	raw_start	32918	33038			14	0	0
+031	1634	routed	raw_start	33039	33049			3	0	0
+031	1637	routed	raw_start	33050	33076			3	0	0
+031	1640	routed	raw_code	33077	33101			3	0	0
+031	1643	routed	raw_start	33103	33119			3	0	0
+031	1646	routed	raw_start	33120	33139			3	0	0
+031	1649	routed	raw_code	33140	33162			3	0	0
+031	1652	routed	raw_start	33164	33197			3	0	0
+031	1655	routed	raw_code	33198	33218			3	0	0
+034	1	routed	raw_start	1216	1386			13	0	0
+034	14	routed	raw_start	1388	1400			3	0	0
+034	17	routed	raw_code	1401	1525			3	0	0
+034	20	routed	raw_start	1527	1565			6	0	0
+035	1	direct	raw_code	4601	5236	4974	7460	3	0	0
+035	4	direct	raw_start	5238	5308	7460	7460	5	0	0
+035	9	direct	raw_code	5309	5848	7460	7460	3	0	0
+035	12	direct	raw_start	5850	6213	7460	7460	16	0	0
+035	28	direct	raw_code	6214	6456	7460	7460	3	0	0
+035	31	direct	raw_start	6458	6594	7460	7460	5	0	0
+035	36	direct	raw_start	6596	6607	7460	7460	3	0	0
+035	39	direct	raw_start	6608	6692	7460	7460	7	0	0
+035	46	direct	raw_start	6693	6886	7460	7460	13	0	0
+035	59	direct	raw_start	6886	6954	7460	7460	3	0	0
+035	62	direct	raw_start	6955	7018	7460	7460	3	0	0
+035	65	direct	raw_start	7019	7317	7460	7460	17	0	0
+035	82	direct	raw_start	7317	7460	7460	7460	7	0	0
+039	1	routed	raw_start	123	309			9	0	0
+039	10	routed	raw_start	310	324			3	0	0
+039	13	routed	raw_start	325	671			23	0	0
+039	36	routed	raw_code	672	948			3	0	0
+039	39	routed	raw_start	950	1148			9	0	0
+039	48	routed	raw_start	1149	1351			20	0	0
+039	68	routed	raw_start	1352	1439			5	0	0
+039	73	routed	raw_start	1440	1455			3	0	0
+039	76	routed	raw_start	1456	1551			7	0	0
+039	83	routed	raw_code	1552	1730			3	0	0
+039	86	routed	raw_start	1732	1918			7	0	0
+039	93	routed	raw_start	1919	2093			11	0	0
+039	104	routed	raw_start	2094	2471			15	0	0
+039	119	routed	raw_start	2472	2499			3	0	0
+039	122	routed	raw_start	2500	2670			9	0	0
+039	131	routed	raw_code	2671	3461			3	0	0
+039	134	routed	raw_start	3463	3642			9	0	0
+039	143	routed	raw_start	3643	3676			3	0	0
+039	146	routed	raw_start	3677	3801			12	0	0
+039	158	routed	raw_start	3801	3857			3	0	0
+039	161	routed	raw_code	3858	4173			3	0	0
+039	164	routed	raw_start	4175	4189			3	0	0
+039	167	routed	raw_start	4190	4424			13	0	0
+039	180	routed	raw_start	4425	4582			5	0	0
+040	1	routed	raw_start	1907	2047			17	0	0
+040	18	routed	raw_start	2047	2067			3	0	0
+040	21	routed	raw_start	2067	2112			3	0	0
+040	24	routed	raw_start	2113	2139			3	0	0
+040	27	routed	raw_code	2139	2209			3	0	0
+040	30	routed	raw_start	2211	2267			3	0	0
+040	33	routed	raw_code	2267	2704			3	0	0
+040	36	routed	raw_start	2705	2791			3	0	0
+040	39	routed	raw_start	2792	2820			3	0	0
+040	42	routed	raw_start	2821	2982			3	0	0
+040	45	routed	raw_code	2983	3475			3	0	0
+040	48	routed	raw_start	3476	3658			7	0	0
+040	55	routed	raw_start	3659	3999			13	0	0
+040	68	routed	raw_start	4000	4385			18	0	0
+040	86	routed	raw_code	4386	4926			3	0	0
+040	89	routed	raw_start	4927	4957			3	0	0
+040	92	routed	raw_code	4957	5540			3	0	0
+040	95	routed	raw_start	5541	5549			3	0	0
+040	98	routed	raw_code	5549	5612			3	0	0
+040	101	routed	raw_start	5613	5642			3	0	0
+040	104	routed	raw_start	5642	5910			11	0	0
+040	115	routed	raw_start	5911	6199			11	0	0
+040	126	routed	raw_code	6199	6243			3	0	0
+040	129	routed	raw_start	6245	6330			3	0	0
+040	132	routed	raw_code	6331	6396			3	0	0
+040	135	routed	raw_start	6398	6419			3	0	0
+040	138	routed	raw_code	6419	6486			3	0	0
+040	141	routed	raw_start	6488	6625			3	0	0
+040	144	routed	raw_start	6626	7125			11	0	0
+040	155	routed	raw_code	7126	7164			3	0	0
+040	158	routed	raw_start	7166	7213			3	0	0
+040	161	routed	raw_code	7214	7876			3	0	0
+040	164	routed	raw_start	7877	7903			3	0	0
+040	167	routed	raw_code	7904	8608			3	0	0
+040	170	routed	raw_start	8609	8617			3	0	0
+040	173	routed	raw_code	8617	8683			3	0	0
+040	176	routed	raw_start	8685	8818			5	0	0
+040	181	routed	raw_code	8818	9907			3	0	0
+040	184	routed	raw_start	9909	9917			3	0	0
+040	187	routed	raw_code	9918	9983			3	0	0
+041	1	routed	raw_start	123	231			7	0	0
+041	8	routed	raw_start	232	248			3	0	0
+041	11	routed	raw_start	249	350			7	0	0
+041	18	routed	raw_start	351	385			8	0	0
+041	26	routed	raw_start	385	602			13	0	0
+041	39	routed	raw_start	603	1013			13	0	0
+041	52	routed	raw_start	1014	1129			13	0	0
+041	65	routed	raw_start	1130	1145			3	0	0
+041	68	routed	raw_start	1146	1239			7	0	0
+041	75	routed	raw_code	1240	1616			3	0	0
+041	78	routed	raw_start	1618	1816			9	0	0
+041	87	routed	raw_start	1817	1833			3	0	0
+041	90	routed	raw_start	1834	1976			13	0	0
+041	103	routed	raw_start	1977	2518			35	0	0
+041	138	routed	raw_code	2519	3517			3	0	0
+041	141	routed	raw_start	3519	3673			9	0	0
+041	150	routed	raw_start	3674	3777			5	0	0
+041	155	routed	raw_start	3778	3978			12	0	0
+041	167	routed	raw_start	3978	4173			17	0	0
+041	184	routed	raw_start	4174	4193			3	0	0
+041	187	routed	raw_start	4194	4209			3	0	0
+041	190	routed	raw_start	4210	4357			7	0	0
+041	197	routed	raw_code	4358	4855			3	0	0
+041	200	routed	raw_start	4857	5810			66	0	0
+041	266	routed	raw_start	5811	5826			3	0	0
+041	269	routed	raw_start	5827	6013			7	0	0
+041	276	routed	raw_code	6014	7700			3	0	0
+041	279	routed	raw_start	7702	8027			15	0	0
+041	294	routed	raw_code	8028	8438			3	0	0
+041	297	routed	raw_start	8440	8652			13	0	0
+041	310	routed	raw_start	8653	8667			3	0	0
+041	313	routed	raw_start	8668	8687			3	0	0
+041	316	routed	raw_start	8688	9302			19	0	0
+041	335	routed	raw_start	9303	9645			25	0	0
+042	1	routed	raw_start	892	1049			12	0	0
+042	13	routed	raw_start	1051	1076			3	0	0
+042	16	routed	raw_start	1077	1099			3	0	0
+042	19	routed	raw_start	1100	1151			5	0	0
+042	24	routed	raw_start	1152	1357			21	0	0
+042	45	routed	raw_start	1357	1379			3	0	0
+042	48	routed	raw_start	1380	1542			9	0	0
+042	57	routed	raw_code	1543	1662			3	0	0
+042	60	routed	raw_start	1664	1925			26	0	0
+048	1	routed	raw_start	2167	2248			7	0	0
+048	8	routed	raw_code	2249	2723			3	0	0
+048	11	routed	raw_start	2726	2737			3	0	0
+048	14	routed	raw_start	2738	2891			12	0	0
+048	26	routed	raw_code	2892	3059			3	0	0
+049	1	routed	raw_start	84	158			6	0	0
+049	7	routed	raw_start	160	361			3	0	0
+049	10	routed	raw_start	363	888			14	0	0
+049	24	routed	raw_start	890	1474			5	0	0
+049	29	routed	raw_code	1478	2198			29	0	0
+049	58	routed	raw_start	2206	2221			3	0	0
+049	61	routed	raw_start	2223	2483			5	0	0
+049	66	routed	raw_start	2485	2803			19	0	0
+049	85	routed	raw_start	2805	3013			9	0	0
+049	94	routed	raw_start	3015	3051			3	0	0
+049	97	routed	raw_start	3051	3368			28	0	0
+049	125	routed	raw_code	3368	3530			9	0	0
+049	134	routed	raw_start	3532	3691			8	0	0
+049	142	routed	raw_start	3691	3896			6	0	0
+049	148	routed	raw_start	3900	3926			3	0	0
+049	151	routed	raw_start	3926	4198			13	0	0
+050	1	direct	raw_code	248	579	330	3156	19	0	0
+050	20	direct	raw_start	583	597	3156	3156	3	0	0
+050	23	direct	raw_start	599	951	3156	3156	38	0	0
+050	61	direct	raw_start	951	974	3156	3156	3	0	0
+050	64	direct	raw_start	976	2283	3156	3156	152	0	0
+050	216	direct	raw_start	2285	2304	3156	3156	3	0	0
+050	219	direct	raw_start	2306	2461	3156	3156	46	0	0
+050	265	direct	raw_start	2463	2533	3156	3156	13	0	0
+050	278	direct	raw_start	2535	2547	3156	3156	3	0	0
+050	281	direct	raw_start	2549	3156	3156	3156	32	0	0
+051	1	direct	raw_code	995	1141	1004	2139	7	0	0
+051	8	direct	raw_start	1145	1155	2139	2139	3	0	0
+051	11	direct	raw_start	1157	1448	2139	2139	17	0	0
+051	28	direct	raw_code	1450	1646	2139	2139	8	0	0
+051	36	direct	raw_start	1650	1672	2139	2139	4	0	0
+051	40	direct	raw_start	1674	1800	2139	2139	7	0	0
+051	47	direct	raw_code	1802	1866	2139	2139	4	0	0
+051	51	direct	raw_start	1870	1941	2139	2139	9	0	0
+051	60	direct	raw_start	1943	2085	2139	2139	7	0	0
+051	67	routed	raw_start	2087	2171			6	0	0
+051	73	routed	raw_start	2173	2384			7	0	0
+051	80	routed	raw_start	2386	2406			4	0	0
+051	84	routed	raw_start	2408	2468			5	0	0
+051	89	routed	raw_start	2470	2538			5	0	0
+051	94	routed	raw_code	2540	2574			4	0	0
+051	98	routed	raw_start	2578	2602			3	0	0
+051	101	routed	raw_start	2604	3176			72	0	0
+051	173	routed	raw_start	3178	3200			3	0	0
+051	176	routed	raw_start	3202	5089			502	0	0
+051	678	routed	raw_start	5089	5226			7	0	0
+051	685	routed	raw_start	5228	5246			3	0	0
+055	1	routed	raw_start	3581	3765			5	0	0
+055	6	routed	raw_code	3767	4264			19	0	0
+055	25	routed	raw_start	4268	4292			3	0	0
+055	28	routed	raw_code	4294	4529			8	0	0
+055	36	routed	raw_start	4533	4559			3	0	0
+055	39	routed	raw_start	4561	4655			3	0	0
+055	42	routed	raw_start	4657	4982			91	0	0
+055	133	routed	raw_start	4984	5009			3	0	0
+055	136	routed	raw_start	5011	5087			3	0	0
+055	139	routed	raw_code	5089	5473			21	0	0
+055	160	routed	raw_start	5477	5500			3	0	0
+055	163	routed	raw_start	5502	5639			7	0	0
+055	170	routed	raw_code	5641	6213			22	0	0
+055	192	routed	raw_start	6217	6397			3	0	0
+055	195	routed	raw_start	6399	6416			3	0	0
+055	198	routed	raw_start	6418	6455			3	0	0
+055	201	routed	raw_start	6457	6786			17	0	0
+055	218	routed	raw_start	6786	6908			3	0	0
+055	221	routed	raw_start	6910	6926			3	0	0
+055	224	routed	raw_start	6928	6987			3	0	0
+055	227	routed	raw_start	6989	7147			14	0	0
+055	241	routed	raw_start	7147	7228			7	0	0
+056	1	direct	raw_code	4441	5441	4871	6462	37	0	0
+056	38	direct	raw_start	5445	5514	6462	6462	7	0	0
+056	45	direct	raw_start	5516	5558	6462	6462	5	0	0
+056	50	direct	raw_start	5560	5795	6462	6462	12	0	0
+056	62	direct	raw_code	5797	5855	6462	6462	4	0	0
+056	66	direct	raw_start	5859	6140	6462	6462	15	0	0
+056	81	direct	raw_start	6142	6203	6462	6462	4	0	0
+056	85	routed	raw_start	6205	6500			25	0	0
+056	110	routed	raw_start	6502	6721			20	0	0
+056	130	routed	raw_code	6723	7081			15	0	0
+056	145	routed	raw_start	7085	7157			3	0	0
+056	148	routed	raw_code	7159	7432			15	0	0
+057	1	direct	raw_code	339	1933	799	5007	40	0	0
+057	41	direct	raw_start	1937	1954	5007	5007	3	0	0
+057	44	direct	raw_code	1956	2099	5007	5007	9	0	0
+057	53	direct	raw_start	2103	2149	5007	5007	3	0	0
+057	56	direct	raw_code	2151	2552	5007	5007	15	0	0
+057	71	direct	raw_start	2556	2597	5007	5007	3	0	0
+057	74	direct	raw_code	2599	2887	5007	5007	12	0	0
+057	86	direct	raw_start	2891	2926	5007	5007	3	0	0
+057	89	direct	raw_code	2928	3209	5007	5007	12	0	0
+057	101	direct	raw_start	3213	3244	5007	5007	5	0	0
+057	106	direct	raw_code	3244	3291	5007	5007	4	0	0
+057	110	direct	raw_start	3295	3328	5007	5007	3	0	0
+057	113	direct	raw_code	3330	3523	5007	5007	8	0	0
+057	121	direct	raw_start	3527	3545	5007	5007	3	0	0
+057	124	direct	raw_start	3547	3612	5007	5007	3	0	0
+057	127	direct	raw_code	3614	4129	5007	5007	16	0	0
+057	143	direct	raw_start	4133	4152	5007	5007	3	0	0
+057	146	direct	raw_code	4154	4712	5007	5007	24	0	0
+057	170	direct	raw_start	4716	4883	5007	5007	11	0	0
+057	181	direct	raw_start	4885	4906	5007	5007	3	0	0
+057	184	direct	raw_code	4908	5227	5007	5353	15	0	0
+057	199	direct	raw_start	5231	5250	5353	5353	3	0	0
+057	202	direct	raw_code	5252	5576	5353	5660	15	0	0
+057	217	direct	raw_start	5580	5608	5660	5660	3	0	0
+057	220	direct	raw_code	5610	5885	5660	7484	14	0	0
+057	234	direct	raw_start	5889	5914	7484	7484	3	0	0
+057	237	direct	raw_start	5916	6096	7484	7484	9	0	0
+057	246	direct	raw_code	6098	6325	7484	7484	7	0	0
+057	253	direct	raw_start	6329	6349	7484	7484	3	0	0
+057	256	direct	raw_code	6351	6766	7484	7484	17	0	0
+057	273	direct	raw_start	6770	6797	7484	7484	3	0	0
+057	276	direct	raw_start	6799	6828	7484	7484	5	0	0
+057	281	direct	raw_start	6830	7451	7484	7484	134	0	0
+057	415	direct	raw_start	7453	7474	7484	7484	3	0	0
+057	418	direct	raw_code	7476	7810	7484	7885	16	0	0
+057	434	direct	raw_start	7814	7885	7885	7885	8	0	0
+058	1	direct	raw_code	527	607	535	738	4	0	0
+058	5	direct	raw_start	611	728	738	738	6	0	0
+058	11	direct	raw_code	730	799	738	972	4	0	0
+058	15	direct	raw_start	803	864	972	972	3	0	0
+058	18	direct	raw_start	866	877	972	972	3	0	0
+058	21	direct	raw_start	879	923	972	972	3	0	0
+058	24	direct	raw_code	925	1164	972	1349	8	0	0
+058	32	direct	raw_start	1168	1282	1349	1349	10	0	0
+058	42	direct	raw_start	1284	1310	1349	1349	5	0	0
+058	47	direct	raw_code	1310	1534	1349	1779	12	0	0
+058	59	direct	raw_start	1538	1549	1779	1779	3	0	0
+058	62	direct	raw_start	1551	1618	1779	1779	3	0	0
+058	65	direct	raw_start	1620	1642	1779	1779	5	0	0
+058	70	routed	raw_start	1642	1974			69	0	0
+058	139	routed	raw_start	1976	1990			5	0	0
+058	144	routed	raw_code	1990	2069			4	0	0
+058	148	routed	raw_start	2073	2089			5	0	0
+058	153	routed	raw_code	2089	2331			15	0	0
+058	168	routed	raw_start	2335	2357			5	0	0
+058	173	routed	raw_code	2357	2658			15	0	0
+058	188	routed	raw_start	2662	2687			3	0	0
+058	191	routed	raw_start	2689	2748			3	0	0
+058	194	routed	raw_start	2750	2768			5	0	0
+058	199	routed	raw_code	2768	2833			4	0	0
+058	203	routed	raw_start	2837	2853			5	0	0
+058	208	routed	raw_code	2853	3368			22	0	0
+058	230	routed	raw_start	3372	3402			5	0	0
+058	235	routed	raw_start	3402	3746			32	0	0
+058	267	routed	raw_start	3746	3812			5	0	0
+058	272	routed	raw_start	3814	3831			3	0	0
+058	275	routed	raw_start	3833	3872			5	0	0
+058	280	routed	raw_start	3874	3887			5	0	0
+058	285	routed	raw_code	3887	3984			6	0	0
+058	291	routed	raw_start	3988	4005			5	0	0
+058	296	routed	raw_code	4005	4053			5	0	0
+058	301	routed	raw_start	4057	4091			7	0	0
+058	308	routed	raw_start	4093	4138			6	0	0
+058	314	routed	raw_start	4140	4194			10	0	0
+058	324	routed	raw_start	4196	4226			3	0	0
+058	327	routed	raw_start	4228	4560			28	0	0
+058	355	routed	raw_start	4560	4580			3	0	0
+058	358	routed	raw_start	4582	4628			3	0	0
+058	361	routed	raw_code	4628	4659			4	0	0
+058	365	routed	raw_code	4661	4724			5	0	0
+058	370	routed	raw_start	4728	4760			3	0	0
+058	373	routed	raw_code	4760	4830			5	0	0
+058	378	routed	raw_start	4834	4880			3	0	0
+058	381	routed	raw_code	4880	5077			11	0	0
+058	392	routed	raw_start	5081	5114			3	0	0
+058	395	routed	raw_start	5114	5223			3	0	0
+059	1	direct	raw_code	623	947	862	1189	12	0	0
+059	13	direct	raw_start	951	972	1189	1189	3	0	0
+059	16	direct	raw_start	974	1055	1189	1189	3	0	0
+059	19	direct	raw_start	1057	1071	1189	1189	5	0	0
+059	24	direct	raw_code	1071	1113	1189	1189	4	0	0
+059	28	direct	raw_start	1117	1137	1189	1189	5	0	0
+059	33	direct	raw_code	1137	1248	1189	1519	6	0	0
+059	39	direct	raw_start	1252	1272	1519	1519	5	0	0
+059	44	direct	raw_code	1272	1438	1519	1519	8	0	0
+059	52	direct	raw_start	1442	1511	1519	1519	5	0	0
+059	57	direct	raw_code	1511	1627	1519	2431	6	0	0
+059	63	direct	raw_start	1631	1646	2431	2431	5	0	0
+059	68	direct	raw_start	1646	1895	2431	2431	17	0	0
+059	85	direct	raw_start	1895	2037	2431	2431	8	0	0
+059	93	direct	raw_start	2039	2186	2431	2431	9	0	0
+059	102	direct	raw_code	2186	2227	2431	2431	4	0	0
+059	106	direct	raw_start	2231	2255	2431	2431	3	0	0
+059	109	direct	raw_start	2257	2288	2431	2431	3	0	0
+059	112	direct	raw_start	2290	2304	2431	2431	5	0	0
+059	117	direct	raw_code	2304	2349	2431	2431	4	0	0
+059	121	direct	raw_start	2353	2373	2431	2431	5	0	0
+059	126	direct	raw_code	2373	2493	2431	2805	6	0	0
+059	132	direct	raw_start	2497	2517	2805	2805	5	0	0
+059	137	direct	raw_code	2517	2757	2805	2805	11	0	0
+059	148	direct	raw_start	2761	2797	2805	2805	5	0	0
+059	153	direct	raw_code	2797	3110	2805	3333	17	0	0
+059	170	direct	raw_start	3114	3208	3333	3333	6	0	0
+059	176	direct	raw_start	3210	3325	3333	3333	8	0	0
+059	184	direct	raw_code	3325	3533	3333	3862	14	0	0
+059	198	direct	raw_start	3537	3630	3862	3862	6	0	0
+059	204	direct	raw_start	3632	3653	3862	3862	3	0	0
+059	207	direct	raw_start	3655	3678	3862	3862	3	0	0
+059	210	direct	raw_start	3680	3694	3862	3862	5	0	0
+059	215	direct	raw_code	3694	3736	3862	3862	4	0	0
+059	219	direct	raw_start	3740	3774	3862	3862	5	0	0
+059	224	direct	raw_code	3774	3921	3862	4596	7	0	0
+059	231	direct	raw_start	3925	3945	4596	4596	5	0	0
+059	236	direct	raw_code	3945	4147	4596	4596	9	0	0
+059	245	direct	raw_start	4151	4164	4596	4596	5	0	0
+059	250	direct	raw_start	4164	4333	4596	4596	19	0	0
+059	269	direct	raw_start	4333	4408	4596	4596	8	0	0
+059	277	direct	raw_start	4410	4430	4596	4596	3	0	0
+059	280	direct	raw_start	4432	4473	4596	4596	3	0	0
+059	283	direct	raw_start	4475	4489	4596	4596	5	0	0
+059	288	direct	raw_code	4489	4530	4596	4596	4	0	0
+059	292	direct	raw_start	4534	4546	4596	4596	5	0	0
+059	297	direct	raw_code	4546	4654	4596	5062	6	0	0
+059	303	direct	raw_start	4658	4678	5062	5062	5	0	0
+059	308	direct	raw_start	4678	4815	5062	5062	8	0	0
+059	316	direct	raw_start	4815	4906	5062	5062	7	0	0
+059	323	direct	raw_start	4908	4936	5062	5062	3	0	0
+059	326	direct	raw_start	4938	4984	5062	5062	6	0	0
+059	332	routed	raw_start	4984	5111			25	0	0
+059	357	routed	raw_start	5111	5139			3	0	0
+059	360	routed	raw_start	5141	5485			36	0	0
+059	396	routed	raw_start	5485	5518			3	0	0
+059	399	routed	raw_code	5520	5845			12	0	0
+059	411	routed	raw_start	5849	5900			6	0	0
+059	417	routed	raw_code	5900	6032			5	0	0
+060	1	direct	raw_code	827	1095	835	1628	15	0	0
+060	16	direct	raw_start	1099	1121	1628	1628	3	0	0
+060	19	direct	raw_start	1123	1153	1628	1628	3	0	0
+060	22	direct	raw_code	1155	1307	1628	1628	10	0	0
+060	32	direct	raw_start	1311	1334	1628	1628	3	0	0
+060	35	direct	raw_code	1336	1512	1628	1628	10	0	0
+060	45	direct	raw_start	1516	1538	1628	1628	3	0	0
+060	48	direct	raw_start	1540	1604	1628	1628	6	0	0
+060	54	direct	raw_start	1606	1620	1628	1628	5	0	0
+060	59	direct	raw_code	1620	1700	1628	1743	4	0	0
+060	63	direct	raw_start	1704	1735	1743	1743	5	0	0
+060	68	direct	raw_code	1735	2012	1743	2043	13	0	0
+060	81	direct	raw_start	2016	2035	2043	2043	5	0	0
+060	86	direct	raw_code	2035	2435	2043	2546	17	0	0
+060	103	direct	raw_start	2439	2460	2546	2546	3	0	0
+060	106	direct	raw_start	2462	2536	2546	2546	3	0	0
+060	109	direct	raw_code	2538	2843	2546	3276	14	0	0
+060	123	direct	raw_start	2847	2969	3276	3276	10	0	0
+060	133	direct	raw_start	2971	2989	3276	3276	3	0	0
+060	136	direct	raw_start	2991	3167	3276	3276	11	0	0
+060	147	direct	raw_code	3169	3526	3276	3617	16	0	0
+060	163	direct	raw_start	3530	3548	3617	3617	3	0	0
+060	166	direct	raw_start	3550	3607	3617	3617	5	0	0
+060	171	direct	raw_code	3609	3666	3617	3849	4	0	0
+060	175	direct	raw_start	3670	3689	3849	3849	3	0	0
+060	178	direct	raw_start	3691	3735	3849	3849	5	0	0
+060	183	direct	raw_code	3737	3925	3849	4012	8	0	0
+060	191	direct	raw_start	3929	3959	4012	4012	3	0	0
+060	194	direct	raw_start	3961	4002	4012	4012	3	0	0
+060	197	direct	raw_code	4004	4544	4012	4546	24	0	0
+061	1	direct	raw_code	2392	3036	2400	3270	24	0	0
+061	25	direct	raw_start	3040	3185	3270	3270	6	0	0
+061	31	direct	raw_start	3187	3206	3270	3270	3	0	0
+061	34	direct	raw_start	3208	3260	3270	3270	5	0	0
+061	39	direct	raw_code	3262	3335	3270	4152	4	0	0
+061	43	direct	raw_code	3339	3528	4152	4152	9	0	0
+061	52	direct	raw_start	3532	3551	4152	4152	3	0	0
+061	55	direct	raw_start	3553	3572	4152	4152	5	0	0
+061	60	direct	raw_code	3572	3686	4152	4152	9	0	0
+061	69	direct	raw_start	3690	3709	4152	4152	5	0	0
+061	74	direct	raw_code	3709	3833	4152	4152	9	0	0
+061	83	direct	raw_start	3837	3854	4152	4152	5	0	0
+061	88	direct	raw_code	3854	3944	4152	4152	8	0	0
+061	96	direct	raw_start	3948	3969	4152	4152	3	0	0
+061	99	direct	raw_start	3971	4152	4152	4152	22	0	0
+063	1	direct	raw_start	0	14	3020	3020	3	0	0
+063	4	direct	raw_start	16	174	3020	3020	19	0	0
+063	23	direct	raw_start	176	265	3020	3020	5	0	0
+063	28	direct	raw_start	267	285	3020	3020	3	0	0
+063	31	direct	raw_start	287	392	3020	3020	9	0	0
+063	40	direct	raw_start	394	417	3020	3020	3	0	0
+063	43	direct	raw_start	419	478	3020	3020	9	0	0
+063	52	direct	raw_start	480	498	3020	3020	3	0	0
+063	55	direct	raw_start	500	631	3020	3020	5	0	0
+063	60	direct	raw_start	633	653	3020	3020	3	0	0
+063	63	direct	raw_start	655	860	3020	3020	7	0	0
+063	70	direct	raw_start	862	878	3020	3020	3	0	0
+063	73	direct	raw_start	880	1099	3020	3020	13	0	0
+063	86	direct	raw_start	1101	1125	3020	3020	3	0	0
+063	89	direct	raw_start	1127	1640	3020	3020	29	0	0
+063	118	direct	raw_start	1640	1670	3020	3020	3	0	0
+063	121	direct	raw_start	1672	2191	3020	3020	30	0	0
+063	151	direct	raw_start	2191	2221	3020	3020	3	0	0
+063	154	direct	raw_start	2223	2335	3020	3020	9	0	0
+063	163	direct	raw_start	2337	2350	3020	3020	3	0	0
+063	166	direct	raw_start	2352	2577	3020	3020	19	0	0
+063	185	direct	raw_start	2577	2617	3020	3020	5	0	0
+063	190	direct	raw_start	2619	2633	3020	3020	3	0	0
+063	193	direct	raw_start	2635	2956	3020	3020	22	0	0
+063	215	direct	raw_start	2956	2968	3020	3020	3	0	0
+063	218	direct	raw_start	2970	3018	3020	3020	9	0	0
+063	227	routed	raw_start	3020	3042			4	0	0
+064	1	direct	raw_start	0	11	1383	1383	3	0	0
+064	4	direct	raw_start	13	168	1383	1383	17	0	0
+064	21	direct	raw_start	170	267	1383	1383	5	0	0
+064	26	direct	raw_start	269	298	1383	1383	3	0	0
+064	29	direct	raw_start	300	349	1383	1383	7	0	0
+064	36	direct	raw_start	351	526	1383	1383	9	0	0
+064	45	direct	raw_start	528	1240	1383	1383	57	0	0
+064	102	direct	raw_start	1240	1258	1383	1383	3	0	0
+064	105	direct	raw_start	1260	1317	1383	1383	7	0	0
+064	112	direct	raw_start	1319	1331	1383	1383	3	0	0
+064	115	direct	raw_start	1333	1381	1383	1383	9	0	0
+064	124	routed	raw_start	1383	1405			4	0	0
+065	1	routed	raw_start	0	117			16	0	0
+065	17	routed	raw_start	119	134			3	0	0
+065	20	routed	raw_start	136	241			13	0	0
+065	33	routed	raw_start	243	315			3	0	0
+065	36	routed	raw_start	317	340			3	0	0
+065	39	routed	raw_start	342	659			67	0	0
+065	106	routed	raw_start	659	669			3	0	0
+065	109	routed	raw_start	671	782			22	0	0
+065	131	routed	raw_start	782	810			3	0	0
+065	134	routed	raw_start	812	952			16	0	0
+065	150	routed	raw_start	952	970			3	0	0
+065	153	routed	raw_start	972	1307			22	0	0
+065	175	routed	raw_start	1309	1535			12	0	0
+065	187	routed	raw_start	1537	1664			7	0	0
+065	194	routed	raw_start	1666	1821			13	0	0
+065	207	routed	raw_start	1823	1888			13	0	0
+065	220	routed	raw_start	1890	1904			3	0	0
+065	223	routed	raw_start	1906	2117			39	0	0
+065	262	routed	raw_start	2117	2130			3	0	0
+065	265	routed	raw_start	2132	2501			79	0	0
+065	344	routed	raw_start	2501	2513			3	0	0
+065	347	routed	raw_start	2515	2593			12	0	0
+065	359	routed	raw_code	2595	2625			4	0	0
+065	363	routed	raw_start	2629	2637			3	0	0
+065	366	routed	raw_code	2639	2730			6	0	0
+065	372	routed	raw_start	2734	2743			3	0	0
+065	375	routed	raw_code	2745	2793			4	0	0
+065	379	routed	raw_start	2797	2829			3	0	0
+065	382	routed	raw_code	2831	3105			14	0	0
+065	396	routed	raw_start	3109	3118			3	0	0
+065	399	routed	raw_code	3120	3304			9	0	0
+065	408	routed	raw_start	3308	3334			7	0	0
+065	415	routed	raw_code	3336	3540			11	0	0
+065	426	routed	raw_start	3544	3553			3	0	0
+065	429	routed	raw_code	3555	3914			4	0	0
+065	433	routed	raw_start	3918	3926			3	0	0
+065	436	routed	raw_start	3928	4307			26	0	0
+065	462	routed	raw_start	4309	4352			7	0	0
+065	469	routed	raw_start	4354	4369			3	0	0
+065	472	routed	raw_start	4371	4541			10	0	0
+065	482	routed	raw_start	4543	4718			45	0	0
+065	527	routed	raw_start	4718	4875			5	0	0
+065	532	routed	raw_start	4877	4889			3	0	0
+065	535	routed	raw_start	4891	4950			4	0	0
+065	539	routed	raw_start	4952	4966			3	0	0
+065	542	routed	raw_start	4968	5016			3	0	0
+065	545	routed	raw_code	5018	5327			9	0	0
+065	554	routed	raw_start	5331	5351			3	0	0
+065	557	routed	raw_start	5353	5390			5	0	0
+065	562	routed	raw_start	5392	6129			67	0	0
+065	629	routed	raw_start	6129	6139			3	0	0
+065	632	routed	raw_start	6141	6503			15	0	0
+065	647	routed	raw_start	6505	6574			3	0	0
+065	650	routed	raw_start	6576	7331			57	0	0
+065	707	routed	raw_start	7331	7344			3	0	0
+065	710	routed	raw_start	7346	7399			8	0	0
+065	718	routed	raw_start	7401	7415			3	0	0
+065	721	routed	raw_start	7417	7783			22	0	0
+065	743	routed	raw_start	7785	7919			9	0	0
+065	752	routed	raw_start	7921	8142			19	0	0
+065	771	routed	raw_start	8144	8354			11	0	0
+065	782	routed	raw_start	8356	8774			26	0	0
+065	808	routed	raw_start	8776	9265			25	0	0
+065	833	routed	raw_start	9267	9393			16	0	0
+065	849	routed	raw_start	9395	9411			3	0	0
+065	852	routed	raw_start	9413	9606			21	0	0
+065	873	routed	raw_start	9608	9621			3	0	0
+065	876	routed	raw_start	9623	9673			3	0	0
+065	879	routed	raw_start	9675	9922			21	0	0
+065	900	routed	raw_start	9922	9934			3	0	0
+065	903	routed	raw_start	9936	9963			3	0	0
+065	906	routed	raw_start	9965	10125			24	0	0
+065	930	routed	raw_start	10125	10137			3	0	0
+065	933	routed	raw_start	10139	10300			24	0	0
+065	957	routed	raw_start	10300	10312			3	0	0
+065	960	routed	raw_start	10314	10356			9	0	0
+066	1	routed	raw_start	0	2400			22	0	0
+066	23	routed	raw_start	2401	2498			5	0	0
+066	28	routed	raw_start	2499	2520			3	0	0
+066	31	routed	raw_start	2521	2747			14	0	0
+066	45	routed	raw_start	2748	2835			7	0	0
+066	52	routed	raw_start	2836	2858			3	0	0
+066	55	routed	raw_start	2859	2947			3	0	0
+066	58	routed	raw_start	2948	3114			11	0	0
+066	69	routed	raw_start	3114	3638			5	0	0
+066	74	routed	raw_start	3639	3849			3	0	0
+066	77	routed	raw_start	3850	4077			8	0	0
+066	85	routed	raw_start	4077	4424			3	0	0
+066	88	routed	raw_start	4425	4534			3	0	0
+066	91	routed	raw_start	4535	4881			22	0	0
+066	113	routed	raw_start	4881	4898			3	0	0
+066	116	routed	raw_start	4899	5210			32	0	0
+066	148	routed	raw_start	5210	5228			3	0	0
+066	151	routed	raw_start	5229	5482			32	0	0
+066	183	routed	raw_start	5482	5523			3	0	0
+066	186	routed	raw_start	5524	5631			8	0	0
+066	194	routed	raw_start	5631	5645			3	0	0
+066	197	routed	raw_start	5646	5840			3	0	0
+066	200	routed	raw_start	5841	5931			6	0	0
+066	206	routed	raw_code	5932	7918			3	0	0
+066	209	routed	raw_start	7920	7931			3	0	0
+066	212	routed	raw_code	7932	10012			3	0	0
+066	215	routed	raw_start	10014	10025			3	0	0
+066	218	routed	raw_start	10026	10057			3	0	0
+066	221	routed	raw_start	10058	10069			3	0	0
+066	224	routed	raw_code	10070	10393			3	0	0
+066	227	routed	raw_start	10395	10409			3	0	0
+066	230	routed	raw_code	10410	10733			3	0	0
+066	233	routed	raw_start	10735	10754			3	0	0
+066	236	routed	raw_start	10755	10855			7	0	0
+066	243	routed	raw_start	10856	10875			3	0	0
+066	246	routed	raw_start	10876	11026			7	0	0
+066	253	routed	raw_start	11027	11042			3	0	0
+066	256	routed	raw_start	11043	11434			15	0	0
+066	271	routed	raw_start	11435	11453			3	0	0
+066	274	routed	raw_start	11454	11488			3	0	0
+066	277	routed	raw_start	11489	11770			16	0	0
+066	293	routed	raw_start	11770	11777			3	0	0
+066	296	routed	raw_start	11778	11806			3	0	0
+066	299	routed	raw_code	11807	11851			3	0	0
+066	302	routed	raw_start	11853	11886			3	0	0
+066	305	routed	raw_code	11887	12242			3	0	0
+066	308	routed	raw_start	12244	12282			3	0	0
+066	311	routed	raw_start	12283	12614			9	0	0
+066	320	routed	raw_start	12614	12629			3	0	0
+066	323	routed	raw_start	12630	12842			6	0	0
+066	329	routed	raw_start	12843	12939			5	0	0
+066	334	routed	raw_start	12940	12954			3	0	0
+066	337	routed	raw_start	12955	13111			12	0	0
+066	349	routed	raw_start	13111	13133			3	0	0
+066	352	routed	raw_start	13134	13379			17	0	0
+066	369	routed	raw_start	13379	13400			3	0	0
+066	372	routed	raw_start	13401	13500			12	0	0
+066	384	routed	raw_start	13500	13516			3	0	0
+066	387	routed	raw_start	13517	13639			7	0	0
+066	394	routed	raw_start	13640	13664			3	0	0
+066	397	routed	raw_start	13665	14354			38	0	0
+067	1	routed	raw_start	0	2516			26	0	0
+067	27	routed	raw_start	2517	2621			5	0	0
+067	32	routed	raw_start	2622	2637			3	0	0
+067	35	routed	raw_start	2638	2856			14	0	0
+067	49	routed	raw_start	2857	3005			9	0	0
+067	58	routed	raw_start	3006	3078			5	0	0
+067	63	routed	raw_start	3079	3097			3	0	0
+067	66	routed	raw_start	3098	3190			3	0	0
+067	69	routed	raw_start	3191	3312			11	0	0
+067	80	routed	raw_start	3312	3758			5	0	0
+067	85	routed	raw_start	3759	3935			3	0	0
+067	88	routed	raw_start	3936	4092			8	0	0
+067	96	routed	raw_start	4092	4330			3	0	0
+067	99	routed	raw_start	4331	4436			3	0	0
+067	102	routed	raw_start	4437	4758			22	0	0
+067	124	routed	raw_start	4758	4773			3	0	0
+067	127	routed	raw_start	4774	5025			32	0	0
+067	159	routed	raw_start	5025	5040			3	0	0
+067	162	routed	raw_start	5041	5349			32	0	0
+067	194	routed	raw_start	5349	5380			3	0	0
+067	197	routed	raw_start	5381	5445			8	0	0
+067	205	routed	raw_start	5445	5462			3	0	0
+067	208	routed	raw_start	5463	5633			3	0	0
+067	211	routed	raw_start	5634	5718			6	0	0
+067	217	routed	raw_code	5719	7705			3	0	0
+067	220	routed	raw_start	7707	7723			3	0	0
+067	223	routed	raw_code	7724	9804			3	0	0
+067	226	routed	raw_start	9806	9817			3	0	0
+067	229	routed	raw_start	9818	9841			3	0	0
+067	232	routed	raw_start	9842	9861			3	0	0
+067	235	routed	raw_code	9862	10156			3	0	0
+067	238	routed	raw_start	10158	10171			3	0	0
+067	241	routed	raw_code	10172	10475			3	0	0
+067	244	routed	raw_start	10477	10491			3	0	0
+067	247	routed	raw_start	10492	10586			7	0	0
+067	254	routed	raw_start	10587	10605			3	0	0
+067	257	routed	raw_start	10606	10742			7	0	0
+067	264	routed	raw_start	10743	10761			3	0	0
+067	267	routed	raw_start	10762	11131			15	0	0
+067	282	routed	raw_start	11132	11150			3	0	0
+067	285	routed	raw_start	11151	11181			3	0	0
+067	288	routed	raw_start	11182	11451			16	0	0
+067	304	routed	raw_start	11451	11458			3	0	0
+067	307	routed	raw_start	11459	11478			3	0	0
+067	310	routed	raw_code	11479	11523			3	0	0
+067	313	routed	raw_start	11525	11553			3	0	0
+067	316	routed	raw_code	11554	11888			3	0	0
+067	319	routed	raw_start	11890	11921			3	0	0
+067	322	routed	raw_start	11922	12184			10	0	0
+067	332	routed	raw_start	12184	12199			3	0	0
+067	335	routed	raw_start	12200	12379			7	0	0
+067	342	routed	raw_start	12380	12476			5	0	0
+067	347	routed	raw_start	12477	12493			3	0	0
+067	350	routed	raw_start	12494	12602			12	0	0
+067	362	routed	raw_start	12602	12617			3	0	0
+067	365	routed	raw_start	12618	12935			22	0	0
+067	387	routed	raw_start	12935	12953			3	0	0
+067	390	routed	raw_start	12954	13063			12	0	0
+067	402	routed	raw_start	13063	13078			3	0	0
+067	405	routed	raw_start	13079	13179			7	0	0
+067	412	routed	raw_start	13180	13195			3	0	0
+067	415	routed	raw_start	13196	13286			3	0	0
+067	418	routed	raw_start	13287	14135			38	0	0
+068	1	routed	raw_start	6608	7061			62	0	0
+068	63	routed	raw_start	7062	7086			3	0	0
+068	66	routed	raw_start	7087	8523			110	0	0
+068	176	routed	raw_start	8523	8538			3	0	0
+068	179	routed	raw_start	8538	8622			5	0	0
+068	184	routed	raw_start	8623	8667			3	0	0
+068	187	routed	raw_start	8668	8840			12	0	0
+068	199	routed	raw_start	8842	8856			3	0	0
+068	202	routed	raw_code	8857	9006			3	0	0
+068	205	routed	raw_code	9008	9072			3	0	0
+068	208	routed	raw_start	9074	9094			3	0	0
+068	211	routed	raw_start	9094	9274			13	0	0
+068	224	routed	raw_start	9275	9355			3	0	0
+068	227	routed	raw_start	9356	9413			3	0	0
+068	230	routed	raw_start	9414	9624			24	0	0
+068	254	routed	raw_start	9625	9651			3	0	0
+068	257	routed	raw_start	9652	9768			3	0	0
+068	260	routed	raw_start	9769	9796			3	0	0
+068	263	routed	raw_start	9797	10078			70	0	0
+068	333	routed	raw_start	10079	10169			5	0	0
+068	338	routed	raw_code	10170	10534			3	0	0
+068	341	routed	raw_start	10536	10558			3	0	0
+068	344	routed	raw_start	10559	10748			13	0	0
+068	357	routed	raw_start	10749	10836			3	0	0
+068	360	routed	raw_start	10837	10888			3	0	0
+068	363	routed	raw_start	10889	11517			64	0	0
+068	427	routed	raw_start	11518	11574			7	0	0
+068	434	routed	raw_code	11575	12029			3	0	0
+068	437	routed	raw_start	12031	12055			3	0	0
+068	440	routed	raw_start	12056	12182			7	0	0
+068	447	routed	raw_start	12183	12216			3	0	0
+068	450	routed	raw_start	12217	13148			96	0	0
+068	546	routed	raw_start	13149	13419			3	0	0
+068	549	routed	raw_start	13420	13627			6	0	0
+068	555	routed	raw_start	13628	13726			4	0	0
+068	559	routed	raw_code	13727	14108			3	0	0
+068	562	routed	raw_start	14110	14245			4	0	0
+068	566	routed	raw_code	14246	14917			3	0	0
+068	569	routed	raw_start	14919	15034			7	0	0
+068	576	routed	raw_code	15036	15137			3	0	0
+068	579	routed	raw_start	15139	15157			3	0	0
+068	582	routed	raw_start	15157	15315			3	0	0
+068	585	routed	raw_start	15316	15374			3	0	0
+068	588	routed	raw_start	15375	16133			39	0	0
+068	627	routed	raw_start	16134	16163			3	0	0
+068	630	routed	raw_start	16164	16717			38	0	0
+068	668	routed	raw_start	16718	16767			4	0	0
+068	672	routed	raw_start	16768	16784			3	0	0
+068	675	routed	raw_code	16785	16928			3	0	0
+068	678	routed	raw_start	16930	16938			3	0	0
+068	681	routed	raw_code	16939	17091			3	0	0
+068	684	routed	raw_start	17093	17140			4	0	0
+068	688	routed	raw_start	17141	17157			3	0	0
+068	691	routed	raw_code	17158	17301			3	0	0
+068	694	routed	raw_start	17303	17311			3	0	0
+068	697	routed	raw_code	17312	17462			3	0	0
+068	700	routed	raw_start	17464	17494			3	0	0
+068	703	routed	raw_start	17494	17744			11	0	0
+068	714	routed	raw_start	17745	17776			3	0	0
+068	717	routed	raw_start	17776	17834			5	0	0
+068	722	routed	raw_start	17835	17870			3	0	0
+068	725	routed	raw_start	17871	18041			3	0	0
+068	728	routed	raw_start	18042	18206			5	0	0
+068	733	routed	raw_start	18207	18243			5	0	0
+068	738	routed	raw_code	18243	18865			3	0	0
+068	741	routed	raw_start	18867	18936			3	0	0
+068	744	routed	raw_start	18937	18973			5	0	0
+068	749	routed	raw_code	18973	19145			3	0	0
+068	752	routed	raw_start	19147	19210			3	0	0
+068	755	routed	raw_start	19211	19243			3	0	0
+068	758	routed	raw_start	19243	19266			3	0	0
+068	761	routed	raw_start	19267	23459			248	0	0
+068	1009	routed	raw_start	23459	23493			3	0	0
+068	1012	routed	raw_start	23493	23649			6	0	0
+068	1018	routed	raw_start	23650	23741			7	0	0
+068	1025	routed	raw_start	23743	23834			3	0	0
+068	1028	routed	raw_start	23834	23847			3	0	0
+068	1031	routed	raw_start	23847	23912			3	0	0
+068	1034	routed	raw_code	23913	24849			3	0	0
+068	1037	routed	raw_start	24851	24863			3	0	0
+068	1040	routed	raw_start	24863	24924			5	0	0
+068	1045	routed	raw_start	24925	25047			5	0	0
+068	1050	routed	raw_start	25048	25109			10	0	0
+068	1060	routed	raw_start	25110	25116			3	0	0
+068	1063	routed	raw_start	25117	25126			5	0	0
+068	1068	routed	raw_start	25127	25181			5	0	0
+068	1073	routed	raw_start	25182	25191			3	0	0
+068	1076	routed	raw_start	25192	25496			26	0	0
+068	1102	routed	raw_start	25496	25526			3	0	0
+068	1105	routed	raw_start	25526	25566			3	0	0
+068	1108	routed	raw_start	25567	25596			3	0	0
+068	1111	routed	raw_start	25596	25600			3	0	0
+068	1114	routed	raw_start	25601	25629			3	0	0
+068	1117	routed	raw_start	25629	25644			3	0	0
+069	1	routed	raw_start	4440	4997			15	0	0
+069	16	routed	raw_start	4998	5203			3	0	0
+069	19	routed	raw_start	5204	5482			5	0	0
+069	24	routed	raw_start	5483	5510			3	0	0
+069	27	routed	raw_start	5511	5567			3	0	0
+069	30	routed	raw_start	5568	5952			16	0	0
+069	46	routed	raw_start	5952	5973			3	0	0
+069	49	routed	raw_start	5974	6191			24	0	0
+069	73	routed	raw_start	6191	6205			3	0	0
+069	76	routed	raw_start	6205	6762			32	0	0
+069	108	routed	raw_start	6762	6782			3	0	0
+069	111	routed	raw_start	6783	6813			3	0	0
+069	114	routed	raw_start	6813	7017			9	0	0
+069	123	routed	raw_code	7018	7059			3	0	0
+069	126	routed	raw_start	7061	7089			3	0	0
+069	129	routed	raw_code	7090	7155			3	0	0
+069	132	routed	raw_start	7157	7562			23	0	0
+069	155	routed	raw_start	7563	7629			3	0	0
+069	158	routed	raw_start	7629	7689			3	0	0
+069	161	routed	raw_code	7690	8045			3	0	0
+069	164	routed	raw_start	8047	8196			7	0	0
+069	171	routed	raw_start	8197	8214			3	0	0
+069	174	routed	raw_start	8215	8228			3	0	0
+069	177	routed	raw_start	8228	8520			17	0	0
+069	194	routed	raw_start	8521	8548			3	0	0
+069	197	routed	raw_start	8549	8867			11	0	0
+069	208	routed	raw_start	8868	9080			9	0	0
+069	217	routed	raw_start	9081	9097			3	0	0
+069	220	routed	raw_start	9097	9270			3	0	0
+069	223	routed	raw_code	9271	9419			3	0	0
+069	226	routed	raw_start	9421	9435			3	0	0
+069	229	routed	raw_start	9436	9756			3	0	0
+069	232	routed	raw_start	9757	10123			3	0	0
+069	235	routed	raw_start	10124	10149			3	0	0
+069	238	routed	raw_start	10149	10338			7	0	0
+hidden	1	routed	raw_start	0	17			5	0	0
+literal	1	routed	raw_start	0	9			4	0	0

@@ -2,7 +2,7 @@
 
 在一台 Windows 主机上把两个 Rust 库链接到同一个驱动中，检验字节等价的改动。默认控制组复制候选快照，关闭 [Markdown 直接写出](Paragraphs.md)与 [HTML 直接导入](Blocks.md)的试写入口。通用解析器、输出预算和依赖保持相同。比较不同版本时，可在 `prepare` 指定 `--before` 和 `--source`，参数都指向含 `lib.rs` 的源码目录。固定使用当前项目锁定的依赖，只适用于兼容这些依赖与转换接口的快照。
 
-[行内预筛消融](research/InlineWork.md)对照观察区间、分配与交换链接位置后的实测耗时。
+[行内预筛消融](research/InlineWork.md)对照观察区间、分配与交换链接位置后的实测耗时。[完整块分段](research/dispatch/README.md)核对首轮观察、写出交接与独立重放，并用固定构建复查不同时间窗口。
 
 ## 复现
 

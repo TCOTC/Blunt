@@ -1,0 +1,5 @@
+CPU 42.44%, deferred
+ab0 accepted 29.83
+ba0 excluded 45.88
+no quiet sample, repeat run to resume
+ba1 accepted 24.82
