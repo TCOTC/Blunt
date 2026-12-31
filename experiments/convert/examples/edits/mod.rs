@@ -36,6 +36,22 @@ impl Work {
     }
 }
 
+pub struct Fragments<'a> {
+    slots: &'a [Slot],
+    pub bytes: usize,
+}
+
+impl Fragments<'_> {
+    pub fn iter(&self) -> impl ExactSizeIterator<Item = &str> {
+        self.slots.iter().map(|slot| slot.html.as_str())
+    }
+}
+
+pub enum Frame<'a> {
+    Local(Fragments<'a>),
+    Full(String),
+}
+
 pub struct Session {
     mode: Mode,
     cache: Option<Cache>,
@@ -51,6 +67,30 @@ impl Session {
         source: &[String],
         edit: Option<usize>,
     ) -> (Result<String, Error>, Work) {
+        let (frame, work) = self.update(source, edit);
+        let html = frame.map(|frame| match frame {
+            Frame::Local(parts) => {
+                let mut html = String::with_capacity(parts.bytes);
+                html.extend(parts.iter());
+                html
+            }
+            Frame::Full(html) => html,
+        });
+        (html, work)
+    }
+
+    pub fn fragments(&self) -> Option<Fragments<'_>> {
+        self.cache.as_ref().map(|cache| Fragments {
+            slots: &cache.slots,
+            bytes: cache.html_bytes,
+        })
+    }
+
+    pub fn update(
+        &mut self,
+        source: &[String],
+        edit: Option<usize>,
+    ) -> (Result<Frame<'_>, Error>, Work) {
         let mut work = Work::default();
         if edit.is_none() {
             self.cache = Some(Cache::new(source.len()));
@@ -60,14 +100,12 @@ impl Session {
             && edit.is_none_or(|i| i < source.len())
             && cache.update(source, edit, self.mode, &mut work).is_some()
         {
-            let mut html = String::with_capacity(cache.html_bytes);
-            html.extend(cache.slots.iter().map(|s| s.html.as_str()));
-            return (Ok(html), work);
+            return (Ok(Frame::Local(self.fragments().unwrap())), work);
         }
         self.cache = None;
         work.fallback = true;
         work.changed.clear();
-        (work.convert(&source.join("\n\n")), work)
+        (work.convert(&source.join("\n\n")).map(Frame::Full), work)
     }
 }
 
@@ -116,12 +154,12 @@ impl Cache {
         }
     }
 
-    fn winner(&self, key: &str) -> Option<&String> {
+    fn winner(&self, key: &str) -> Option<&str> {
         let row = *self.definitions.get(key)?.first()?;
         let Role::Definitions(lines) = &self.slots[row].role else {
             unreachable!()
         };
-        lines.get(key)
+        lines.get(key).map(String::as_str)
     }
 
     fn invalidate(
@@ -155,7 +193,7 @@ impl Cache {
                         for key in lines.keys() {
                             before
                                 .entry(key.clone())
-                                .or_insert_with(|| self.winner(key).cloned());
+                                .or_insert_with(|| self.winner(key).map(str::to_owned));
                         }
                         track(&mut self.definitions, lines.keys(), i, add);
                     }
@@ -169,7 +207,7 @@ impl Cache {
             }
         }
         for (key, previous) in before {
-            if previous.as_ref() != self.winner(&key)
+            if !grammar::same_winner(previous.as_deref(), self.winner(&key))
                 && let Some(readers) = self.readers.get(&key)
             {
                 dirty.extend(readers);
@@ -187,7 +225,7 @@ impl Cache {
         for &i in dirty {
             let debit = match &self.slots[i].role {
                 Role::Paragraph(keys) => keys.iter().try_fold(0usize, |total, (key, count)| {
-                    let len = self.winner(key).map_or(0, String::len);
+                    let len = self.winner(key).map_or(0, str::len);
                     total.checked_add(count.checked_mul(len)?)
                 })?,
                 _ => 0,

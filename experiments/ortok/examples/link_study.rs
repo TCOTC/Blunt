@@ -2,7 +2,7 @@
 mod edits;
 
 use anyhow::{Context, Result, ensure};
-use edits::{Mode, Session, Work};
+use edits::{Frame, Mode, Session, Work};
 use ortok_notes::{
     block::WebAddress,
     document::{Document, Position, Selection, transfer::Slice},
@@ -65,8 +65,9 @@ fn valid_target(doc: &Document, previous: &WebAddress) -> bool {
         && doc.web_link() == Some(previous)
 }
 
-fn projected_target(html: &str) -> Option<(WebAddress, usize)> {
-    let mut paragraphs = html.split_inclusive('\n');
+fn projected_target<'a>(
+    mut paragraphs: impl Iterator<Item = &'a str>,
+) -> Option<(WebAddress, usize)> {
     let first = paragraphs.next()?;
     if first != "<p>首段</p>\n" {
         return None;
@@ -117,7 +118,7 @@ enum Phase {
 }
 
 impl Trial {
-    fn prepare(&mut self, action: Action) -> Result<(String, Work, usize)> {
+    fn prepare(&mut self, action: Action) -> Result<(usize, Work, usize)> {
         let Phase::Ready(revision) = self.phase else {
             anyhow::bail!("pending edit or new baseline required")
         };
@@ -139,13 +140,16 @@ impl Trial {
         self.phase = Phase::Invalid;
         let slot = self.source.len() - 1;
         self.source[slot] = text.into();
-        let (html, work) = self.parser.frame(&self.source, Some(slot));
-        let html = html?;
-        ensure!(!work.fallback);
+        let (frame, work) = self.parser.update(&self.source, Some(slot));
+        let Frame::Local(fragments) = frame? else {
+            anyhow::bail!("requires a complete rebuild")
+        };
         let previous = &self.history[self.at].1;
         let (href, inspected) = match work.changed.as_slice() {
             [] => (previous.clone(), 0),
-            [SLOT] => projected_target(&html).context("requires a non-local operation")?,
+            [SLOT] => {
+                projected_target(fragments.iter()).context("requires a non-local operation")?
+            }
             _ => anyhow::bail!("unexpected changed rows"),
         };
         ensure!(work.changed.is_empty() || href != *previous);
@@ -155,7 +159,7 @@ impl Trial {
             next,
             href,
         };
-        Ok((html, work, inspected))
+        Ok((fragments.bytes, work, inspected))
     }
 
     fn confirm(
@@ -198,8 +202,19 @@ impl Trial {
     }
 }
 
-fn verify(doc: &mut Document, source: &[String], html: &str) -> Result<()> {
-    assert_eq!(blunt_convert::to_html(&source.join("\n\n"))?, html);
+fn verify<'a>(
+    doc: &mut Document,
+    source: &[String],
+    fragments: impl Iterator<Item = &'a str>,
+) -> Result<()> {
+    let html = blunt_convert::to_html(&source.join("\n\n"))?;
+    let mut remaining = html.as_str();
+    for part in fragments {
+        remaining = remaining
+            .strip_prefix(part)
+            .context("fragment differs from full conversion")?;
+    }
+    ensure!(remaining.is_empty());
     let projected = html.replace("href=\"/", "href=\"https://example.test/");
     let expected = Slice::from_html(&projected).context("projection")?;
     let selected = doc.selection;
@@ -230,7 +245,7 @@ fn fixture(gap: usize, selection: Selection) -> Result<(Trial, Document)> {
     let mut session = Session::new(Mode::Adjacent);
     let (html, work) = session.frame(&source, None);
     ensure!(!work.fallback);
-    verify(&mut doc, &source, &html?)?;
+    verify(&mut doc, &source, std::iter::once(html?.as_str()))?;
     assert_eq!(LEFT.encode_utf16().count(), 6);
     assert_eq!(RIGHT.encode_utf16().count(), 8);
     assert_eq!((LEFT.len(), RIGHT.len()), (11, 17));
@@ -267,7 +282,7 @@ fn run(gap: usize, selection: Selection, name: &str) -> Result<()> {
         ("redo-promote", Redo, "/c"),
         ("redo-same", Redo, "/c"),
     ] {
-        let (html, work, consumed) = trial.prepare(action)?;
+        let (cached, work, consumed) = trial.prepare(action)?;
         let target = address(expected);
         let writes = usize::from(target != active);
         if writes == 1 && !matches!(action, Edit(_)) {
@@ -305,7 +320,15 @@ fn run(gap: usize, selection: Selection, name: &str) -> Result<()> {
         }
         assert_eq!(doc.can_replay(false), depth > 0);
         assert_eq!(doc.can_replay(true), depth < history_len);
-        verify(doc, &trial.source, &html)?;
+        if matches!(step, "same" | "undo-same" | "redo-same") {
+            assert_eq!((work.calls, work.bytes, consumed, writes), (0, 0, 0, 0));
+        }
+        let parts = trial
+            .parser
+            .fragments()
+            .context("expected cached fragments")?;
+        assert_eq!(cached, parts.iter().map(str::len).sum::<usize>());
+        verify(doc, &trial.source, parts.iter())?;
         let projected_bytes = writes * doc.rows()[ROW].text.len();
         let utf16_prefix =
             usize::from(writes == 1 && matches!(action, Edit(_))) * RIGHT.encode_utf16().count();
@@ -314,7 +337,7 @@ fn run(gap: usize, selection: Selection, name: &str) -> Result<()> {
             work.scan_bytes,
             work.calls,
             work.bytes,
-            html.len(),
+            cached,
             consumed,
             work.changed.len(),
             writes,
@@ -349,7 +372,7 @@ fn main() -> Result<()> {
         .unwrap_or(64);
     ensure!(gap <= 1024);
     println!(
-        "selection,gap,step,scan_bytes,convert_calls,convert_bytes,flat_html_bytes,inspected_html_bytes,changed_slots,model_writes,projected_text_bytes,mark_utf16_units"
+        "selection,gap,step,scan_bytes,convert_calls,convert_bytes,cached_html_bytes,inspected_html_bytes,changed_slots,model_writes,projected_text_bytes,mark_utf16_units"
     );
     run(gap, reverse(), "reverse")?;
     run(gap, inside(), "caret")
@@ -359,6 +382,40 @@ fn main() -> Result<()> {
 fn undo_skips_changes_without_visible_effects() -> Result<()> {
     run(2, reverse(), "reverse")?;
     run(2, inside(), "caret")
+}
+
+#[test]
+fn invisible_edits_and_undos_wait_for_confirmation() -> Result<()> {
+    use Action::*;
+    let (mut trial, original) = fixture(0, reverse())?;
+    trial.prepare(Edit(PROMOTED))?;
+    trial.confirm(write)?;
+    let revision = trial.doc.revision();
+    for (action, at, text) in [(Edit(CASE), 2, CASE), (Undo, 1, PROMOTED)] {
+        let before = trial.at;
+        trial.prepare(action)?;
+        assert!(trial.prepare(Undo).is_err());
+        assert_eq!(trial.at, before);
+        trial.confirm(|_, _, _| unreachable!())?;
+        assert_eq!(trial.at, at);
+        assert_eq!(trial.history[at].0, text);
+        assert_eq!(trial.source.last().unwrap(), text);
+        assert_eq!(trial.doc.revision(), revision);
+        assert!(valid_target(&trial.doc, &address("/c")));
+    }
+    trial.prepare(Undo)?;
+    trial.doc.selection = Selection::caret(pos(ROW, ""));
+    assert!(trial.confirm(write).is_err());
+    assert!(trial.prepare(Redo).is_err());
+    assert!(trial.prepare(Edit(ACTIVE)).is_err());
+    assert_eq!((trial.at, trial.doc.revision()), (1, revision));
+    trial.doc.selection = reverse();
+    trial.confirm(write)?;
+    assert_eq!((trial.at, trial.doc.revision()), (0, revision + 1));
+    assert_eq!(trial.doc.rows(), original.rows());
+    assert_eq!(trial.doc.selection, original.selection);
+    assert!(!trial.doc.can_replay(false));
+    Ok(())
 }
 
 #[test]

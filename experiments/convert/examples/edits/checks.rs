@@ -1,3 +1,4 @@
+use super::edits::Frame;
 use super::{Mode, Session, to_html};
 use blunt_convert::Error;
 
@@ -102,4 +103,174 @@ fn unknown_boundaries_invalidate_the_whole_session() {
         assert_eq!(html, to_html(&parts.join("\n\n")));
     }
     assert!(!session.frame(&parts, None).1.fallback);
+}
+
+#[test]
+fn folded_winners_keep_only_identical_targets_titles_and_charges() {
+    for mode in [Mode::Separate, Mode::Adjacent] {
+        let mut rows = ["[a][ks]", "![b][KS]", "[Kſ]: /a", "[ks]: /a \"\""].map(str::to_owned);
+        let mut session = Session::new(mode);
+        let (initial, work) = session.frame(&rows, None);
+        assert!(!work.fallback);
+        assert_eq!(initial, to_html(&rows.join("\n\n")));
+        for (next, render, change) in [
+            ("[Kſ]: /a", false, false),
+            ("[ks]: /a \"\"", true, false),
+            ("[KS]: /a \"\"", false, false),
+            ("[off]: /b", false, false),
+            ("[ks]: /a \"A\"", true, true),
+            ("[KS]: /a \"B\"", true, true),
+            ("[ks]: /b \"B\"", true, true),
+            ("[KS]: /b \"B\"", false, false),
+        ] {
+            rows[2] = next.into();
+            let (html, work) = session.frame(&rows, Some(2));
+            assert!(!work.fallback, "{next}");
+            assert_eq!(html, to_html(&rows.join("\n\n")), "{next}");
+            let both = &[0usize, 1][..];
+            assert_eq!(work.rendered, if render { both } else { &[] }, "{next}");
+            assert_eq!(work.changed, if change { both } else { &[] }, "{next}");
+            if !render {
+                assert_eq!((work.calls, work.bytes), (0, 0), "{next}");
+            }
+        }
+    }
+}
+
+#[test]
+fn spelling_width_preserves_the_existing_budget_fallback() {
+    let tail = "a".repeat(49_992);
+    for mode in [Mode::Separate, Mode::Adjacent] {
+        let mut rows = ["[k] [k]".into(), format!("[k]: /{tail}")];
+        let mut session = Session::new(mode);
+        let (first, initial) = session.frame(&rows, None);
+        assert!(first.is_ok() && !initial.fallback);
+        rows[1] = format!("[K]: /{tail}");
+        assert_eq!(rows[1].len(), 50_000);
+        let (second, work) = session.frame(&rows, Some(1));
+        assert!(work.fallback && work.changed.is_empty());
+        assert_eq!(second, first);
+        assert_eq!(second, to_html(&rows.join("\n\n")));
+    }
+}
+
+#[test]
+fn folded_width_and_promoted_definitions_survive_undo() {
+    for mode in [Mode::Separate, Mode::Adjacent] {
+        let mut rows = ["[ß]: /a", "[SS]: /a", "[x][ss]", "![乙][ß]"].map(str::to_owned);
+        let mut session = Session::new(mode);
+        let (first, init) = session.frame(&rows, None);
+        assert!(!init.fallback);
+        assert_eq!(first, to_html(&rows.join("\n\n")));
+        let readers = &[2usize, 3][..];
+        let none = &[][..];
+        for (slot, line, rendered, changed) in [
+            (0, "[SS]: /a", none, none),
+            (0, "[ẞ]: /a", readers, none),
+            (0, "[ß]: /a", readers, none),
+            (0, "[q]: /a", none, none),
+            (1, "[SS]: /b", readers, readers),
+            (1, "[SS]: /a", readers, readers),
+            (0, "[ß]: /a", none, none),
+        ] {
+            rows[slot] = line.into();
+            let (html, work) = session.frame(&rows, Some(slot));
+            assert!(!work.fallback, "{line}");
+            assert_eq!(html, to_html(&rows.join("\n\n")), "{line}");
+            assert_eq!(work.rendered, rendered, "{line}");
+            assert_eq!(work.changed, changed, "{line}");
+            if rendered.is_empty() {
+                assert_eq!((work.calls, work.bytes), (0, 0), "{line}");
+            }
+        }
+    }
+}
+
+#[test]
+fn an_unresolved_second_label_remains_a_dependency() {
+    for mode in [Mode::Separate, Mode::Adjacent] {
+        let mut rows = ["[a]: /x", "[x]: /x", "[a][r]", "![b][r]"].map(str::to_owned);
+        let mut session = Session::new(mode);
+        let (first, init) = session.frame(&rows, None);
+        assert!(!init.fallback);
+        assert_eq!(first, to_html(&rows.join("\n\n")));
+        for line in ["[r]: /x", "[x]: /x"] {
+            rows[1] = line.into();
+            let (html, work) = session.frame(&rows, Some(1));
+            assert!(!work.fallback);
+            assert_eq!(html, to_html(&rows.join("\n\n")));
+            assert_eq!(work.rendered, [2, 3]);
+            assert_eq!(work.changed, [2, 3]);
+        }
+    }
+}
+
+#[test]
+fn an_empty_slot_can_be_a_real_change_without_conversion() {
+    let mut session = Session::new(Mode::Adjacent);
+    let (old, _) = session.frame(&["a".into()], None);
+    let (frame, work) = session.update(&["[k]: /v".into()], Some(0));
+    let Ok(Frame::Local(parts)) = frame else {
+        panic!("expected local removal")
+    };
+    assert_eq!(work.changed, [0]);
+    assert_eq!(work.calls, 0);
+    assert_eq!(parts.bytes, 0);
+    assert!(parts.iter().eq([""]));
+    assert_eq!(old.unwrap(), "<p>a</p>\n");
+}
+
+#[test]
+fn a_fence_keeps_member_slots_and_publishes_its_owner() {
+    let mut rows = ["```", "x", "```", "end"].map(str::to_owned);
+    let mut session = Session::new(Mode::Adjacent);
+    assert!(session.frame(&rows, None).0.is_ok());
+    rows[1] = "y".into();
+    let (frame, work) = session.update(&rows, Some(1));
+    let Ok(Frame::Local(parts)) = frame else {
+        panic!("expected local fence")
+    };
+    assert_eq!(work.changed, [0]);
+    let code = to_html(&rows[..3].join("\n\n")).unwrap();
+    assert!(parts.iter().eq([code.as_str(), "", "", "<p>end</p>\n"]));
+}
+
+#[test]
+fn a_partial_publish_is_unavailable_after_fallback() {
+    let cap = 1usize << 20;
+    for mode in [Mode::Separate, Mode::Adjacent] {
+        let mut rows = [
+            "[a][r]".into(),
+            "[b][r]".into(),
+            "x".repeat(cap - 60),
+            "[r]: /a".into(),
+        ];
+        let mut session = Session::new(mode);
+        assert_eq!(session.frame(&rows, None).0.unwrap().len(), cap);
+        rows[3] = "[r]: /aa".into();
+        let (result, work) = session.update(&rows, Some(3));
+        let Ok(Frame::Full(html)) = result else {
+            panic!("expected full conversion")
+        };
+        assert!(work.fallback && work.changed.is_empty());
+        assert_eq!(work.rendered, [0, 1]);
+        assert_eq!(html.len(), cap + 2);
+        assert_eq!(html, to_html(&rows.join("\n\n")).unwrap());
+        assert!(session.fragments().is_none());
+
+        rows[3] = "[r]: /a".into();
+        assert!(matches!(
+            session.update(&rows, Some(3)).0,
+            Ok(Frame::Full(_))
+        ));
+        assert!(session.fragments().is_none());
+        assert!(matches!(session.update(&rows, None).0, Ok(Frame::Local(_))));
+        assert_eq!(session.fragments().unwrap().bytes, cap);
+        rows[3] = "[bad](z:z)".into();
+        assert!(matches!(
+            session.update(&rows, Some(3)).0,
+            Err(Error::Destination)
+        ));
+        assert!(session.fragments().is_none());
+    }
 }

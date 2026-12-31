@@ -181,10 +181,7 @@ fn study(n: usize) {
         &[
             step("replace", Some("[r]: /b"), &both),
             step("undo", None, &both),
-            Step {
-                changed: vec![],
-                ..step("same-value", Some("[R]: /a"), &both)
-            },
+            step("same-value", Some("[R]: /a"), &[]),
         ],
     );
 

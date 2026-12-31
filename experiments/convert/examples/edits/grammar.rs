@@ -21,8 +21,26 @@ fn key(s: &str) -> Option<String> {
         .then(|| UniCase::new(s).to_folded_case())
 }
 
+fn definition_fields(line: &str) -> Option<(&str, &str)> {
+    line.strip_prefix('[')?.split_once("]: /")
+}
+
+pub(super) fn same_winner(before: Option<&str>, after: Option<&str>) -> bool {
+    if before == after {
+        return true;
+    }
+    let (Some(a), Some(b)) = (before, after) else {
+        return false;
+    };
+    a.len() == b.len()
+        && matches!(
+            (definition_fields(a), definition_fields(b)),
+            (Some((_, left)), Some((_, right))) if left == right
+        )
+}
+
 fn definition(line: &str) -> Option<(String, String)> {
-    let (label, target) = line.strip_prefix('[')?.split_once("]: /")?;
+    let (label, target) = definition_fields(line)?;
     let path = match target.split_once(' ') {
         Some((path, title)) => {
             let title = title.strip_prefix('"')?.strip_suffix('"')?;
