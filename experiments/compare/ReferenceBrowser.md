@@ -6,7 +6,9 @@
 
 采用 [f8164ef 的 Wasm](results/pulldown/source.json) 和 `6654d5a` 的[桥接脚本](browser/bridge.mjs)，在独立页面逐组先验收输出生命周期和地址，再跑[共同文档](results/pulldown/browser/verify.json)、[间隔 64](results/pulldown/trace64/verify.json)及[间隔 256](results/pulldown/trace256/verify.json)。共同文档仍按上面的八篇核对，原生 [pulldown 专项](Pulldown.md)另有清单。两版对应报告的 `samples` 完全一致。桥接脚本在本机分别以 LF 和 CRLF 交付，摘要取自页面实际加载的字节。
 
-在仓库根目录执行 `python -B experiments/compare/browser/review.py`，以 Python 标准库和 Node.js 同时复核两批[收据与样本](browser/review.py)。归档可查实际长度、首差和结果状态，完整的对手 HTML 需重跑。
+[9729c09 构建](results/styles/source.json)另核对了[共同文档](results/styles/browser/verify.json)、[间隔 64](results/styles/trace64/verify.json)及[间隔 256](results/styles/trace256/verify.json)。三次构建的共同样本记录完全一致。针对[删除线修复](../convert/Styles.md)单独采集[手写输入和预期](results/styles/tilde/cases.json)。[实机结果](results/styles/tilde/verify.json)中 Blunt 两入口各八例均匹配，markdown-it 仅 `entity` 匹配，marked 的 `reverse` 和 `entity` 匹配。其余均为字节分歧。样本采用 Blunt 对显式代码、单波浪号和交叉作用域的处理约定，不能据此判定其他解析器有误。
+
+在仓库根目录执行 `python -B experiments/compare/browser/review.py`，以 Python 标准库和 Node.js 同时复核各版[收据与样本](browser/review.py)。归档可查实际长度、首差和结果状态，完整的对手 HTML 需重跑。
 
 ## 逐帧差异
 

@@ -31,7 +31,7 @@ def status(item, engine, expected):
     return "different"
 
 
-def inspect(report, build, frames, strings=audit.STRINGS):
+def inspect(report, build, frames, strings=audit.STRINGS, *, group="trace"):
     audit.check_page(report, build, strings)
     audit.window(report)
     require(report.get("page") and report["mode"] == "all" and report["timing_valid"] is None
@@ -41,7 +41,7 @@ def inspect(report, build, frames, strings=audit.STRINGS):
     for index, (sample, frame) in enumerate(zip(report["samples"], frames, strict=True)):
         name, source, html = frame
         md, expected = source.encode(), html.encode()
-        metadata = dict(group="trace", path=f"/cases/{index}", name=name,
+        metadata = dict(group=group, path=f"/cases/{index}", name=name,
                         md_bytes=len(md), html_bytes=len(expected),
                         md_sha256=sha256(md).hexdigest(), expected_sha256=sha256(expected).hexdigest())
         require({k: v for k, v in sample.items() if k not in ("exact", "checks")} == metadata

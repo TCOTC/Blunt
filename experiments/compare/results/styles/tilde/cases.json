@@ -1,0 +1,42 @@
+[
+  [
+    "local",
+    "<kbd>~</kbd> ~a\\~~b",
+    "<p><kbd>~</kbd> <del>a~</del>b</p>\n"
+  ],
+  [
+    "inner",
+    "~<u>~~+~~</u>\\~~b",
+    "<p><del><u><del>+</del></u>~</del>b</p>\n"
+  ],
+  [
+    "fence",
+    "[d]: /\n\n[~](/) ~a\\~~b\n\n```\n<\n```",
+    "<p><a href=\"/\">~</a> <del>a~</del>b</p>\n<pre><code>&lt;\n</code></pre>\n"
+  ],
+  [
+    "crlf",
+    "🌏\r\n\r\n[d]: /\r\n\r\n[~][d] ~a\\~~b\r\n\r\n```\r\n<\r\n```",
+    "<p>🌏</p>\n<p><a href=\"/\">~</a> <del>a~</del>b</p>\n<pre><code>&lt;\n</code></pre>\n"
+  ],
+  [
+    "code",
+    "~<code>~~+~~</code>~",
+    "<p><del><code>~~+~~</code></del></p>\n"
+  ],
+  [
+    "reverse",
+    "~~<code>~</code>~~",
+    "<p><del><code>~</code></del></p>\n"
+  ],
+  [
+    "entity",
+    "<kbd>~</kbd> ~a&#126;~b",
+    "<p><kbd>~</kbd> ~a~~b</p>\n"
+  ],
+  [
+    "alt",
+    "![~<code>~~+~~</code>~](/img)",
+    "<p><img src=\"/img\" alt=\"~~+~~\" /></p>\n"
+  ]
+]
