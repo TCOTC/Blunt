@@ -254,6 +254,58 @@ fn literal_breaks_never_match_the_writer_token() -> Result<()> {
     Ok(())
 }
 
+#[test]
+fn pasted_reference_preserves_the_url_and_replays_the_selection() -> Result<()> {
+    let literal = project("前🌏 [题][id] 后".into())?;
+    let initial = fixture(&literal)?;
+    let at = |prefix: &str| Position {
+        row: 1,
+        byte: prefix.len(),
+    };
+    let selected = Selection {
+        anchor: at("前🌏 [题][id]"),
+        head: at("前🌏 "),
+    };
+    let caret = at("前🌏 题");
+    for (raw, encoded, stored) in [
+        ("路^x", "%E8%B7%AF^x", "%E8%B7%AF%5Ex"),
+        ("路`x", "%E8%B7%AF%60x", "%E8%B7%AF%60x"),
+    ] {
+        let definition = format!("\n\n[id]: https://host.test/{raw}");
+        let expected = project(format!("{}{definition}", literal.source))?;
+        let html = blunt_convert::to_html(&format!("[题][id]{definition}"))?;
+        assert_eq!(
+            html,
+            format!("<p><a href=\"https://host.test/{encoded}\">题</a></p>\n")
+        );
+        let metadata = serde_json::json!({"gpui_html": html}).to_string();
+        let mut doc = reopen(&initial)?;
+        doc.selection = selected;
+        assert_eq!(doc.selected(), "[题][id]");
+        doc.paste_rich("题", Some(&metadata), Some(&html))?;
+        assert_eq!((doc.revision(), doc.structure_revision()), (1, 0));
+        assert_eq!(doc.changed(), 1..2);
+        let row = &doc.rows()[1];
+        assert_eq!(row.id, initial.rows()[1].id);
+        assert_eq!(row.text, "前🌏 题 后");
+        assert_eq!(row.spans.len(), 1);
+        assert_eq!(row.spans[0].range, selected.head.byte..caret.byte);
+        let address = format!("https://host.test/{stored}");
+        assert_eq!(doc.selection, Selection::caret(caret));
+        assert_eq!(doc.web_link().context("missing link")?.as_str(), address);
+        let saved = verify(&doc, &expected)?;
+        let body = doc.copy_block(1)?;
+        let markdown = body.markdown(|_| unreachable!());
+        assert_eq!(markdown, format!("前🌏 [题]({address}) 后"));
+        assert_eq!(Slice::from_markdown(&markdown).as_ref(), Some(&body));
+        replay(&mut doc, false, &initial, selected)?;
+        assert!(!doc.can_replay(false));
+        replay(&mut doc, true, &saved, saved.selection)?;
+        assert!(!doc.can_replay(true));
+    }
+    Ok(())
+}
+
 fn trace(rows: &[(String, String, String)], name: &str, steps: &str) -> Result<Vec<Frame>> {
     let mut steps = steps.split_ascii_whitespace();
     let mut frames = Vec::new();
