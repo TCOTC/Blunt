@@ -11,6 +11,12 @@ node experiments/compare/browser/serve.mjs
 
 在前台打开命令打印的本机地址。先核对 Wasm 接口与全部样本，再选择单个样本计时。服务只监听回环地址，启动时读取代码、Wasm 与样本，修改或重新构建后重启。可改为给服务传入一组或多组 `case.md expected.html` 路径对，适合复核[逐帧对照](traces/README.md)中的单独状态。
 
+## 构建后核验
+
+仓库根目录运行 `./experiments/check.ps1` 时，分别重建预览与全文 Wasm，再串行验收字节接口、[持有结果](hold.test.mjs)、[删除线与编辑](tilde.test.mjs)、[重放与定稿](traces/finalization.test.mjs)。仅原生检查 `-RustOnly` 跳过这部分。已有产物可在本目录运行 `node --test --test-concurrency=1 hold.test.mjs tilde.test.mjs traces/replay.test.mjs traces/finalization.test.mjs`。
+
+持有测试保留两份独立的 HTML 字节，经历显式扩容、地址及 UTF-8 错误，再成功调用后逐字节复核。若运行时拒绝显式扩容，诊断会标明该路径待验。日志记录采样点的线性内存容量，动态峰值和实际驻留量需另测。Node 验收与[前台 Chrome 记录](../ReferenceBrowser.md)分别归档。
+
 ## 输入与输出
 
 - 三方计时从预解码的 JavaScript 字符串开始。Blunt 经过 wasm-bindgen 传入 UTF-8，Rust 返回独立的字节数组。markdown-it 与 marked 将 HTML 字符串交给 `TextEncoder`。计入生成可持有的 UTF-8 结果所需的编码与跨界复制。

@@ -37,7 +37,6 @@ try {
         cargo test --locked --release --test paragraph --test inline -- --ignored
     }
     if ($RustOnly) { return }
-    node --test (Join-Path $PSScriptRoot 'compare/browser/traces/replay.test.mjs')
     if ($Ortok) {
         Set-Location -LiteralPath (Join-Path $PSScriptRoot 'ortok')
         cargo test --locked --release --test boundaries browser_traces_in_native_model -- --ignored --exact
@@ -45,8 +44,15 @@ try {
     Set-Location -LiteralPath (Join-Path $PSScriptRoot 'web')
     cargo build --locked --release
     cargo clippy --locked --release --lib --target wasm32-unknown-unknown -- -D warnings
-    cargo build --locked --release --lib --target wasm32-unknown-unknown
+    cargo build --locked --release --lib --target wasm32-unknown-unknown --target-dir target
     wasm-bindgen --target web --out-dir target/web target/wasm32-unknown-unknown/release/blunt_web_check.wasm
+    Set-Location -LiteralPath (Join-Path $PSScriptRoot 'compare/browser')
+    cargo build --locked --release --lib --target wasm32-unknown-unknown --target-dir target
+    wasm-bindgen --target web --out-name blunt --out-dir target/web target/wasm32-unknown-unknown/release/blunt_browser_convert.wasm
+    node verify.mjs
+    node --test --test-concurrency=1 hold.test.mjs tilde.test.mjs traces/replay.test.mjs traces/finalization.test.mjs
+    node traces/emit.mjs 64 --wasm
+    node traces/emit.mjs 256 --wasm
     Set-Location -LiteralPath (Join-Path $PSScriptRoot 'stream')
     pnpm check
     pnpm check:pairs

@@ -244,6 +244,38 @@ fn native_markdown_preserves_code_spaces_and_empty_link_labels() -> Result<()> {
 }
 
 #[test]
+fn strikethrough_in_notes_stops_at_inline_code() -> Result<()> {
+    for (md, html, note) in [
+        (
+            r"<kbd>~</kbd> ~a\~~b",
+            "<p><kbd>~</kbd> <del>a~</del>b</p>\n",
+            "<p><code>~</code> <s>a~</s>b</p>",
+        ),
+        (
+            "~<code>~~+~~</code>~",
+            "<p><del><code>~~+~~</code></del></p>\n",
+            "<p><code>~~+~~</code></p>",
+        ),
+        (
+            "~甲<code>x</code>乙~",
+            "<p><del>甲<code>x</code>乙</del></p>\n",
+            "<p><s>甲</s><code>x</code><s>乙</s></p>",
+        ),
+    ] {
+        let frame = project(md.into())?;
+        assert_eq!(frame.html, html, "{md}");
+        let doc = fixture(&frame)?;
+        let body = doc.copy_block(1)?;
+        let exported = body.html(|_| unreachable!());
+        assert_eq!(exported, note, "{md}");
+        for html in [exported, body.clipboard_html(|_| unreachable!())] {
+            assert_eq!(Slice::from_html(&html).as_ref(), Some(&body), "{md}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn literal_breaks_never_match_the_writer_token() -> Result<()> {
     for md in [
         "<!--\n<br />\n-->",
