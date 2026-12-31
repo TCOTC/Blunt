@@ -229,12 +229,12 @@ impl<'a> Styles<'a> {
         None
     }
 
-    fn has_tag(&mut self, source: &str, range: Range<usize>) -> bool {
-        if self.next_tag <= range.start {
-            self.next_tag = memchr::memchr(b'<', &source.as_bytes()[range.start..])
-                .map_or(source.len(), |offset| range.start + offset);
+    fn has_tag_from(&mut self, source: &str, at: usize) -> bool {
+        if self.next_tag <= at {
+            self.next_tag = memchr::memchr(b'<', &source.as_bytes()[at..])
+                .map_or(source.len(), |offset| at + offset);
         }
-        self.next_tag < range.end
+        self.next_tag < source.len()
     }
 
     pub(super) fn observe(
@@ -260,7 +260,7 @@ impl<'a> Styles<'a> {
                 self.links.pop();
             }
             Event::Start(tag) if decoration(tag.to_end()) => {
-                if !active && !self.has_tag(source, range.clone()) {
+                if !active && !self.has_tag_from(source, at) {
                     return Some(event);
                 }
                 self.opens.push(self.markers.len());
@@ -285,7 +285,7 @@ impl<'a> Styles<'a> {
                 self.separated = true;
             }
             Event::Text(_) if delimiter(source, &range) => {
-                if !active && !self.has_tag(source, at..source.len()) {
+                if !active && !self.has_tag_from(source, at) {
                     return Some(event);
                 }
                 self.tilde |= source.as_bytes()[at] == b'~';
@@ -333,6 +333,9 @@ impl<'a> Styles<'a> {
         if count == 2 {
             self.output.push_back(Event::Text("".into()), ());
         }
+        if count != 0 && source.as_bytes().get(at + count) == Some(&source.as_bytes()[at]) {
+            return None;
+        }
         if ready {
             self.clear();
         } else if self.checked == 0
@@ -340,7 +343,6 @@ impl<'a> Styles<'a> {
             && count != 0
             && self.markers.len() >= 4
             && self.markers[0].scope == scope
-            && source.as_bytes().get(at + count) != Some(&source.as_bytes()[at])
             && self.needs_repair()
             && (self.markers.len() >= 64
                 || !nearby_style(&source.as_bytes()[at + count..], closing))

@@ -49,3 +49,10 @@ test('editing only the later fence keeps the resolved paragraph intact', () => {
   }
   for (const frame of frames({ cases: [trace], sameEnd: [name] })) check(frame.md, frame.html)
 })
+
+test('later HTML preserves crossing candidates and entire delimiter runs', () => {
+  check('*~a*b~ <u>~</u>', '<p><em>~a</em>b~ <u>~</u></p>\n')
+  check('*a****b**c <u>~</u>', '<p><em>a</em>***b**c <u>~</u></p>\n')
+  check('[d]: /\n\n**[~](/)a***b**c\n\n' + angle,
+    '<p><strong><a href="/">~</a>a</strong><em>b</em>*c</p>\n' + code)
+})

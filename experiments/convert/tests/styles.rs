@@ -120,6 +120,78 @@ fn native(md: &str) -> String {
 }
 
 #[test]
+fn later_html_preserves_complete_native_pairs_and_runs() {
+    fn check(body: &str) {
+        let paragraph = format!("L {body} R");
+        let expected = native(&paragraph);
+        let prefix = expected.strip_suffix("</p>\n").unwrap();
+        let fenced = format!("[d]: /\n\n{paragraph}\n\n```\n<\n```");
+        assert_eq!(
+            to_html(&fenced),
+            Ok(format!("{expected}<pre><code>&lt;\n</code></pre>\n")),
+            "{fenced}"
+        );
+        for (tail, rendered) in [
+            ("<u>x</u>", "<u>x</u>"),
+            ("<u>~</u>", "<u>~</u>"),
+            ("*<u>*+*</u>*", "<em><u><em>+</em></u></em>"),
+        ] {
+            let md = format!("{paragraph} {tail}");
+            assert_eq!(
+                to_html(&md),
+                Ok(format!("{prefix} {rendered}</p>\n")),
+                "{md}"
+            );
+        }
+    }
+
+    for body in [
+        "**a***b[~](/)b**c",
+        "*a****b**c",
+        "_+____+__+",
+        "*~a*b~ [~](/)",
+        "*~a*b~",
+        "**[~](/)a***b**c",
+        "*[~](/)a****b**c",
+        "**~a***b**c",
+        "*~a*b~*a*",
+        "~a*~b*",
+    ] {
+        check(body);
+    }
+    for mark in ["*", "_", "~"] {
+        let runs: Vec<_> = (1..=6).map(|n| mark.repeat(n)).collect();
+        for first in &runs {
+            for middle in &runs {
+                for last in &runs {
+                    for (left, right) in [
+                        ("[~](/)a", "b"),
+                        ("a", "b[~](/)b"),
+                        ("![~](/)a", "b"),
+                        ("+", "+"),
+                        ("~a", "b"),
+                        ("a", "b"),
+                    ] {
+                        check(&format!("{first}{left}{middle}{right}{last}c"));
+                    }
+                }
+            }
+        }
+    }
+    for &(a, _) in MARKS {
+        for &(b, _) in MARKS {
+            for lead in ["x", " ", "[~](/)", "~", "。"] {
+                for inner in ["b", "1", " ", "[~](/)", "=", "**z**"] {
+                    for gap in ["a", " ", "+", "[x](/)", "_"] {
+                        check(&format!("{lead}{a}{b}{inner}{a}{gap}{b}"));
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn neighboring_fences_preserve_native_delimiter_pairs() {
     let fence = "```\n<\n```";
     for &(mark, _) in MARKS {
