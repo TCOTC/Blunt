@@ -143,13 +143,27 @@ def prepare(folder, inputs, docs, digest, peer):
     staged.replace(folder / "checks.csv")
 
 
-def review(folder, docs, digest, peer):
+def check_files(folder, docs, ids):
+    inputs = folder.resolve() / "inputs"
+    for k in ids:
+        row = docs[k]["blunt"]
+        for ext, size, sha in (("md", "bytes", "input_sha256"), ("html", "out", "h1")):
+            path = inputs / f"doc_{k}.{ext}"
+            expected = dict(bytes=row[size], sha256=row[sha].upper())
+            status = document_audit.frozen_input(path, expected)
+            if status != "verified":
+                raise ValueError(f"replay file {status}: {path}")
+
+
+def review(folder, docs, digest, peer, *, verify_files=False):
     meta, _ = plan(docs, digest, peer)
     recorded = json.loads((folder / "replay.json").read_text(encoding="utf-8"))
     config = json.loads((folder / "build.json").read_text(encoding="utf-8"))
     meta["build"] = bench.session_id({k: v for k, v in config.items() if k not in ("core", "checks", "rounds")})
     if recorded != meta or config["engines"] != meta["engines"] or config["checks"] != meta["checks"]:
         raise ValueError("paired session changed")
+    if verify_files:
+        check_files(folder, docs, meta["ids"])
     with redirect_stdout(sys.stderr):
         rows = report.summary(folder, 2, allow_partial=False, include_rounds=True)
     times = {(r["case"], r["engine"]): r["round_ns"] for r in rows}
@@ -165,17 +179,23 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prepare", type=Path)
     mode.add_argument("--review", type=Path)
+    parser.add_argument("--verify-files", action="store_true")
     parser.add_argument("--peer", choices=("all", *PEERS))
     parser.add_argument("--inputs", type=Path, default=real.FROZEN)
     parser.add_argument("--core", type=int, default=(os.cpu_count() or 1) - 1)
     args = parser.parse_args()
     if bool(args.peer) != bool(args.prepare or args.review):
         parser.error("pair --peer with --prepare or --review")
+    if args.verify_files and not args.review:
+        parser.error("--verify-files requires --review")
     docs, digest = coverage(args.audit)
     result = dict(coverage_sha256=digest, **inventory(docs))
     if args.prepare:
         machine.isolate(args.core)
         prepare(args.prepare, args.inputs.resolve(), docs, digest, args.peer)
     if args.review:
-        result.update(peer=args.peer, ratios=review(args.review, docs, digest, args.peer))
+        ratios = review(args.review, docs, digest, args.peer, verify_files=args.verify_files)
+        result.update(peer=args.peer, ratios=ratios)
+        if args.verify_files:
+            result["files_verified"] = True
     print(json.dumps(result, indent=2))

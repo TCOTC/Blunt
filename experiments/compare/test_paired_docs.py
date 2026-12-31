@@ -121,6 +121,22 @@ class PairedDocs(unittest.TestCase):
             with self.assertRaises(ValueError):
                 paired_docs.review(self.run_folder, self.docs, self.digest, "pulldown")
 
+            args = self.run_folder, self.docs, self.digest, "md4c"
+            inputs = self.run_folder / "inputs"
+            self.assertEqual(paired_docs.review(*args, verify_files=True), ratios)
+            for ext, changed in (("md", b"020\r\n"), ("html", BASE.replace(b">x<", b">y<"))):
+                path = inputs / f"doc_002.{ext}"
+                original = path.read_bytes()
+                self.assertEqual(len(changed), len(original))
+                path.write_bytes(changed)
+                with self.subTest(ext=ext), self.assertRaisesRegex(ValueError, "replay file mismatch"):
+                    paired_docs.review(*args, verify_files=True)
+                path.write_bytes(original)
+            inputs.rename(self.root / "saved")
+            self.assertEqual(paired_docs.review(*args), ratios)
+            with self.assertRaisesRegex(ValueError, "replay file unavailable"):
+                paired_docs.review(*args, verify_files=True)
+
     def test_mislabel(self):
         path = self.audit / "coverage.csv"
         data = path.read_bytes().replace(b",equivalent,", b",exact,")

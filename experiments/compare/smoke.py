@@ -15,6 +15,7 @@ CHECKS = {
     "batch": SOURCE,
     "eof": b"",
     "count": SOURCE,
+    "restore": b"~~~txt\r\nx\n",
     "utf8": b"A\xffB",
     "scheme": b"[title](z:z)\n",
 }
@@ -40,6 +41,11 @@ def check(proc, case):
         if runner.html:
             raise ValueError(f"expected empty HTML, got {runner.html[:80]!r}")
         runner.batch(4)
+    elif case == "restore":
+        if runner.html != b'<pre><code class="language-txt">x\n</code></pre>\n':
+            raise ValueError(f"unexpected fence HTML {runner.html[:120]!r}")
+        runner.batch(1)
+        runner.batch(2)
     else:
         if signature(runner.html) != signature(EXPECTED):
             raise ValueError(f"unexpected HTML {runner.html[:120]!r}")
@@ -106,7 +112,7 @@ def main():
         path = folder / f"{case}.md"
         path.write_bytes(source)
         for engine in dict.fromkeys(args.engines):
-            if case == "scheme" and engine != "blunt":
+            if (case == "scheme" and engine != "blunt") or (case == "restore" and engine != "lute"):
                 continue
             checked += 1
             try:

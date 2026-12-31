@@ -34,7 +34,7 @@ python -B "$lab/document_audit.py" .tmp/compare/coverage --inputs .tmp/recovered
 
 抽查 MD4C 与 Blunt 时，`012` 和 `034` 的差异能由字符引用写法解释，`009` 还涉及换行。`014` 和 `032` 的表头对齐分别用 `align` 属性或 `style` 声明，外部样式可能改变其表现。`043` 和 `049` 的标签和属性相同，文本边缘 LF 有别。`058` 的标签序列本身已不同。`018` 的注释和 `065` 的属性超出签名支持范围。这些输出继续留在差异记录中。
 
-[逐对选择](paired_docs.py)会重新检查清单、覆盖表和历史输出摘要。`--peer all` 取全交集，改用单个引擎名可取对应交集。`--prepare` 重新生成每篇 HTML 并核对字节，`--review` 复查采样归属与逐轮耗时。以下命令使用同一个尚未建过的实验目录，负载中断后只需续跑采样。
+[逐对选择](paired_docs.py)会重新检查清单、覆盖表和历史输出摘要。`--peer all` 取全交集，改用单个引擎名可取对应交集。`--prepare` 重新生成每篇 HTML 并核对字节，`--review` 复查采样归属与逐轮耗时。本机保留 `inputs` 时加 `--verify-files`，逐篇重读原文与 HTML，按冻结记录核对长度和摘要。仅保留采样记录的历史归档可省略此选项。以下命令使用同一个尚未建过的实验目录，负载中断后只需续跑采样。
 
 ```powershell
 $lab = 'experiments/compare'
@@ -43,5 +43,5 @@ $run = '.tmp/compare/shared'
 python -B "$lab/paired_docs.py" $audit --peer all --inputs .tmp/recovered-documents/inputs --core 10 --prepare $run
 python -B "$lab/bench.py" --folder $run --core 10 --wait 90
 python -B "$lab/report.py" --folder $run
-python -B "$lab/paired_docs.py" $audit --peer all --review $run
+python -B "$lab/paired_docs.py" $audit --peer all --review $run --verify-files
 ```
