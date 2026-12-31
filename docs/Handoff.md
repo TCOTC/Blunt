@@ -1,29 +1,35 @@
-# 2026-12-29 研究交接
+# 2026-12-31 研究交接
 
-今晚停止研究，主线程和各岗的实验均已结束。正式成果在 Blunt 的 `main`，Ortok 保持 `e0a10b9`。下次先读[当前进度](Status.md)，核实两个工作树、提交和 CPU 负载，按需读取下列资料。`.tmp` 是本机实验现场，未入库。各岗记录只代表当时的局部检查，最终验收以本页和归档为准。
+收尾验证对应 `ed59ee1`，分段实验归档在 `ea6e54c`，编辑与宿主实验在 `62e850f`。接续时先在 Blunt 根目录运行 `git status -sb` 和 `git log -1 --oneline`，以当前检出为准。前轮交接见 `git show 43b0117:docs/Handoff.md`。主线程按负载串行安排编译、批测和计时，各岗先复核存量。下述实验均有独立的版本边界。
 
 ## 已完成
 
-- `4eb661d` 给出[文末定义的摘要与首错条件](ReferenceReuse.md)，用[分配观察](../experiments/convert/ReferenceCosts.md)核对节点容量临界值和零扩容预测。受限语法的构造检查通过。
-- `5266c27` 在首行后预判完整空行，同列列表需要时只重读首批旧行一次。`320e22e` 从转换入口隔离通用对照。`f255454` 直接补写受限显式引用，保留首定义、首错与输出余额，测试构建区分[有效长度和累计写入](ReferenceWrites.md)。`563bc7d` 归档[两次换序对照及负例](../experiments/convert/Paired.md)。两阶段分别与上一步比较，耗时比不可直接相乘。
-- `062` 的列表阶段保留 4799 字节原文，耗时比为 0.396 和 0.399。最终引用版再省去余下 644 字节的通用解析，相对列表版为 0.650 和 0.699。实际追加 5686 字节，撤回 44 字节，交付 5642 字节。整组 `real_forward` 的分位区间跨一。`013` 多一次分配。临时额度不足、文尾伪定义、长列表末尾才失败及普通紧列表均须继续检查。`065` 的独行换行优化见[原始测量](../experiments/convert/Paired.md)。
-- 最终转换库通过格式检查、全目标 Clippy、50 项非忽略库测试，另跑 CommonMark 652 例与冻结文档 69 篇的通用路径差分。完整直写命中 12 篇。`050` 保持地址拒绝。按 Git 提交重算列表和引用两个方向的源码、驱动和输入摘要均匹配。隔离测试树的额外差分见 `.tmp/round-next/root/joined7-check.log`，最终加入测试计数后的日志为 `l8-r*.log`。
-- `8454869` 验证[自然定稿](../experiments/compare/browser/traces/README.md)和[Ortok 链接修改](../experiments/ortok/Boundaries.md)。Node 的 11 项测试与原生模型 6 项测试通过，间隔 64、256 均生成 43 帧。Node 定稿用已有 Wasm，新增轨迹已通过原生模型的定向校验。前一轮浏览器记录和旧程序不代表本次新内核。交付分配重复核对一致，计时因主机负载达到 82.9% 中止，不报告该轮速度。
+- [自动链接](../experiments/convert/Ticks.md)恢复投影后的地址字节。[样式处理](../experiments/convert/Styles.md)先修复转义波浪线和显式代码，再统一原生装饰与裸标记的后文范围，完整保留同字符连续串。`*~a*b~ <u>~</u>` 曾生成交叉的 em 与 del，`*a****b**c <u>~</u>` 曾多出 strong。正式回归在 37192 次组合中逐字一致。
+- [编辑实验](../experiments/convert/Edits.md)在等值定义更新时保留读者，并支持整次成功后按需借用 HTML。1024 段同值样本单步分配由 27938 降至 1314 字节，初始化至更新的峰值相同。[Ortok 单读者](../experiments/ortok/LinkStudy.md)中，目标变化时只检查 60 字节，等值修改及其撤销、重做均无需读取目标或写模型。数字限于实验接口，界面另验。
+- [共同文档](../experiments/compare/Comparison.md)全部命中直接写出。[与 pulldown 的扩展对照](../experiments/compare/Pulldown.md)在 `f8164ef` 上定位了带尖括号的通用路径成本。050 拒绝单列。[Chrome 归档](../experiments/compare/ReferenceBrowser.md)最近一次为 `9729c09`，覆盖共同文档、编辑轨迹和删除线专项。最后的交叉闭合修复须另做实机重放。
+- [首轮分段](../experiments/convert/research/dispatch/README.md)在 `f8164ef` 上完整记录 roots、split、replay 的差分、原始计时与换位结果。022、061 有重复收益，整组和 cross_inline_code 对布局敏感。保留实验，正式调度不变。[预筛消融](../experiments/convert/research/InlineWork.md)、[列表恢复](ListRestart.md)与[反引号摘要](TickAutomata.md)按各自适用条件复查。[后文信息](Lookahead.md)只对指定的输入族、访问契约和定稿期限给出界限。
 
-## 明日顺序
+## 收尾验证
 
-- 从 Blunt 根目录按[接入验收](Ortok.md)串行复跑 `./experiments/check.ps1 -References -Ortok`。只有主线程运行构建、批测和计时。单作业、低优先级，复测时沿用原逻辑核，等待 CPU 空闲并保留负载筛选和被排除的样本。检查剩余磁盘空间后再决定是否跑离屏桌面副本。
-- `.tmp/compare/docs-base-six` 已按现行驱动重采 `a4af507` 的共同文档基线，原程序另存 `.tmp/round-next/root/a4af507-compare.exe`。其中 `062` 的旧版 Blunt 对 MD4C 与 pulldown 耗时比分别为 1.344 与 1.193。按[同机对照](../experiments/compare/README.md)运行 `./experiments/compare/build.ps1 -Offline -Documents -Browser -Core 10`，使用新目录。先验收原生、Node 与 Wasm 的输出和错误，再按 `paired_docs.py --peer all` 的九引擎交集重测。`check.py --documents` 的预选组不含 `062`。本机命令见 `.tmp/round-next/cross-audit/references/Rerun.md`。先核对两组输入与收据，再看耗时、尾延迟与内存。旧基线与同进程配对不能证明新版跨解析器排名。
-- 新构建再跑 `node --test experiments/compare/browser/traces/finalization.test.mjs`、默认及长间隔的 `emit.mjs --verify`，核对全部冻结文档的两种 Wasm 接口与预期拒绝。用新浏览器报告检查帧覆盖、所有权及负载。现有 [Ortok 边界](../experiments/ortok/Boundaries.md)仅涉及模型，真实显示仍须独立验收。
-- 再消化 `.tmp/round-next/list-restart`。这是独立未编译草稿，勿覆盖主树。`list_star_miss` 的 18964 字节见证中，从倒数第二项恢复的假设只需送入 57 字节。需证明同级项、空行、引用额度、表格及写入器初态成立，先断言实际切点和保留的 27599 字节 HTML，再核对成功与首错、整组分配和常规路径回退。理论岗的更短恢复范围有额外前提。按验收结果决定采纳或淘汰。
+`./experiments/check.ps1 -References -Ortok` 通过，覆盖 Rust 格式、Clippy、转换与引用、模型、双 Wasm 构建和流式检查。Node 通过 17 项，含内存增长与连续标记。另核对冻结输入和预期文件摘要，Wasm 字符串与字节入口对 68 篇成功样本逐字一致，050 两入口均返回地址错误。本机可在根目录运行 `./.tmp/round31/root/verify-final-frozen.ps1` 复查。此项使用 Node，实机浏览器另验。
 
-## 本机各岗记录
+[分段实验的离线命令](../experiments/convert/research/dispatch/README.md)已重算两版事件分组、配对计时和六窗回执。三个版本的历史库源码及两个计数探针均已从补丁还原并核对。归档的旧语义断言只随原基线运行。
 
-以下相对 `.tmp/round-next/`。暂停前为五个 High 岗与一个 Persistent 理论岗，未启用临时额外名额。
+## 接续顺序
 
-- `cross-audit/references/HANDOFF.md` 记录跨引擎输入改写、采样来源与复核脚本。`upgrade_docs.py` 是独立待验稿。
-- `import/doc062/HANDOFF.md` 记录列表与引用的换序审查。`html-evidence.md` 和 `html_evidence.py` 保存原始 HTML 差异，待完整重放。
-- `import/real-refs/HANDOFF.md` 记录真实语料的首次拒绝和补写计数。`pruning.md` 区分确认前支出与有用工作。
-- `baseline-fast/ref-budget/HANDOFF.md` 记录引用额度、列表局部恢复的反例和首版单测入口。
-- `cross-extra/trace-review/handoff.md` 记录流式定稿。`offscreen.md` 按现有脚本整理离屏复核边界，`handoff.ps1` 与 `handoff.rs` 尚未运行。
-- `theory/HANDOFF.md` 记录列表恢复的理论前提。`ListInvalidation.md` 按隔离版本推导，实施前须与当前源码重新对照。
+- 先用 `cargo test --manifest-path experiments/convert/Cargo.toml --locked --release -j 1 --test styles` 核对当前样式基线。按首个原生块重分 `root/wide-scopes.log` 中的 2880 次差异。行首连续波浪线可开启围栏，日志样例涉及未闭合围栏尾部换行，逐项归因待做。分开消融连续串保护和作用域查找。保留链接、图片、代码、表格、额度与重放首错对照。
+- 观察后续围栏中的 `<` 使长装饰进入队列的代价。先按语料岗说明核对 `.tmp/r31-fixed`、`.tmp/r31-wide` 和当前源码，再考虑整棵装饰子树安全直出的条件。表格触顶时行范围可倒置，不能依据祖先行裁剪单元格。先查 016、022、058、061、065–068 的入队和修复量，再测堆峰值。
+- 按[同机复现](../experiments/compare/README.md)为当前提交建独立目录，核对冻结原文、HTML 与错误、Wasm 双入口和 Chrome 轨迹。旧 `.tmp/compare` 与 `root/tilde-*` 只作对照。按[配对说明](../experiments/convert/Paired.md)在新语义上重新核对独立重放。`.tmp/r31-securepass` 是从 `9729c09` 整理的待验草稿，生成器为 `root/renew.py`。须同步新基线，保持同一解析器、共享引用额度和完整检查点，分开测试 Destination 排空与 Expansion 立即停止。不同副本使用独立 `--target-dir`，避免同名 Cargo 产物串用。
+- [宿主边界](../experiments/ortok/Boundaries.md)记录了感叹号紧邻普通链接被重读为图片的反例。`root/Ortok-escape-link-boundary.patch` 只在 `.tmp/r31-ortok` 的 `e0a10b9` 隔离副本核验。实际 Ortok 工作树保持原状。多读者、外部修订、系统剪贴板与输入到可见帧的延迟仍待验收。
+
+## 本机交接
+
+下列路径相对 `.tmp/round31/`。各岗已停止。草稿中的早期计划按上文版本边界取舍。冻结原文位于 `.tmp/round-next/recovered`，计数输入位于 `.tmp/r31-trace-f8164ef/cases`。异机按[文档恢复](../experiments/convert/Documents.md)重建。
+
+- `root/` 保存主线程回执。`topology.rs`、`top-old.log`、`top-wide.log` 对应组合差分，`frame-cost.csv` 与 `fragment-*.csv` 对应分配及宿主读取。`final-accept.log` 记录 `./experiments/check.ps1 -References -Ortok`。本地临时目录不随 Git 分发。
+- `corpus/HANDOFF.md` 汇总真实文档分组与待验的 `style/style_delta.py`。
+- `cross/HANDOFF.md` 汇总跨解析器输入、版本与轮换复核，`Fresh.md` 说明重建步骤。
+- `kernel/HANDOFF.md` 汇总首轮、重放、COFF 固定栈分配与布局审查，固定调用链的分配量只作局部证据。
+- `restart/HANDOFF.md` 汇总连续标记、表格触顶、重启首错和编辑对照。
+- `ortok/HANDOFF.md` 汇总宿主确认、选区历史、Wasm 验收与桌面边界。
+- `theory/HANDOFF.md` 汇总理论岗证明、反例和有限穷举，`StyleClosure.md` 留有局部直出的待验条件。

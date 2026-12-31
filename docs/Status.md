@@ -1,8 +1,7 @@
 # 当前进度
 
-接续先看[本轮交接](Handoff.md)，核对新构建和跨解析器基线，再验证列表末项恢复草稿。当前以 [Rust 双向转换](../experiments/convert/README.md)和[同机对照](../experiments/compare/README.md)推进[自研内核](Kernel.md)。优先检查真实文档的首个回退位置、局部语法冲突的重扫成本和共享语义的边界。性能试验按负载串行，先核对输出和错误。仓库根目录用 `./experiments/check.ps1 -RustOnly -References` 复核原生路径，跨端和编辑器依赖见[复现入口](../README.md)。
+先读[本轮交接](Handoff.md)，核对工作树、提交和主机负载。以 [Rust 双向转换](../experiments/convert/README.md)为主，先核对输出与首错，再串行构建和计时。跨端验证按[复现入口](../README.md)准备依赖。
 
-- [直接写出](../experiments/convert/Paragraphs.md)支持受限引用块、围栏、同列松紧列表和文末显式引用，按[闭合边界](Reuse.md)复用已写前缀。用[试写计数](ReferenceWrites.md)核对撤回与补写。[列表组合摘要](RowSummary.md)仍在逐行认证的小域验证。[行内嵌套](../experiments/convert/Nesting.md)与[反向导入](../experiments/convert/Blocks.md)以[冻结文档](../experiments/convert/Documents.md)按原字节重放。
-- [同进程配对](../experiments/convert/Paired.md)证实 `062` 局部收益，整组提速尚不确定。[跨解析器记录](../experiments/compare/Results.md)仍对应早期内核。复测时用相同原文、完整 HTML 和首错筛选。
-- [流式策略](Streaming.md)沿用稳定前缀和按序淡入。[预览验收](../experiments/web/Preview.md)覆盖字素、回拖和取消。[行内屏蔽](../experiments/emphasis/Inline.md)与[引用修订](../experiments/web/Revisions.md)继续检查长段落与批次中断。
-- [局部编辑](../experiments/convert/Edits.md)与 [Ortok](../experiments/ortok/README.md)在隔离模型验证。延续[独立配对](../experiments/emphasis/README.md)、[线性定稿](../experiments/emphasis/Compose.md)与[分片状态组合](../experiments/emphasis/Transitions.md)的对照，检查提交和实际显示延迟。
+- 新基线已修复[删除线、交叉闭合与连续标记](../experiments/convert/Styles.md)。优先核对未闭合围栏末尾换行、样式入队范围与峰值，再重放[浏览器](../experiments/compare/ReferenceBrowser.md)和[同机对照](../experiments/compare/Pulldown.md)。
+- [首轮分段](../experiments/convert/research/dispatch/README.md)已归档旧版原始数据和反例。先复核重放、首错与表格边界，再决定是否采用。[后文信息下界](Lookahead.md)区分读入原文和取得已决事件。
+- [编辑片段借用](../experiments/convert/Edits.md)与 [Ortok 链接回写](../experiments/ortok/LinkStudy.md)已核对单读者修订。后续分别验收多读者、[流式定稿](Streaming.md)和[实际呈现](Ortok.md)。
