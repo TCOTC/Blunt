@@ -1,0 +1,216 @@
+{
+  "first_by_group": {
+    "candidate": {
+      "calls": 2881,
+      "ids": [
+        "011",
+        "020",
+        "023",
+        "029",
+        "031",
+        "056",
+        "065",
+        "066",
+        "067"
+      ],
+      "span_bytes": 101343
+    },
+    "extra": {
+      "calls": 1372,
+      "ids": [
+        "022",
+        "040",
+        "048",
+        "049",
+        "051",
+        "061",
+        "068"
+      ],
+      "span_bytes": 38425
+    },
+    "old": {
+      "calls": 3244,
+      "ids": [
+        "015",
+        "016",
+        "018",
+        "019",
+        "024",
+        "027",
+        "028",
+        "030",
+        "034",
+        "035",
+        "039",
+        "041",
+        "042",
+        "055",
+        "057",
+        "058",
+        "059",
+        "060",
+        "063",
+        "064",
+        "069"
+      ],
+      "span_bytes": 96019
+    }
+  },
+  "prefix": "fa223f8d3add7f134402cb0159b13556913a2661c629db077ca31f8859a470c2",
+  "receipt": "345b970ca3ed954a6effa335d797f05c1b3995c39134675feae19809e98b1cfa",
+  "rejected": {
+    "documents": 1,
+    "observations": {
+      "first": {
+        "attempts": 1,
+        "code": 34,
+        "code_bytes": 296,
+        "hidden_ids": [],
+        "hidden_scope_bytes": 0,
+        "hidden_scopes": 0,
+        "hidden_tokens": 0,
+        "scopes": 56,
+        "shield_ids": [],
+        "shield_ranges": 0,
+        "shield_scope_bytes": 0,
+        "shield_scopes": 0,
+        "text": 82,
+        "text_bytes": 1678
+      },
+      "replay": {
+        "attempts": 0,
+        "code": 0,
+        "code_bytes": 0,
+        "hidden_ids": [],
+        "hidden_scope_bytes": 0,
+        "hidden_scopes": 0,
+        "hidden_tokens": 0,
+        "scopes": 0,
+        "shield_ids": [],
+        "shield_ranges": 0,
+        "shield_scope_bytes": 0,
+        "shield_scopes": 0,
+        "text": 0,
+        "text_bytes": 0
+      }
+    },
+    "parsers": {
+      "break": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "definitions": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "main": {
+        "bytes": 3156,
+        "calls": 1
+      },
+      "placeholder": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "prior": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "retry": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "style": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "visibility": {
+        "bytes": 0,
+        "calls": 0
+      }
+    }
+  },
+  "revision": "43b011736e19c604a395a7c6b5eeaccd314d1c0b",
+  "source": "f40d729ad1eb5ffc2fb72b5fbd9ea48ffe996422c5aaddf960f8d8ace4e79b33",
+  "success": {
+    "documents": 68,
+    "observations": {
+      "first": {
+        "attempts": 37,
+        "code": 1150,
+        "code_bytes": 16738,
+        "hidden_ids": [
+          "020",
+          "023",
+          "029",
+          "031",
+          "056"
+        ],
+        "hidden_scope_bytes": 3297,
+        "hidden_scopes": 17,
+        "hidden_tokens": 17,
+        "scopes": 2630,
+        "shield_ids": [],
+        "shield_ranges": 0,
+        "shield_scope_bytes": 0,
+        "shield_scopes": 0,
+        "text": 6347,
+        "text_bytes": 219049
+      },
+      "replay": {
+        "attempts": 0,
+        "code": 0,
+        "code_bytes": 0,
+        "hidden_ids": [],
+        "hidden_scope_bytes": 0,
+        "hidden_scopes": 0,
+        "hidden_tokens": 0,
+        "scopes": 0,
+        "shield_ids": [],
+        "shield_ranges": 0,
+        "shield_scope_bytes": 0,
+        "shield_scopes": 0,
+        "text": 0,
+        "text_bytes": 0
+      }
+    },
+    "parsers": {
+      "break": {
+        "bytes": 32798,
+        "calls": 4
+      },
+      "definitions": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "main": {
+        "bytes": 422327,
+        "calls": 56
+      },
+      "placeholder": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "prior": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "retry": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "style": {
+        "bytes": 0,
+        "calls": 0
+      },
+      "visibility": {
+        "bytes": 0,
+        "calls": 0
+      }
+    }
+  },
+  "tables": {
+    "documents.tsv": "20c597fffd709f02fe9c4f34a02a741bc93abbc1f16d9a7912cf8619c4afa6ac",
+    "passes.tsv": "84bd0f542e0591be3258db7aa095be47623d06a0994f1e6d9854c745cc835a88"
+  },
+  "trace": "3f5fd715d21e7242bb4544aa876a46c5b8390d3267675420028cde24d3dac86c"
+}

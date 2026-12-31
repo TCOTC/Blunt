@@ -1,0 +1,160 @@
+diff --git a/src/inline/breaks.rs b/src/inline/breaks.rs
+--- a/src/inline/breaks.rs
++++ b/src/inline/breaks.rs
+@@ -34,18 +34,32 @@
+     )
+ }
+ 
+-pub(crate) fn prepare(source: &str, first: usize, options: Options) -> Cow<'_, str> {
++pub(crate) struct Prepared<'a> {
++    pub(crate) source: Cow<'a, str>,
++    pub(crate) check_ticks: bool,
++}
++
++pub(crate) fn prepare(source: &str, first: usize, options: Options) -> Prepared<'_> {
++    let mut prepared = Prepared {
++        source: Cow::Borrowed(source),
++        check_ticks: false,
++    };
+     let bytes = source.as_bytes();
+     let mut masked = None;
+     let mut last = 0;
+     for at in memchr_iter(b'<', &bytes[first..]).map(|i| first + i) {
++        if !prepared.check_ticks
++            && let Some(end) = memchr2(b'<', b'>', &bytes[at + 1..])
++        {
++            prepared.check_ticks = super::token(&source[at..=at + 1 + end]).is_some();
++        }
+         if trailing_break(&source[at..]).is_some() {
+             last = at;
+             masked.get_or_insert_with(|| bytes.to_vec())[at] = b'x';
+         }
+     }
+     let Some(masked) = masked else {
+-        return Cow::Borrowed(source);
++        return prepared;
+     };
+     let probe = String::from_utf8(masked).expect("only ASCII starts changed");
+     let probe = if last == 0 {
+@@ -53,7 +67,7 @@
+             .split_once(['\r', '\n'])
+             .map_or(probe.as_str(), |(line, _)| line)
+     } else if covered_by_first_block(&probe, last, options) {
+-        return Cow::Borrowed(source);
++        return prepared;
+     } else {
+         &probe
+     };
+@@ -78,12 +92,12 @@
+             _ => false,
+         };
+     }
+-    if from == 0 {
+-        return Cow::Borrowed(source);
++    if from != 0 {
++        out.push_str(&source[from..]);
++        prepared.source = Cow::Owned(out);
+     }
+-    out.push_str(&source[from..]);
+-    Cow::Owned(out)
++    prepared
+ }
+ 
+ #[cfg(test)]
+ mod tests {
+@@ -95,7 +109,7 @@
+ 
+     fn check(source: &str, expected: &str) {
+         let first = source.find('<').unwrap();
+-        assert_eq!(prepare(source, first, options()), expected);
++        assert_eq!(prepare(source, first, options()).source, expected);
+     }
+ 
+     fn covered(probe: &str) -> bool {
+diff --git a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -129,7 +129,7 @@
+     };
+     let original_len = source.len();
+     let prepared = inline::breaks::prepare(source, first, options);
+-    let source = prepared.as_ref();
++    let source = prepared.source.as_ref();
+     let parser = Parser::new_ext(source, options);
+     let references = parser.reference_definitions().iter().next().is_some();
+     let split = first > 0 && !references;
+@@ -156,6 +156,7 @@
+         original,
+         options,
+         references,
++        prepared.check_ticks,
+     )
+ }
+ 
+diff --git a/src/inline/retry.rs b/src/inline/retry.rs
+--- a/src/inline/retry.rs
++++ b/src/inline/retry.rs
+@@ -213,6 +213,7 @@
+     events: impl Iterator<Item = Located<'a>>,
+     options: Options,
+     references: bool,
++    check_ticks: bool,
+ ) -> Result<(), Error> {
+     let checkpoint = output.checkpoint();
+     let mut current = Cow::Borrowed(source);
+@@ -225,7 +226,7 @@
+             render_inline(
+                 output,
+                 original_len,
+-                resolve(source, events, &mut conflicts, None, &changed),
++                resolve(source, events, &mut conflicts, None, &changed, check_ticks),
+             )
+         } else {
+             let raw = references.then(labels::Recovery::default);
+@@ -243,7 +244,14 @@
+                 let result = render_inline(
+                     output,
+                     original_len,
+-                    resolve(&current, input, &mut conflicts, masked.as_deref(), &changed),
++                    resolve(
++                        &current,
++                        input,
++                        &mut conflicts,
++                        masked.as_deref(),
++                        &changed,
++                        true,
++                    ),
+                 );
+                 let Some(state) = raw.as_ref().filter(|state| state.exhausted.get()) else {
+                     break result;
+diff --git a/src/inline.rs b/src/inline.rs
+--- a/src/inline.rs
++++ b/src/inline.rs
+@@ -149,8 +149,10 @@
+     mut events: impl Iterator<Item = Located<'a>>,
+     markers: &mut Vec<usize>,
+     shield: &mut Vec<Range<usize>>,
++    check_ticks: bool,
+ ) -> impl Iterator<Item = Located<'a>> {
+-    let mut block = memchr::memchr(b'`', source.as_bytes()).map(|_| ticks::Block::default());
++    let mut block = (check_ticks && memchr::memchr(b'`', source.as_bytes()).is_some())
++        .then(ticks::Block::default);
+     let mut pending = Openings::default();
+     let mut buffer = Buffer::default();
+     let mut after_break = false;
+@@ -230,6 +232,7 @@
+     conflicts: &mut Conflicts,
+     projected: Option<&'a str>,
+     changed: &[usize],
++    check_ticks: bool,
+ ) -> impl Iterator<Item = Event<'a>> {
+     let collapsed = literal::collapse(source, input, projected, &mut conflicts.code);
+     let mut events = paired(
+@@ -237,6 +240,7 @@
+         collapsed,
+         &mut conflicts.markers,
+         &mut conflicts.shield,
++        check_ticks,
+     );
+     let brackets = memchr::memchr(b'[', source.as_bytes()).is_some();
+     let decorations = memchr::memchr3(b'*', b'_', b'~', source.as_bytes()).is_some();

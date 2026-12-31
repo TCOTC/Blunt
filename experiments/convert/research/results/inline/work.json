@@ -1,0 +1,231 @@
+{
+  "driver": "367f8c749617849dff2dfc0bc70d8b57959d4f820181d83f6f27e6a0df2e2a21",
+  "omissions": [
+    [
+      "015",
+      2,
+      355,
+      367
+    ],
+    [
+      "015",
+      2,
+      371,
+      383
+    ],
+    [
+      "035",
+      2,
+      6,
+      632
+    ],
+    [
+      "035",
+      6,
+      714,
+      1244
+    ],
+    [
+      "040",
+      70,
+      5313,
+      5966
+    ],
+    [
+      "040",
+      74,
+      6003,
+      6698
+    ],
+    [
+      "040",
+      82,
+      6917,
+      7997
+    ],
+    [
+      "041",
+      96,
+      5905,
+      7574
+    ],
+    [
+      "048",
+      4,
+      88,
+      553
+    ],
+    [
+      "055",
+      4,
+      491,
+      526
+    ],
+    [
+      "060",
+      42,
+      2526,
+      2600
+    ],
+    [
+      "066",
+      98,
+      5949,
+      7910
+    ],
+    [
+      "066",
+      102,
+      7949,
+      10004
+    ],
+    [
+      "066",
+      110,
+      10082,
+      10390
+    ],
+    [
+      "066",
+      114,
+      10422,
+      10730
+    ],
+    [
+      "067",
+      100,
+      5736,
+      7697
+    ],
+    [
+      "067",
+      104,
+      7741,
+      9796
+    ],
+    [
+      "067",
+      112,
+      9874,
+      10153
+    ],
+    [
+      "067",
+      116,
+      10184,
+      10472
+    ]
+  ],
+  "summary": "3aa5c6de51cc6597f0d038f8e4e9ff13f1ca31faadbe635e6e736596a3dbca7f",
+  "table": "3fb188149412b3ee1c5de9d78e2b3f6014f6c76ffa6775330eb1904dd896d39a",
+  "totals": {
+    "keep": {
+      "documents": 9,
+      "first_calls": 9,
+      "first_reads": 2492,
+      "first_span": 9997,
+      "global_added_calls": 315,
+      "global_added_span": 5532,
+      "global_saved_first_calls": 0,
+      "global_saved_first_span": 0,
+      "global_saved_inner_calls": 0,
+      "global_saved_inner_span": 0,
+      "global_saved_run_span": 0,
+      "global_saved_runs": 0,
+      "inner_calls": 3409,
+      "inner_span": 101080,
+      "left_reads": 2492,
+      "omitted_with_tick": 8,
+      "run_span": 101343,
+      "runs": 2881,
+      "text_guards": 2492,
+      "text_saved_inner_calls": 2605,
+      "text_saved_inner_span": 95457,
+      "text_saved_run_span": 95545,
+      "text_saved_runs": 2492,
+      "token_calls": 315,
+      "token_span": 5847
+    },
+    "outside": {
+      "documents": 31,
+      "first_calls": 0,
+      "first_reads": 0,
+      "first_span": 0,
+      "global_added_calls": 0,
+      "global_added_span": 0,
+      "global_saved_first_calls": 0,
+      "global_saved_first_span": 0,
+      "global_saved_inner_calls": 0,
+      "global_saved_inner_span": 0,
+      "global_saved_run_span": 0,
+      "global_saved_runs": 0,
+      "inner_calls": 0,
+      "inner_span": 0,
+      "left_reads": 0,
+      "omitted_with_tick": 0,
+      "run_span": 0,
+      "runs": 0,
+      "text_guards": 0,
+      "text_saved_inner_calls": 0,
+      "text_saved_inner_span": 0,
+      "text_saved_run_span": 0,
+      "text_saved_runs": 0,
+      "token_calls": 0,
+      "token_span": 0
+    },
+    "skip": {
+      "documents": 28,
+      "first_calls": 28,
+      "first_reads": 3852,
+      "first_span": 9882,
+      "global_added_calls": 705,
+      "global_added_span": 14585,
+      "global_saved_first_calls": 28,
+      "global_saved_first_span": 9882,
+      "global_saved_inner_calls": 5688,
+      "global_saved_inner_span": 134105,
+      "global_saved_run_span": 134444,
+      "global_saved_runs": 4616,
+      "inner_calls": 5688,
+      "inner_span": 134105,
+      "left_reads": 3839,
+      "omitted_with_tick": 11,
+      "run_span": 134444,
+      "runs": 4616,
+      "text_guards": 3855,
+      "text_saved_inner_calls": 4101,
+      "text_saved_inner_span": 123258,
+      "text_saved_run_span": 123262,
+      "text_saved_runs": 3845,
+      "token_calls": 705,
+      "token_span": 15290
+    },
+    "success": {
+      "documents": 68,
+      "first_calls": 37,
+      "first_reads": 6344,
+      "first_span": 19879,
+      "global_added_calls": 1020,
+      "global_added_span": 20117,
+      "global_saved_first_calls": 28,
+      "global_saved_first_span": 9882,
+      "global_saved_inner_calls": 5688,
+      "global_saved_inner_span": 134105,
+      "global_saved_run_span": 134444,
+      "global_saved_runs": 4616,
+      "inner_calls": 9097,
+      "inner_span": 235185,
+      "left_reads": 6331,
+      "omitted_with_tick": 19,
+      "run_span": 235787,
+      "runs": 7497,
+      "text_guards": 6347,
+      "text_saved_inner_calls": 6706,
+      "text_saved_inner_span": 218715,
+      "text_saved_run_span": 218807,
+      "text_saved_runs": 6337,
+      "token_calls": 1020,
+      "token_span": 21137
+    }
+  }
+}
