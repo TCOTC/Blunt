@@ -182,6 +182,17 @@ fn attribute_and_body_breaks_are_distinct() -> Result<()> {
 }
 
 #[test]
+fn table_cell_break_survives_projection_without_extra_space() -> Result<()> {
+    let frame = project("| 说明 |\n| --- |\n| 甲<br>乙 |".into())?;
+    assert!(frame.body.html(|_| unreachable!()).contains("甲<br>乙"));
+    assert_eq!(
+        frame.body.markdown(|_| unreachable!()),
+        "| 说明 |\n| --- |\n| 甲 乙 |"
+    );
+    Ok(())
+}
+
+#[test]
 fn native_markdown_preserves_code_spaces_and_empty_link_labels() -> Result<()> {
     for (source, html, original, imported) in [
         ("`a  b`", "<p><code>a  b</code></p>\n", "a  b", "a b"),
