@@ -232,8 +232,9 @@ fn resolve<'a>(
     changed: &[usize],
 ) -> impl Iterator<Item = Event<'a>> {
     let collapsed = literal::collapse(source, input, projected, &mut conflicts.code);
+    let parsed = projected.unwrap_or(source);
     let mut events = paired(
-        projected.unwrap_or(source),
+        parsed,
         collapsed,
         &mut conflicts.markers,
         &mut conflicts.shield,
@@ -264,7 +265,7 @@ fn resolve<'a>(
             if !decorations {
                 return Some(event);
             }
-            if let Some(event) = styles.observe(source, event, range, labels.parent()) {
+            if let Some(event) = styles.observe(source, parsed, event, range, labels.parent()) {
                 return Some(event);
             }
         }

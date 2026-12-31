@@ -20,7 +20,7 @@ pub(super) struct Styles<'a> {
     line_start: bool,
     checked: usize,
     projection: Projection,
-    multiple_scopes: bool,
+    separated: bool,
 }
 
 #[derive(Default)]
@@ -141,11 +141,16 @@ impl Projection {
                 if let Some(previous) = last {
                     input.push(neighbor(source[previous..].chars().next()));
                 }
-                input.push(if marker.line_start {
-                    ' '
+                if marker.line_start {
+                    input.push(' ');
+                } else if source.as_bytes()[at] == b'~'
+                    && source[..at].ends_with('~')
+                    && super::labels::escaped(source.as_bytes(), at - 1)
+                {
+                    input.push_str(r"\~");
                 } else {
-                    neighbor(source[..at].chars().next_back())
-                });
+                    input.push(neighbor(source[..at].chars().next_back()));
+                }
                 slots.resize(input.len(), 0);
             }
             for offset in 0..len {
@@ -235,6 +240,7 @@ impl<'a> Styles<'a> {
     pub(super) fn observe(
         &mut self,
         source: &'a str,
+        parsed: &str,
         event: Event<'a>,
         range: Range<usize>,
         parent: Option<usize>,
@@ -271,6 +277,13 @@ impl<'a> Styles<'a> {
                     }
                 }
             }
+            Event::Code(_)
+                if self.tilde
+                    && parsed.as_bytes()[range.start] == b'<'
+                    && parsed[range.clone()].contains('~') =>
+            {
+                self.separated = true;
+            }
             Event::Text(_) if delimiter(source, &range) => {
                 if !active && !self.has_tag(source, at..source.len()) {
                     return Some(event);
@@ -301,7 +314,7 @@ impl<'a> Styles<'a> {
                         && source.as_bytes()[prev.at] == source.as_bytes()[at]
                 })
                 .map_or(at, |prev| prev.run);
-            self.multiple_scopes |= self.markers.first().is_some_and(|m| m.scope != scope);
+            self.separated |= self.markers.first().is_some_and(|m| m.scope != scope);
             self.markers.push(Marker {
                 line_start,
                 run,
@@ -345,7 +358,7 @@ impl<'a> Styles<'a> {
     }
 
     fn needs_repair(&self) -> bool {
-        self.crossed || self.tilde && self.multiple_scopes
+        self.crossed || self.tilde && self.separated
     }
 
     pub(super) fn finish(&mut self, source: &'a str) {
@@ -359,7 +372,7 @@ impl<'a> Styles<'a> {
         self.crossed = false;
         self.tilde = false;
         self.checked = 0;
-        self.multiple_scopes = false;
+        self.separated = false;
         self.markers.clear();
         self.opens.clear();
     }

@@ -1,4 +1,5 @@
 use blunt_convert::to_html;
+use pulldown_cmark::{Options, Parser, html};
 
 const MARKS: &[(&str, &str)] = &[
     ("*", "em"),
@@ -48,6 +49,125 @@ fn each_element_keeps_its_local_pairs() {
                             "{source}"
                         );
                     }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn projected_strikethrough_distinguishes_escaped_tildes_from_other_punctuation() {
+    for (md, html) in [
+        (r"~a\~~b", "<del>a~</del>b"),
+        (r"~~a\~~~b", "<del>a~</del>b"),
+        (r"~a\\\~~中", r"<del>a\~</del>中"),
+        (r"~a\!~b", "~a!~b"),
+        ("~a&#126;~b", "~a~~b"),
+    ] {
+        let source = format!("<kbd>~</kbd> {md}");
+        assert_eq!(
+            to_html(&source),
+            Ok(format!("<p><kbd>~</kbd> {html}</p>\n")),
+            "{source}"
+        );
+    }
+    assert_eq!(
+        to_html(r"~<u>~~+~~</u>\~~b"),
+        Ok("<p><del><u><del>+</del></u>~</del>b</p>\n".into())
+    );
+    assert_eq!(
+        to_html(r"~<u>~~+~~</u>\!~b"),
+        Ok("<p>~<u><del>+</del></u>!~b</p>\n".into())
+    );
+}
+
+#[test]
+fn code_content_does_not_change_the_surrounding_strikethrough() {
+    for (mark, text) in [
+        ("~", "~~"),
+        ("~", "~~+~~"),
+        ("~~", "~+~"),
+        ("~", "~~[x](z:z)~~"),
+    ] {
+        let explicit = format!("{mark}<code>{text}</code>{mark}");
+        let native = format!("{mark}`{text}`{mark}");
+        let body = format!("<del><code>{text}</code></del>");
+        for code in [explicit, native] {
+            for (source, html) in [
+                (code.clone(), body.clone()),
+                (
+                    format!("[{code}](/doc)"),
+                    format!("<a href=\"/doc\">{body}</a>"),
+                ),
+                (
+                    format!("![{code}](/img)"),
+                    format!("<img src=\"/img\" alt=\"{text}\" />"),
+                ),
+            ] {
+                assert_eq!(to_html(&source), Ok(format!("<p>{html}</p>\n")), "{source}");
+            }
+        }
+    }
+    let mixed = "~<code>~~</code>~~";
+    assert_eq!(to_html(mixed), Ok(format!("<p>{mixed}</p>\n")));
+}
+
+fn native(md: &str) -> String {
+    let parser = Parser::new_ext(md, Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES);
+    let mut html = String::new();
+    html::push_html(&mut html, parser);
+    html
+}
+
+#[test]
+fn neighboring_fences_preserve_native_delimiter_pairs() {
+    let fence = "```\n<\n```";
+    for &(mark, _) in MARKS {
+        for left in ["a", "a+", "a。", "中", "a ", "]", r"\!", "0"] {
+            for middle in [
+                r"\~", r"\!", r"\\~", r"\\\~", r"\\\\~", "&#126;", "&#x7e;", "x", "~", r"\`",
+                r"\*", r"\_",
+            ] {
+                for suffix in ["b", "2", "中", "!", "。", "", " "] {
+                    let md =
+                        format!("{fence}\n\n[~](/) {mark}{left}{middle}{mark}{suffix}\n\n{fence}");
+                    assert_eq!(to_html(&md), Ok(native(&md)), "{md}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn explicit_code_isolates_inner_delimiters_like_native_code() {
+    for &(outer, _) in MARKS {
+        let escaped = outer.chars().map(|c| format!("\\{c}")).collect::<String>();
+        let mut patterns = vec![
+            format!("{outer}@{outer}"),
+            format!("{outer}a@b{outer}"),
+            format!("[{outer}@{outer}](/x)"),
+            format!("{outer}@"),
+            format!("@{outer}"),
+            format!("{escaped}@{outer}"),
+        ];
+        if outer == "~" || outer == "~~" {
+            let other = if outer == "~" { "~~" } else { "~" };
+            patterns.push(format!("{outer}@{other}"));
+        }
+        for pattern in patterns {
+            for &(inner, _) in MARKS {
+                for body in [
+                    inner.to_owned(),
+                    format!("{inner}+{inner}"),
+                    format!("{inner}x"),
+                    format!("x{inner}"),
+                    format!(r"a\{inner}{inner}b"),
+                    format!(r"a\\{inner}{inner}b"),
+                ] {
+                    let template = format!("L {pattern} R");
+                    let md = template.replace('@', &format!("<code>{body}</code>"));
+                    let control = template.replace('@', &format!("`{body}`"));
+                    assert_eq!(to_html(&md), Ok(native(&control)), "{md}");
                 }
             }
         }

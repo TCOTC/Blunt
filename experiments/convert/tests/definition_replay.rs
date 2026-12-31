@@ -4,22 +4,71 @@ const TEXT: &str = "[a<u>]</u>]";
 const KEY: &str = "[a<u>&#93;</u>]";
 
 #[test]
-fn each_nested_alias_must_be_released_before_the_late_error() {
-    for layers in [10, 11] {
-        let left = "[".repeat(layers);
-        let right = "]".repeat(layers);
-        let mut source = format!("{left}a<u>]</u>{right} [x](bad:x)\n\n");
+fn nested_aliases_are_released_even_after_a_destination_error() {
+    for (layers, error) in [(10, Error::Destination), (11, Error::AmbiguousInline)] {
+        let alias = format!("{}a<u>]</u>{}", "[".repeat(layers), "]".repeat(layers));
+        let mut defs = String::new();
         for layer in 0..layers {
             let open = "&#91;".repeat(layer);
             let close = "&#93;".repeat(layer);
-            source.push_str(&format!("[{open}a<u>&#93;</u>{close}]: /fake\n"));
+            defs.push_str(&format!("[{open}a<u>&#93;</u>{close}]: /fake\n"));
         }
-        let expected = if layers == 10 {
-            Error::Destination
-        } else {
-            Error::AmbiguousInline
-        };
-        assert_eq!(to_html(&source), Err(expected));
+        let expected = Err(error);
+        for body in [
+            format!("{alias} [x](bad:x)"),
+            format!("[x](bad:x)\n\n{alias}"),
+        ] {
+            assert_eq!(to_html(&format!("{body}\n\n{defs}")), expected, "{body}");
+        }
+    }
+}
+
+#[test]
+fn visible_references_share_the_budget_across_blocks_and_replays() {
+    for (len, error) in [(49_997, Error::Destination), (49_998, Error::Expansion)] {
+        let title = "t".repeat(len);
+        let direct = format!("[h]\n\n[h] <u> [x](z:z)\n\n[h]: /h \"{title}\"");
+        let replay = format!("[h]\n\n<code>[h]</code> [h] [z]\n\n[h]: /h \"{title}\"\n[z]: z:z");
+        let expected = Err(error);
+        assert_eq!(to_html(&direct), expected, "first pass {len}");
+        assert_eq!(to_html(&replay), expected, "replay {len}");
+    }
+}
+
+#[test]
+fn repairing_strikethrough_keeps_original_reference_names_and_hidden_links() {
+    let label = "~<code>~~+~~</code>~";
+    let alias = "~<code>xx+xx</code>~";
+    let link = format!("[{label}]\n\n[{label}]: /doc\n[{alias}]: z:z");
+    let html = "<p><a href=\"/doc\"><del><code>~~+~~</code></del></a></p>\n";
+    assert_eq!(to_html(&link), Ok(html.into()));
+
+    let source = format!("{label} ~<code>~~+~~[h]</code>~ [z]\n\n[h]: z:z\n[z]: /ok");
+    let html = "<p><del><code>~~+~~</code></del> <del><code>~~+~~[h]</code></del> <a href=\"/ok\">z</a></p>\n";
+    assert_eq!(to_html(&source), Ok(html.into()));
+}
+
+#[test]
+fn an_invalid_link_in_alt_text_precedes_a_later_budget_error() {
+    let title = "t".repeat(49_998);
+    let md = format!("![a [x](z:z)](/pic)\n\nx <u>y</u> [h] [h]\n\n[h]: /h \"{title}\"");
+    assert_eq!(to_html(&md), Err(Error::Destination));
+}
+
+#[test]
+fn only_bracket_edits_seen_before_expansion_can_trigger_replay() {
+    let target = "u".repeat(49_999);
+    let links = "[a][x] ![[a][x]][z]";
+    for (body, error) in [
+        (
+            format!("```\n<\n```\n\n]\\[\n\n{links}"),
+            Error::Destination,
+        ),
+        (format!("{links}\n\nx <br> ]\\["), Error::Expansion),
+    ] {
+        let mut md = format!("{body}\n\n[x]: /{target}\n[z]: z:z\n\n");
+        md.push_str(&"p".repeat(100_000 - md.len()));
+        assert_eq!(to_html(&md), Err(error), "{body}");
     }
 }
 

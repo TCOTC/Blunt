@@ -233,6 +233,52 @@ fn repaired_suffix_respects_block_context_and_global_definitions() {
 }
 
 #[test]
+fn a_later_fence_cannot_change_strikethrough_in_a_previous_paragraph() {
+    let angle = "```\n<\n```";
+    let link = r"[~](/) ~a\~~b";
+    let code = "<pre><code>&lt;\n</code></pre>\n";
+    let deleted = "<p><a href=\"/\">~</a> <del>a~</del>b</p>\n";
+    let body = format!("{link}\n\n{angle}");
+    assert_eq!(to_html(&body), Ok(format!("{deleted}{code}")));
+    assert_eq!(
+        to_html(&format!("[d]: /\n\n{body}")),
+        Ok(format!("{deleted}{code}"))
+    );
+    assert_eq!(
+        to_html(&format!("{angle}\n\n{body}")),
+        Ok(format!("{code}{deleted}{code}"))
+    );
+    assert_eq!(
+        to_html(&format!("{angle}\n\n{link}\n\n```\nx\n```")),
+        Ok(format!("{code}{deleted}<pre><code>x\n</code></pre>\n"))
+    );
+}
+
+#[test]
+fn an_unpaired_tag_after_a_fence_stays_literal() {
+    let md = "[d]: /\n\n```\n<u>\n```\n\nx <u>";
+    let html = "<pre><code>&lt;u&gt;\n</code></pre>\n<p>x &lt;u&gt;</p>\n";
+    assert_eq!(to_html(md), Ok(html.into()));
+}
+
+#[test]
+fn a_second_table_keeps_its_own_alignment_across_inline_tags() {
+    let md = "[d]: /\n\n| L |\n| - |\n| a |\n\n| A |\n| -: |\n| <U>x</u> |";
+    let html = "<table><thead><tr><th>L</th></tr></thead><tbody>\n<tr><td>a</td></tr>\n</tbody></table>\n\
+                <table><thead><tr><th style=\"text-align: right\">A</th></tr></thead><tbody>\n\
+                <tr><td style=\"text-align: right\"><u>x</u></td></tr>\n</tbody></table>\n";
+    assert_eq!(to_html(md), Ok(html.into()));
+}
+
+#[test]
+fn a_hidden_reference_preserves_the_previous_list_and_quoted_code() {
+    let md = "[d]: /\n\n- [d]\n\n> - 前\n> - <code>a\r\n>   [d]</code>";
+    let html = "<ul>\n<li><a href=\"/\">d</a></li>\n</ul>\n\
+                <blockquote>\n<ul>\n<li>前</li>\n<li><code>a\n[d]</code></li>\n</ul>\n</blockquote>\n";
+    assert_eq!(to_html(md), Ok(html.into()));
+}
+
+#[test]
 fn a_retried_block_cannot_reinterpret_indentation_before_cr() {
     assert_eq!(
         to_html("a\n\tb\r\r<u>`</u>`[](:)"),
