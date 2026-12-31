@@ -98,3 +98,37 @@ fn retry_keeps_automatic_and_reference_targets_distinct() {
     );
     assert_eq!(to_html("x `<u>` ![<zz:a`>](/ok)"), Err(Error::Destination));
 }
+
+#[test]
+fn identical_code_events_can_hide_different_raw_tags() {
+    use pulldown_cmark::{Options, Parser};
+
+    fn check(failing: &str, safe: &str, html: &str) {
+        let options = Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH;
+        let left = Parser::new_ext(failing, options).into_offset_iter();
+        let right = Parser::new_ext(safe, options).into_offset_iter();
+        assert_eq!(failing.len(), safe.len());
+        assert_eq!(left.collect::<Vec<_>>(), right.collect::<Vec<_>>());
+        assert_eq!(to_html(safe).unwrap(), html);
+        assert_eq!(to_html(failing), Err(Error::Destination));
+    }
+
+    let a = "> x <u>`</u\n>k\n[x](z:z`)";
+    let b = "> x <u>`</u\nk\n>[x](z:z`)";
+    let html = "<blockquote>\n<p>x &lt;u&gt;<code>&lt;/u k [x](z:z</code>)</p>\n</blockquote>\n";
+    check(a, b, html);
+    check(
+        &format!("{b}\n\n{a}"),
+        &format!("{b}\n\n{b}"),
+        &html.repeat(2),
+    );
+    check(
+        "> x `<u\n>k\nz` <https://a`> `[x](z:z)`",
+        "> x `<u\nk\n>z` <https://a`> `[x](z:z)`",
+        concat!(
+            "<blockquote>\n<p>x <code>&lt;u k z</code> ",
+            "<a href=\"https://a%60\">https://a`</a> ",
+            "<code>[x](z:z)</code></p>\n</blockquote>\n"
+        ),
+    );
+}

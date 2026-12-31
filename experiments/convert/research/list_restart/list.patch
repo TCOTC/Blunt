@@ -1,0 +1,216 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -122,8 +122,12 @@
+     Ok(output.html)
+ }
+ 
++fn markdown_options() -> Options {
++    Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES
++}
++
+ fn render_document(output: &mut Output, source: &str, first: Option<usize>) -> Result<(), Error> {
+-    let options = Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES;
++    let options = markdown_options();
+     let Some(first) = first else {
+         return render(output, source.len(), Parser::new_ext(source, options));
+     };
+--- a/src/simple.rs
++++ b/src/simple.rs
+@@ -1,4 +1,5 @@
+ use super::{Checkpoint, Error, Output, ReferenceBudget, allowed, render_document};
++use pulldown_cmark::{Event, Parser, Tag};
+ use pulldown_cmark_escape::{FmtWriter, escape_href, escape_html, escape_html_body_text};
+ use std::fmt::{self, Write};
+ 
+@@ -352,7 +353,14 @@
+     Err(fmt::Error)
+ }
+ 
+-fn list(out: &mut Output, first: &str, lines: &mut Lines<'_>) -> fmt::Result {
++const LOOSE_JOIN: &str = "</p>\n</li>\n<li>\n<p>";
++
++fn list<'a>(
++    out: &mut Output,
++    first: &str,
++    lines: &mut Lines<'a>,
++    restart: &mut Option<ListRestart<'a>>,
++) -> fmt::Result {
+     let text = first[2..].trim_start_matches(' ');
+     let prefix = &first[..first.len() - text.len()];
+     if prefix.len() > 5 {
+@@ -372,11 +380,20 @@
+         lines.0 = start;
+     }
+     paragraph_line(out, text, "<ul>\n<li>\n<p>")?;
++    let rows = lines.0;
++    let mut gap = None;
+     loop {
+-        list_rows::<true>(out, lines, marker, extra)?;
++        if let Err(error) = list_rows::<true>(out, lines, marker, extra) {
++            if let Some((end, bytes)) = gap {
++                *restart = ListRestart::before_gap(rows, end, prefix, &out.html[..bytes]);
++            }
++            return Err(error);
++        }
++        let end = rows.len() - lines.0.len();
+         if !lines.skip_gap_before(prefix) {
+             break;
+         }
++        gap = Some((end, out.html.len()));
+     }
+     out.write_str("</p>\n</li>\n</ul>\n")
+ }
+@@ -399,11 +416,7 @@
+             paragraph_line(
+                 out,
+                 text,
+-                if LOOSE {
+-                    "</p>\n</li>\n<li>\n<p>"
+-                } else {
+-                    "</li>\n<li>"
+-                },
++                if LOOSE { LOOSE_JOIN } else { "</li>\n<li>" },
+             )?;
+         } else if *start == b' ' {
+             paragraph_line(out, text, "\n")?;
+@@ -415,14 +428,59 @@
+ }
+ 
+ #[derive(Debug)]
++struct ListRestart<'a> {
++    source: &'a str,
++    bytes: usize,
++}
++
++impl<'a> ListRestart<'a> {
++    fn before_gap(rows: &'a str, end: usize, prefix: &str, html: &str) -> Option<Self> {
++        let mut start = end;
++        for row in rows[..end].split_inclusive('\n').rev() {
++            start -= row.len();
++            if row.starts_with(prefix) {
++                let bytes = html.rfind(LOOSE_JOIN)? + "</p>\n</li>\n".len();
++                return Some(Self { source: &rows[start..], bytes });
++            }
++        }
++        None
++    }
++
++    fn render(self, out: &mut Output) -> Option<Result<(), Error>> {
++        let mut parser = Parser::new_ext(self.source, super::markdown_options());
++        let Event::Start(Tag::List(None)) = parser.next()? else {
++            return None;
++        };
++        let item @ Event::Start(Tag::Item) = parser.next()? else {
++            return None;
++        };
++        let paragraph @ Event::Start(Tag::Paragraph) = parser.next()? else {
++            return None;
++        };
++        out.rewind(Checkpoint {
++            bytes: self.bytes,
++            budget: out.budget + (out.html.len() - self.bytes),
++        });
++        let events = [item, paragraph].into_iter().chain(parser);
++        Some(super::render(out, self.source.len(), events))
++    }
++}
++
++#[derive(Debug)]
+ pub(super) struct Fallback<'a> {
+     source: &'a str,
+     first: Option<usize>,
+     point: Checkpoint,
++    restart: Option<ListRestart<'a>>,
+ }
+ 
+ impl Fallback<'_> {
+     pub(super) fn render(self, out: &mut Output) -> Result<(), Error> {
++        if let Some(restart) = self.restart
++            && let Some(result) = restart.render(out)
++        {
++            return result;
++        }
+         out.rewind(self.point);
+         render_document(out, self.source, self.first)
+     }
+@@ -437,9 +495,10 @@
+         source,
+         first,
+         point: out.checkpoint(),
++        restart: None,
+     };
+     let mut saved = None;
+-    if write_blocks(out, source, first, &mut saved).is_ok() {
++    if write_blocks(out, source, first, &mut saved, &mut fallback.restart).is_ok() {
+         return Ok(());
+     }
+     if let Some((tail, point)) = saved
+@@ -461,7 +520,14 @@
+             fallback.point = point;
+         }
+     }
+-    if fallback.first.is_none() && references::write(out, &fallback).is_ok() {
++    fallback.restart = fallback.restart.filter(|list| {
++        first.is_none()
++            && ReferenceBudget::new(source.len()).0 == ReferenceBudget::new(list.source.len()).0
++    });
++    if fallback.restart.is_none()
++        && fallback.first.is_none()
++        && references::write(out, &fallback).is_ok()
++    {
+         return Ok(());
+     }
+     Err(fallback)
+@@ -472,6 +538,7 @@
+     source: &'a str,
+     first: Option<usize>,
+     saved: &mut Option<(&'a str, Checkpoint)>,
++    restart: &mut Option<ListRestart<'a>>,
+ ) -> fmt::Result {
+     if let Some(at) = first {
+         element(&source[at..]).ok_or(fmt::Error)?;
+@@ -501,7 +568,7 @@
+                 after_list = false;
+             }
+             Line::Item if !paragraph && !after_list => {
+-                list(out, text, &mut lines)?;
++                list(out, text, &mut lines, restart)?;
+                 after_list = true;
+             }
+             Line::Quote if !paragraph => {
+--- a/src/simple/tests.rs
++++ b/src/simple/tests.rs
+@@ -2,6 +2,7 @@
+ use crate::{Error, Output, render_document, to_html};
+ 
+ mod references;
++mod restart;
+ #[path = "../../examples/verification/spec.rs"]
+ mod spec;
+ 
+@@ -45,13 +46,13 @@
+ 
+ #[test]
+-#[ignore = "需要 BLUNT_CORPUS 指向按清单验证过的冻结语料"]
++#[ignore = "需要准备冻结语料"]
+ fn forward_coverage() {
+     use std::collections::BTreeMap;
+-    use std::path::{Path, PathBuf};
+-    use std::{env, fs};
++    use std::fs;
++    use std::path::Path;
+ 
+-    let root = PathBuf::from(env::var_os("BLUNT_CORPUS").expect("缺少 BLUNT_CORPUS"));
+     let project = Path::new(option_env!("CARGO_MANIFEST_DIR").unwrap_or("."));
++    let root = project.join("../..");
+     let manifest = fs::read_to_string(project.join("research/documents.tsv")).unwrap();
+     #[derive(Default)]
+     struct Totals {
+@@ -108,6 +109,7 @@
+             "body"
+         };
+         let (discarded, retained_source, retained_html) = if let Err(fallback) = attempt {
++            assert!(fallback.restart.is_none(), "{id} {:?}", fallback.restart);
+             let saved = fallback.point.bytes;
+             let cut = source.len() - fallback.source.len();
+             let discarded = buffered - saved;
