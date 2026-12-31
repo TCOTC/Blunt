@@ -41,6 +41,8 @@ export function verifyBlunt(blunt) {
     ['', ''],
     ['甲🌏e\u0301\r\n乙', '<p>甲🌏e\u0301\n乙</p>\n'],
     ['*<u>*+*</u>*', '<p><em><u><em>+</em></u></em></p>\n'],
+    ['x <u>`</u> <https://a`>', '<p>x <u>`</u> <a href="https://a%60">https://a`</a></p>\n'],
+    ['x `<u>` <a^`@b.c>', '<p>x <code>&lt;u&gt;</code> <a href="mailto:a^%60@b.c">a^`@b.c</a></p>\n'],
     ['[甲][r]\n\n[r]: /a "乙"', '<p><a href="/a" title="乙">甲</a></p>\n'],
     ['[' + label + ']\n\n[<kbd>^</kbd> 和 <kbd>^</kbd>]: /shadow\n[' + label + ']: /real',
       '<p><a href="/real">' + label + '</a></p>\n'],

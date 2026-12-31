@@ -85,6 +85,29 @@ for (const stop of track) test('stream-definition EOF / ' + stop.id, t => {
   deepEqual(blunt.convertBytes(Buffer.concat(wire)), expected)
 })
 
+test('a late definition revises the reference and preserves the original autolink', t => {
+  const index = new Revisions()
+  t.after(() => index.free())
+  const reader = 'x `<u>` <https://a`> [题][id] 后'
+  const prefix = '<p>x <code>&lt;u&gt;</code> <a href="https://a%60">https://a`</a> '
+  const literal = prefix + '[题][id] 后</p>\n'
+  const resolved = prefix + '<a href="/doc" title="标🌏">题</a> 后</p>\n'
+  equal(index.paragraph(reader), literal)
+  deepEqual(blunt.convert(reader), utf8.encode(literal))
+
+  const chunks = track.slice(-2).flatMap(frame => frame.chunks)
+  const decoder = new TextDecoder('utf-8', { fatal: true })
+  let tail = ''
+  for (const chunk of chunks) tail += decoder.decode(chunk, { stream: true })
+  tail += decoder.decode()
+  equal(index.define(tail.trim()), true)
+  const revisions = []
+  readRevisions(index.flush(1), (id, html) => revisions.push([id, html]))
+  deepEqual(revisions, [[0, resolved]])
+  equal(index.pending(), 0)
+  deepEqual(blunt.convertBytes(Buffer.concat([utf8.encode(reader), ...chunks])), utf8.encode(resolved))
+})
+
 test('successful preview does not imply a valid final document', t => {
   const source = '[x](z:z)'
   const preview = new StrongPreview(source.length, segmenter)
