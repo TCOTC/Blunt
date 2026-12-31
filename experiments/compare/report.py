@@ -6,7 +6,20 @@ from collections import defaultdict
 from pathlib import Path
 
 from adapter import WORK
-from bench import checked_records, schedule
+from bench import PRE_LIMIT, WARM_NS, checked_records, schedule
+
+
+def check_measurement(row, label):
+    counters = ("core", "bytes", "out", "working_set", "peak_working_set", "private_bytes")
+    if not (all(type(row.get(k)) is int and row[k] >= 0 for k in counters)
+            and row["peak_working_set"] >= row["working_set"] > 0):
+        raise ValueError(f"{label}: sample counters")
+    if not (row["pre_cpu"] <= PRE_LIMIT and row["cpu"] <= row["max_phase_cpu"]):
+        raise ValueError(f"{label}: inconsistent load")
+    wall = row["wall_ns"]
+    if not (type(wall) is int and wall >= WARM_NS + sum(row["batches_ns"]) + sum(row["single_ns"])):
+        raise ValueError(f"{label}: incomplete process time")
+    return wall
 
 
 def summary(folder, rounds, allow_partial=False, *, include_rounds=False):
@@ -18,6 +31,7 @@ def summary(folder, rounds, allow_partial=False, *, include_rounds=False):
     rejected = defaultdict(int)
     accepted = set()
     for key, record in checked_records(folder, config, expected):
+        check_measurement(record, key)
         if not record["valid"]:
             rejected[key[1:]] += 1
             continue

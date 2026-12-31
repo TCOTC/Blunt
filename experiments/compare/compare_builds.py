@@ -71,9 +71,9 @@ def builds(old, new):
                 changed_engines=modified, controls=controls, checks_changed=old["checks"] != new["checks"])
 
 
-def archive(folder, config):
+def archive(folder, config, *, rounds=2):
     with redirect_stdout(sys.stderr):
-        rows = report.summary(folder, 2, allow_partial=False, include_rounds=True)
+        rows = report.summary(folder, rounds, allow_partial=False, include_rounds=True)
     plan = bench.schedule(folder, config)
     pending = iter(plan)
     current = next(pending, None)

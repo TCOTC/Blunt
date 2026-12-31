@@ -1,0 +1,11 @@
+mode,group,case,pattern,bytes,anchor,other,fastest_other,anchor_ns,other_ns,ratio,round1,round2,direction,first_leader,second_leader,stable_pair,stable_fastest
+html,document,doc_001,document,1707,blunt,pulldown,True,1280.718,5594.611,0.22892,0.230349,0.227474,lower,pulldown,pulldown,True,True
+html,document,doc_002,document,1378,blunt,pulldown,True,1056.45,4291.238,0.246188,0.213053,0.279472,lower,pulldown,pulldown,True,True
+html,document,doc_003,document,1923,blunt,pulldown,True,2728.177,7984.253,0.341695,0.198544,0.546827,lower,md4c,pulldown,True,False
+html,document,doc_004,document,3357,blunt,md4c,True,2830.012,10143.935,0.278986,0.290937,0.267346,lower,md4c,md4c,True,True
+html,document,doc_004,document,3357,blunt,pulldown,False,2830.012,11246.417,0.251637,0.258443,0.244804,lower,md4c,md4c,True,False
+html,document,doc_005,document,1074,blunt,pulldown,True,602.396,3233.656,0.18629,0.169936,0.205707,lower,pulldown,pulldown,True,True
+html,document,doc_006,document,1994,blunt,pulldown,True,1908.695,4501.603,0.424003,0.412674,0.435606,lower,pulldown,pulldown,True,True
+html,document,doc_033,document,1317,blunt,pulldown,True,1403.045,5516.737,0.254325,0.295983,0.218284,lower,pulldown,pulldown,True,True
+html,document,doc_062,document,5443,blunt,md4c,True,6275.087,18717.344,0.335255,0.321268,0.351165,lower,md4c,md4c,True,True
+html,document,doc_062,document,5443,blunt,pulldown,False,6275.087,20393.121,0.307706,0.296519,0.320281,lower,md4c,md4c,True,False

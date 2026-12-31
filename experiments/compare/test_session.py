@@ -69,7 +69,7 @@ def summary(rounds=2, **changes):
         records.append({
             "session": bench.session_id(config), "checks": config["checks"], "core": 0, "round": i,
             "case": "plain", "engine": "pulldown", "valid": True, "repeat": repeat,
-            "wall_ns": 1000, "process_ns": 990,
+            "wall_ns": 2_000_000_000, "process_ns": 1_980_000_000, "working_set": 1,
             "bytes": len(SOURCE), "out": len(HTML), "cpu": 10, "pre_cpu": 10, "max_phase_cpu": 12,
             "batches_ns": [duration] * (bench.BATCHES - 1) + [10**9],
             "single_ns": [100] * bench.SINGLES, "peak_working_set": 1, "private_bytes": 1,
@@ -200,9 +200,19 @@ class SessionTests(unittest.TestCase):
 
     def test_invalid_sample_cannot_enter_summary(self):
         for changes in ({"repeat": 1.5}, {"cpu": -1}, {"single_ns": [True] * bench.SINGLES},
-                        {"wall_ns": 0}, {"process_ns": 749}, {"process_ns": -1}):
+                        {"wall_ns": 0}, {"process_ns": 1_499_999_999}, {"process_ns": -1},
+                        {"private_bytes": -1}, {"core": False}, {"working_set": 2}, {"working_set": 0},
+                        {"cpu": 13}, {"peak_working_set": 1.0}):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 summary(**changes)
+
+    def test_wall_covers_warmup_batches_and_singles(self):
+        wall = bench.WARM_NS + bench.BATCHES + bench.SINGLES
+        sample = dict(batches_ns=[1] * bench.BATCHES, single_ns=[1] * bench.SINGLES,
+                      process_ns=wall + 1, pre_cpu=bench.PRE_LIMIT)
+        summary(wall_ns=wall, **sample)
+        with self.assertRaisesRegex(ValueError, "incomplete process time"):
+            summary(wall_ns=wall - 1, **sample)
 
     def test_reject_cross_session_and_reclassified_samples(self):
         for changes in ({"session": "foreign"}, {"rounds": 1}, {"round": False}, {"valid": 1}, {"cpu": True}):

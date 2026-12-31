@@ -125,7 +125,8 @@ class ContrastTests(unittest.TestCase):
         plan = {(i, "plain", "blunt"): {"group": "common"} for i in range(2)}
         records = [
             (key, {"valid": True, "bytes": 100, "out": 120, "repeat": 3,
-                   "wall_ns": 1000, "process_ns": 990,
+                   "core": 0, "pre_cpu": 25, "working_set": 1,
+                   "wall_ns": 200_000_000, "process_ns": 198_000_000,
                    "batches_ns": [100 + key[0]], "single_ns": [20, 30],
                    "peak_working_set": 1, "private_bytes": 1, "cpu": 20, "max_phase_cpu": 22})
             for key in plan

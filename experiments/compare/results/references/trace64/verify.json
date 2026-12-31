@@ -1,0 +1,1441 @@
+{
+  "page": "adfdb280-a2b5-4317-9341-32bbfcd752c2",
+  "mode": "all",
+  "started_at": "2026-12-31T12:11:46.830Z",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "isolated": true,
+  "build_sha256": {
+    "/": "c8fce511be463e5b2405ed05018a737f17eb88e4c54cb1a008e136eaae6cfbea",
+    "/style.css": "92ff5dff6dd09349834146b3cd2bab8e8e169b95f51ce44473d89987f0cc6303",
+    "/study.mjs": "e06a6d64ab56e6be4f20fd710818e480c3ee08f01c40cd970ce950f43497f444",
+    "/bridge.mjs": "2f2dcc5271664152fa678b31cecf788002fa77edf0ed96dc105e03fd7dc9b5ef",
+    "/target/web/blunt.js": "269046c874bcc46d8eca545aee32bb4447f919fe182226d235698532c9433b7f",
+    "/target/web/blunt_bg.wasm": "d02f9fc34f02da4548bed927d44cfed2fed42dde2c53ea5eb4ab7ec411fdd396",
+    "/markdown-it.mjs": "b3f1c42a8d418fd92e2007021f87e6e38b40a235eb377636f93d30627ce5723e",
+    "/marked.mjs": "a11b69ef5879d859679ce390dad18a481e57bbb34095d6b4634781add058fad9"
+  },
+  "hidden": false,
+  "focus_lost": false,
+  "samples": [
+    {
+      "group": "trace",
+      "name": "stream-definition/initial",
+      "path": "/cases/0",
+      "md_bytes": 0,
+      "html_bytes": 0,
+      "md_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 0,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 0,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 0,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 0,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "stream-definition/split-unicode",
+      "path": "/cases/1",
+      "md_bytes": 10,
+      "html_bytes": 18,
+      "md_sha256": "54fbe5fa467b4d60a8d98647dafcb2703c86d54c9a17b612a4a1aeb61a00fd1a",
+      "expected_sha256": "16398cd42c490b1118cfc226e3505a446ef03757c7e175c09df85dbfc21a0508",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 18,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 18,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 18,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 18,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "stream-definition/open",
+      "path": "/cases/2",
+      "md_bytes": 16,
+      "html_bytes": 24,
+      "md_sha256": "3d441b827841f27e9d875c4e58b11a3e0b5c8af6b146389da93ef7f78b98a162",
+      "expected_sha256": "63ced1616c054263da3b6f23d1115cdb91dcefc757b200f6250100e1cf8fb55a",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 24,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 24,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 24,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 24,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "stream-definition/close",
+      "path": "/cases/3",
+      "md_bytes": 21,
+      "html_bytes": 42,
+      "md_sha256": "116ab99d9223f9df19bc9fd61d7ae32458fb6a206027e3807ba461e9479a9b19",
+      "expected_sha256": "f64dff2bcf7b383ff75c322570238bd35330a3f2a4acb1a57fffbf2c53ee27f4",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 42,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 42,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 42,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 42,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "stream-definition/show-literal",
+      "path": "/cases/4",
+      "md_bytes": 38,
+      "html_bytes": 63,
+      "md_sha256": "71d92f3dc026d63452b3b03359c9bb273947f30ca79b571efb308b3fe36432e1",
+      "expected_sha256": "ea1d498379ed1b1820f24c9229a1fe66a31cc49a21d9b925b3f609b706c65cc4",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 63,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 63,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 63,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 63,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "stream-definition/partial-definition",
+      "path": "/cases/5",
+      "md_bytes": 51,
+      "html_bytes": 75,
+      "md_sha256": "471c6a16e20d3a610ba3eb01f71ede797fb3c91da42fe093a6c3f3072dfa66ad",
+      "expected_sha256": "5b7635795552a1ee3b21d04ded855cbb4317f18dfca92c1293e82fb4713f03cf",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 75,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 75,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 75,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 75,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "stream-definition/title",
+      "path": "/cases/6",
+      "md_bytes": 64,
+      "html_bytes": 92,
+      "md_sha256": "3d18486617dce0a353f2d6fa2438f458a6649501b1f47f03d6061461bd3cff69",
+      "expected_sha256": "8cd43e510b7131392b87ebd5abb55735971775bff5db81d4f91fb5593231795d",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 92,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 92,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 92,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 92,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "committed-definition/initial",
+      "path": "/cases/7",
+      "md_bytes": 53,
+      "html_bytes": 75,
+      "md_sha256": "c309f69711a7192fc3bc5cb1631830671f133f5a9b7824aa009c2c6e29b5f592",
+      "expected_sha256": "5b7635795552a1ee3b21d04ded855cbb4317f18dfca92c1293e82fb4713f03cf",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 75,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 75,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 75,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 75,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "committed-definition/extend-target",
+      "path": "/cases/8",
+      "md_bytes": 64,
+      "html_bytes": 92,
+      "md_sha256": "3d18486617dce0a353f2d6fa2438f458a6649501b1f47f03d6061461bd3cff69",
+      "expected_sha256": "8cd43e510b7131392b87ebd5abb55735971775bff5db81d4f91fb5593231795d",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 92,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 92,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 92,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 92,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "middle-ime/initial",
+      "path": "/cases/9",
+      "md_bytes": 2336,
+      "html_bytes": 3110,
+      "md_sha256": "6ec82c8a96fb8dcad0e5d9f7a223d0bb320132b241984692134ddac721b59482",
+      "expected_sha256": "67a6075bae904b61b35b0e82561c01fa86f405dc5b10b652b9e5fd29752b92bf",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 3110,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 3110,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 3110,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 3110,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "middle-ime/commit",
+      "path": "/cases/10",
+      "md_bytes": 2342,
+      "html_bytes": 3116,
+      "md_sha256": "16a8ce26f21dbe5bd2554b1a2f67160e2d5c1e9e1ed68055adfea96305895af9",
+      "expected_sha256": "d8dd92f7065b960ead9276f5b01758833cd34c8f3991f83420841501afc252f0",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 3116,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 3116,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 3116,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 3116,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "middle-ime/finish",
+      "path": "/cases/11",
+      "md_bytes": 2344,
+      "html_bytes": 3131,
+      "md_sha256": "afb328a92101753e5057370af58e8194d9616c0d104544ac1bfe1523cff2c072",
+      "expected_sha256": "8c9ae9975dd73b57799e8cd4c5bf2ab4f7ac0d165bc25f26e32b112b6dbc1844",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 3131,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 3131,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 3131,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 3131,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "middle-ime/undo-finish",
+      "path": "/cases/12",
+      "md_bytes": 2342,
+      "html_bytes": 3116,
+      "md_sha256": "16a8ce26f21dbe5bd2554b1a2f67160e2d5c1e9e1ed68055adfea96305895af9",
+      "expected_sha256": "d8dd92f7065b960ead9276f5b01758833cd34c8f3991f83420841501afc252f0",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 3116,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 3116,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 3116,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 3116,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "middle-ime/undo-commit",
+      "path": "/cases/13",
+      "md_bytes": 2336,
+      "html_bytes": 3110,
+      "md_sha256": "6ec82c8a96fb8dcad0e5d9f7a223d0bb320132b241984692134ddac721b59482",
+      "expected_sha256": "67a6075bae904b61b35b0e82561c01fa86f405dc5b10b652b9e5fd29752b92bf",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 3110,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 3110,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 3110,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 3110,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "shadowed-definition/initial",
+      "path": "/cases/14",
+      "md_bytes": 1229,
+      "html_bytes": 1620,
+      "md_sha256": "6e2cfe3e6165c13ec54ec4d57a5867c765cab4813f0b86ee213326fb328b74b8",
+      "expected_sha256": "dea4d61e61131ff85891983d26484791dbdfe07c62b4c6e83998b95aabdb8d9d",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1618,
+          "first_difference": 73,
+          "actual_byte": 62,
+          "expected_byte": 32
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "shadowed-definition/inactive-target",
+      "path": "/cases/15",
+      "md_bytes": 1229,
+      "html_bytes": 1620,
+      "md_sha256": "546bc08857bc3ca651a73abec030d3c28c793c74a9a8f9f9c793e61f14784c2e",
+      "expected_sha256": "dea4d61e61131ff85891983d26484791dbdfe07c62b4c6e83998b95aabdb8d9d",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1618,
+          "first_difference": 73,
+          "actual_byte": 62,
+          "expected_byte": 32
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "shadowed-definition/equal-length",
+      "path": "/cases/16",
+      "md_bytes": 1229,
+      "html_bytes": 1620,
+      "md_sha256": "27ac7a812ecc2670c09416f65d6aa7342b3c8faceccfaa1529a4f8b817ee7253",
+      "expected_sha256": "1c4fa3e8f237c1e619fd9aef91b50155eddae066c5b725078a650f7e4ba84382",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1618,
+          "first_difference": 73,
+          "actual_byte": 62,
+          "expected_byte": 32
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "shadowed-definition/promote-backup",
+      "path": "/cases/17",
+      "md_bytes": 1226,
+      "html_bytes": 1620,
+      "md_sha256": "5c96f1b41bf9f89554da2fae916fec4cf82b860b673abe5b1ad37532e650dd84",
+      "expected_sha256": "65d400a32a0ce4bbb3e3a80ee26864bacc15e3c219da36eaf47bb361c4ccbe2e",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1618,
+          "first_difference": 73,
+          "actual_byte": 62,
+          "expected_byte": 32
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "shadowed-definition/lose-backup",
+      "path": "/cases/18",
+      "md_bytes": 1224,
+      "html_bytes": 1579,
+      "md_sha256": "9092a196dc65f2ef192a3b895c749958346df6830cecfc796cfb97dad57b1f90",
+      "expected_sha256": "fdf30b12679ebbac8099a53fe3366927ca62ea9521292f1d53c4eca6340615d2",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1579,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1579,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1579,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1579,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "shadowed-definition/undo-lose-backup",
+      "path": "/cases/19",
+      "md_bytes": 1226,
+      "html_bytes": 1620,
+      "md_sha256": "5c96f1b41bf9f89554da2fae916fec4cf82b860b673abe5b1ad37532e650dd84",
+      "expected_sha256": "65d400a32a0ce4bbb3e3a80ee26864bacc15e3c219da36eaf47bb361c4ccbe2e",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1618,
+          "first_difference": 73,
+          "actual_byte": 62,
+          "expected_byte": 32
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "shadowed-definition/undo-promote-backup",
+      "path": "/cases/20",
+      "md_bytes": 1229,
+      "html_bytes": 1620,
+      "md_sha256": "27ac7a812ecc2670c09416f65d6aa7342b3c8faceccfaa1529a4f8b817ee7253",
+      "expected_sha256": "1c4fa3e8f237c1e619fd9aef91b50155eddae066c5b725078a650f7e4ba84382",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1620,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1618,
+          "first_difference": 73,
+          "actual_byte": 62,
+          "expected_byte": 32
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "fence-invalidates-earlier-reference/initial",
+      "path": "/cases/21",
+      "md_bytes": 1187,
+      "html_bytes": 1597,
+      "md_sha256": "d757ff5307d8b27ea45ba6b370d815dd77f7d3f98ecfdd59b645973b32e80071",
+      "expected_sha256": "02cfc2cc88b1c0a9ff1c00694e8a720522ea37c3abd9784ba32b8167d9b43fce",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1597,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "fence-invalidates-earlier-reference/open-fence",
+      "path": "/cases/22",
+      "md_bytes": 1186,
+      "html_bytes": 1597,
+      "md_sha256": "458ab5b4319dbf2f5ad51d6661618e959834f7dbd5ed7110c53fad0cedc9aa18",
+      "expected_sha256": "257214422758d63e1a51f4241b01134ea6cb5042766e10629b32958f8dd159a8",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1597,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "fence-invalidates-earlier-reference/hidden-target",
+      "path": "/cases/23",
+      "md_bytes": 1186,
+      "html_bytes": 1597,
+      "md_sha256": "c81b5cb9721f6e77a36d8e32ff275e7023507fec6059c8cd05e0748c079bf754",
+      "expected_sha256": "107522e71294b1bbf07584fa5b533eff1d074fd3a4abfa237204234f2c801c36",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1597,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "fence-invalidates-earlier-reference/undo-hidden-target",
+      "path": "/cases/24",
+      "md_bytes": 1186,
+      "html_bytes": 1597,
+      "md_sha256": "458ab5b4319dbf2f5ad51d6661618e959834f7dbd5ed7110c53fad0cedc9aa18",
+      "expected_sha256": "257214422758d63e1a51f4241b01134ea6cb5042766e10629b32958f8dd159a8",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1597,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "fence-invalidates-earlier-reference/undo-open-fence",
+      "path": "/cases/25",
+      "md_bytes": 1187,
+      "html_bytes": 1597,
+      "md_sha256": "d757ff5307d8b27ea45ba6b370d815dd77f7d3f98ecfdd59b645973b32e80071",
+      "expected_sha256": "02cfc2cc88b1c0a9ff1c00694e8a720522ea37c3abd9784ba32b8167d9b43fce",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1597,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "masked-reference/initial",
+      "path": "/cases/26",
+      "md_bytes": 1208,
+      "html_bytes": 1597,
+      "md_sha256": "7c7ed2263ac46c42a7953cc2ba76524577d6865d7f36044e768d05fd6356795a",
+      "expected_sha256": "9dce907d8b9237ee8d979e9b825951f0107c78a3759c97294daa190eea034cea",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1591,
+          "first_difference": 34,
+          "actual_byte": 60,
+          "expected_byte": 96
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1591,
+          "first_difference": 34,
+          "actual_byte": 60,
+          "expected_byte": 96
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "masked-reference/real-becomes-alias",
+      "path": "/cases/27",
+      "md_bytes": 1208,
+      "html_bytes": 1579,
+      "md_sha256": "3ad6e5a7c10ea579ce9fe946ad9095d5386ba2111990feebb119a247d78eb91f",
+      "expected_sha256": "ea3db7b7fd70c8717b97905e05b5b61f2127034705273b015bd35c47de0f504d",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1579,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1579,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1573,
+          "first_difference": 19,
+          "actual_byte": 60,
+          "expected_byte": 96
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1573,
+          "first_difference": 19,
+          "actual_byte": 60,
+          "expected_byte": 96
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "masked-reference/undo-real-becomes-alias",
+      "path": "/cases/28",
+      "md_bytes": 1208,
+      "html_bytes": 1597,
+      "md_sha256": "7c7ed2263ac46c42a7953cc2ba76524577d6865d7f36044e768d05fd6356795a",
+      "expected_sha256": "9dce907d8b9237ee8d979e9b825951f0107c78a3759c97294daa190eea034cea",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1597,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1591,
+          "first_difference": 34,
+          "actual_byte": 60,
+          "expected_byte": 96
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1591,
+          "first_difference": 34,
+          "actual_byte": 60,
+          "expected_byte": 96
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "break-context/initial",
+      "path": "/cases/29",
+      "md_bytes": 3,
+      "html_bytes": 14,
+      "md_sha256": "3fad6260d1417b08b5d485791c6f92ec02d0505f7b041b8f1d32d107c810cb4c",
+      "expected_sha256": "81dfff8a3542e924fe7d84425e2ee8337c7b9bb2204c3be6001d5e9331f36942",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 14,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 14,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 14,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 14,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "break-context/complete",
+      "path": "/cases/30",
+      "md_bytes": 24,
+      "html_bytes": 44,
+      "md_sha256": "e579800fcf5ac04e6c576c531688016764f00242e3541b6272de73e7b122e642",
+      "expected_sha256": "1279f20b75e00ce5bf43c280eb159f38edf4a70bd01cbca2e01f5fa3cfc135e9",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 44,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 44,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 22,
+          "first_difference": 1,
+          "actual_byte": 98,
+          "expected_byte": 112
+        },
+        {
+          "id": "marked",
+          "html_bytes": 22,
+          "first_difference": 1,
+          "actual_byte": 98,
+          "expected_byte": 112
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "break-context/inside-fence",
+      "path": "/cases/31",
+      "md_bytes": 30,
+      "html_bytes": 55,
+      "md_sha256": "2578ff740afa68c09d43256abcb58d34e71fc950f1a491b4851444efe1106c23",
+      "expected_sha256": "e636c66491b11395250f46816ec5c4fd3a1d95af61fc7f1eb142abbc80f40ec6",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 55,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 55,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 55,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 55,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "break-context/close-before-break",
+      "path": "/cases/32",
+      "md_bytes": 34,
+      "html_bytes": 71,
+      "md_sha256": "8ba0799036fc2710e00c262ba1ea6dfcf1a331a8724b9cadd23c34dd7b692a70",
+      "expected_sha256": "8894b9f4211ae7b884fd2afbd5f5a4ec48340f5b3c4f7f05771f9f306ec2271b",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 71,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 71,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 49,
+          "first_difference": 28,
+          "actual_byte": 98,
+          "expected_byte": 112
+        },
+        {
+          "id": "marked",
+          "html_bytes": 49,
+          "first_difference": 28,
+          "actual_byte": 98,
+          "expected_byte": 112
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "break-context/undo-close-before-break",
+      "path": "/cases/33",
+      "md_bytes": 30,
+      "html_bytes": 55,
+      "md_sha256": "2578ff740afa68c09d43256abcb58d34e71fc950f1a491b4851444efe1106c23",
+      "expected_sha256": "e636c66491b11395250f46816ec5c4fd3a1d95af61fc7f1eb142abbc80f40ec6",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 55,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 55,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 55,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 55,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "break-context/undo-inside-fence",
+      "path": "/cases/34",
+      "md_bytes": 24,
+      "html_bytes": 44,
+      "md_sha256": "e579800fcf5ac04e6c576c531688016764f00242e3541b6272de73e7b122e642",
+      "expected_sha256": "1279f20b75e00ce5bf43c280eb159f38edf4a70bd01cbca2e01f5fa3cfc135e9",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 44,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 44,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 22,
+          "first_difference": 1,
+          "actual_byte": 98,
+          "expected_byte": 112
+        },
+        {
+          "id": "marked",
+          "html_bytes": 22,
+          "first_difference": 1,
+          "actual_byte": 98,
+          "expected_byte": 112
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "wide-list-tail/initial",
+      "path": "/cases/35",
+      "md_bytes": 601,
+      "html_bytes": 871,
+      "md_sha256": "41dbc55bab4d66a4710a130cf21a4d9d6af353b0ed3ec5fe549f5b89e28265c0",
+      "expected_sha256": "8b00758f9427f3fbc41dc86bdd3c7e763cb043cf64232682008023e4934a2dba",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 871,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 871,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 871,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 871,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "wide-list-tail/blank",
+      "path": "/cases/36",
+      "md_bytes": 603,
+      "html_bytes": 871,
+      "md_sha256": "8da7db1f873de949dd3a90841211ef8612ac222f22fbf9d821ab0c256d95fadc",
+      "expected_sha256": "8b00758f9427f3fbc41dc86bdd3c7e763cb043cf64232682008023e4934a2dba",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 871,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 871,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 871,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 871,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "wide-list-tail/next-item",
+      "path": "/cases/37",
+      "md_bytes": 610,
+      "html_bytes": 1478,
+      "md_sha256": "406a695139e762ea0482de6872eec2def890d448b3dddb03da049ab1492a2db7",
+      "expected_sha256": "7865ca875cb9fdfe3d1295d6f6ab4696446b7f8dd948dd4b0334a2a57e7f06e4",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1478,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1478,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1478,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1412,
+          "first_difference": 20,
+          "actual_byte": 60,
+          "expected_byte": 10
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "wide-list-tail/remove-blank",
+      "path": "/cases/38",
+      "md_bytes": 608,
+      "html_bytes": 884,
+      "md_sha256": "d9a929e40d500e4ef9674f9fb36927c7d2b60b2508cd3544b96ecda1e42fa476",
+      "expected_sha256": "94fa2d1520ccd9b1d99bf30f96c175468afdfabc79ec3de7f085652351ae2e31",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 884,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 884,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 884,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 884,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "wide-list-tail/undo-remove-blank",
+      "path": "/cases/39",
+      "md_bytes": 610,
+      "html_bytes": 1478,
+      "md_sha256": "406a695139e762ea0482de6872eec2def890d448b3dddb03da049ab1492a2db7",
+      "expected_sha256": "7865ca875cb9fdfe3d1295d6f6ab4696446b7f8dd948dd4b0334a2a57e7f06e4",
+      "exact": false,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1478,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1478,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1478,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1412,
+          "first_difference": 20,
+          "actual_byte": 60,
+          "expected_byte": 10
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "ascii-reference-shadow/initial",
+      "path": "/cases/40",
+      "md_bytes": 107,
+      "html_bytes": 102,
+      "md_sha256": "3008c37d3e0aacfc111e61b4b88ad25b42f07c5dafcf734e057709f7dd91f9e7",
+      "expected_sha256": "a9a4ef9b83e5707c1b98e0c7adc8475403ed19aede1b868d6bfac77245520a08",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 102,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 102,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 102,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 102,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "ascii-reference-shadow/promote-backup",
+      "path": "/cases/41",
+      "md_bytes": 107,
+      "html_bytes": 102,
+      "md_sha256": "2547ddbd3789f2bbc28ff446cbd979c2316c19e1d135a05fca89889dd08ec027",
+      "expected_sha256": "d1cdad8dd802520ebaa46784271030e12bb5c6d9ce35d9c674b37372fbd592b0",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 102,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 102,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 102,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 102,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "trace",
+      "name": "ascii-reference-shadow/undo-promote-backup",
+      "path": "/cases/42",
+      "md_bytes": 107,
+      "html_bytes": 102,
+      "md_sha256": "3008c37d3e0aacfc111e61b4b88ad25b42f07c5dafcf734e057709f7dd91f9e7",
+      "expected_sha256": "a9a4ef9b83e5707c1b98e0c7adc8475403ed19aede1b868d6bfac77245520a08",
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 102,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 102,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 102,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 102,
+          "first_difference": null
+        }
+      ]
+    }
+  ],
+  "batches": [],
+  "completed": false,
+  "timing_valid": null,
+  "finished_at": "2026-12-31T12:11:47.488Z"
+}

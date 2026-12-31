@@ -42,9 +42,9 @@ def fixture(folder, *, final=False, source=b"x", html=b"y", cases=("a", "b"), ed
         time = times[build["engines"].index(engine)] * (1 + i)
         rows.append(dict(session=bench.session_id(build), checks=build["checks"], core=1, round=i,
                          case=name, engine=engine, bytes=len(source), out=len(html), valid=True,
-                         pre_cpu=20, cpu=25, max_phase_cpu=30, wall_ns=1000, process_ns=980,
+                         pre_cpu=20, cpu=25, max_phase_cpu=30, wall_ns=200_000_000, process_ns=196_000_000,
                          repeat=2, batches_ns=[2 * time] * bench.BATCHES, single_ns=[time] * bench.SINGLES,
-                         peak_working_set=100, private_bytes=30))
+                         working_set=100, peak_working_set=100, private_bytes=30))
     if edit:
         edit(rows)
     with (folder / "samples.jsonl").open("w", encoding="utf-8", newline="") as file:
@@ -62,7 +62,7 @@ class CompareBuilds(unittest.TestCase):
 
     def test_same_executable_and_drift(self):
         def retry(rows):
-            rows.insert(0, dict(rows[0], valid=False, cpu=55))
+            rows.insert(0, dict(rows[0], valid=False, cpu=55, max_phase_cpu=55))
 
         result = self.pair(edit=retry)
         self.assertEqual(result["changed_engines"], ["blunt", "pulldown", "comrak"])
@@ -76,6 +76,10 @@ class CompareBuilds(unittest.TestCase):
         self.assertEqual(case["after"]["fastest"], ["lute"])
         self.assertTrue(case["fastest_changed"])
         self.assertEqual(case["control_range"], [0.8, 1.1])
+
+    def test_impossible_retry(self):
+        with self.assertRaisesRegex(ValueError, "inconsistent load"):
+            self.pair(edit=lambda rows: rows.insert(0, dict(rows[0], valid=False, pre_cpu=bench.PRE_LIMIT + 1)))
 
     def test_build_guards(self):
         old = config()
