@@ -75,6 +75,13 @@ class AuditTests(unittest.TestCase):
                         with self.assertRaisesRegex(SystemExit, ": CPU before="):
                             audit.main()
 
+    def test_reference_documents(self):
+        root = Path(__file__).resolve().parents[1] / "results/references"
+        build = audit.load(root / "browser/build.json")
+        audit.check_all(audit.load(root / "browser/verify.json"), audit.corpus(root / "documents/checks.csv"), build)
+        for distance in (64, 256):
+            self.assertEqual(audit.load(root / f"trace{distance}/build.json"), build)
+
     def test_complete_corpus(self):
         report, cases = fixture()
         report.update(mode="all", timing_valid=None, batches=[])

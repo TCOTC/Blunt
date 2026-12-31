@@ -1,0 +1,19 @@
+{
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+  "python": "3.14.11 (tags/v3.14.11:28de0e3, Dec  8 2026, 12:52:58) [MSC v.1944 64 bit (AMD64)]",
+  "engines": [
+    "blunt",
+    "pulldown"
+  ],
+  "threads": 16,
+  "files": {
+    "adapter.py": "0e14d0411f0d90214c97dd31e792b310ae0d8c8c760240a259adfb02e28bae34",
+    "bench.py": "fca5d2ac04a1158ff91bda0ad133a1497d79858eed9a4bd8a53dbf36da777e2c",
+    "machine.py": "53f1b71620355f5d9c16643fc19a16c709fdb850984056097843fc403106ec3d",
+    "blunt-compare.exe": "39bf257ab5d6199c37fc8ac35aec2ebe4fb611d8b8201aee24c694e3618ebab3"
+  },
+  "rounds": 2,
+  "checks": "5f2054e3f42a84d12a40543b724efd8f7c0487937f369822a308b8bb7a6a8ec3",
+  "core": 10
+}

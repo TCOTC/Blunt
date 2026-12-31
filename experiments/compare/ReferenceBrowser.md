@@ -2,6 +2,12 @@
 
 [本轮构建](results/references/source.json)在 Windows 的 Chrome 159 前台运行。[共同文档](results/references/browser/verify.json)按[命令行核验表](results/references/documents/checks.csv)预选，`001–006、033、062` 的四个入口全部逐字节一致。该组只能验证相同输入跨环境的输出。另取[手写轨迹](browser/traces/traces.mjs)，每步把当前全文视作已结束的文档。两类记录均为 `mode=all`，`batches` 为空，`timing_valid=null`。可据此核验全文转换，浏览器速度、增量更新范围和输入到显示的延迟须另测。
 
+## 修复后复测
+
+采用 [f8164ef 的 Wasm](results/pulldown/source.json) 和 `6654d5a` 的[桥接脚本](browser/bridge.mjs)，在独立页面逐组先验收输出生命周期和地址，再跑[共同文档](results/pulldown/browser/verify.json)、[间隔 64](results/pulldown/trace64/verify.json)及[间隔 256](results/pulldown/trace256/verify.json)。共同文档仍按上面的八篇核对，原生 [pulldown 专项](Pulldown.md)另有清单。两版对应报告的 `samples` 完全一致。桥接脚本在本机分别以 LF 和 CRLF 交付，摘要取自页面实际加载的字节。
+
+在仓库根目录执行 `python -B experiments/compare/browser/review.py`，以 Python 标准库和 Node.js 同时复核两批[收据与样本](browser/review.py)。归档可查实际长度、首差和结果状态，完整的对手 HTML 需重跑。
+
 ## 逐帧差异
 
 在[间隔 64](results/references/trace64/verify.json)和[间隔 256](results/references/trace256/verify.json)的报告中，每组各有 43 帧。Blunt 的字符串与字节入口各 43 帧一致，markdown-it 37 帧，marked 29 帧。共同一致 29 帧，余下 14 帧的名称和首差位置跨距离相同。帧包含回撤与重复终稿，两组共享操作序列。不能据此估算自然文档的出错率。
@@ -19,7 +25,7 @@
 
 ## 复核
 
-在 Blunt 根目录按本次采集的 `43b0117` 轨迹和[依赖](README.md)复核。完整文档调用 [check_all](browser/audit.py)。轨迹命令各自应先输出完整 CSV，再因已记录的分歧以非零状态结束。若提前中断或出现 `error`，需单独追查。用 `node experiments/compare/browser/traces/emit.mjs 64 --frames` 按名称查原文和预期 HTML。
+在含归档的 Blunt 检出根目录运行，以下命令使用 `8fedf26` 收录的结果与轨迹生成器。完整文档由 [check_all](browser/audit.py) 仅用 Python 标准库复核。轨迹复核另用 Node.js 运行 `emit.mjs --frames`，只读本地模块，可用 `node experiments/compare/browser/traces/emit.mjs 64 --frames` 按名称查原文和预期 HTML。在 PowerShell 原生程序错误即停模式下，分别执行两条逐帧命令。每条应先输出完整 CSV，再因已记录的分歧返回非零状态。若提前中断或出现 `error`，需单独追查。再次运行真实转换时按[复测说明](README.md)准备 `43b0117` 的源码、依赖与构建产物。
 
 ```powershell
 $lab = 'experiments/compare'

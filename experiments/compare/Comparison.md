@@ -30,6 +30,12 @@ Windows 11，Ryzen 7 7840H，逻辑处理器 10。A 为旧版 `a4af507`，B 为�
 - `062` 的 Blunt 从 21.98 降至 6.20 微秒，按原文字节换算从 236 升至 837 MiB/s。AB、BA 耗时比分别为 0.279、0.285。逐一删除同一轮的两侧记录后为 0.277 至 0.287。两侧 Blunt 均无排除。最后两轮各引擎普遍变快，且该篇在新版正逆轮边界连续出现。Blunt 单次 P95 从 36.33 降至 10.88 微秒，MD4C 却从 20.05 升至 33.73 微秒。尾部对运行窗口敏感。
 - `033` 的吞吐从 997 降至 906 MiB/s。删任一轮后耗时比仍在 1.052 至 1.150。该篇旧版已能完全直写，列表与引用阶段记录的分配均未变。优先反转先跑的一侧，再单独检查列表续行与共享链接写出，保留回退线索。
 
+### 同一文档的相邻复核
+
+保留原有双轮和六轮全部合格记录。另用[相邻批次](results/rotation/adjacent/adjacent.py)轮换同一对 Blunt 程序，固定 `033`、对照 `002` 和正控制 `062`。按全部排列轮转文档，每次预热后交替执行 ABBA 和 BAAB，同窗口两侧调用次数相同。每个四批组取 B 总时间除以 A 总时间，按窗口和独立启动分别取中位数。进程 CPU 分别核完整窗口和实际计时段。时钟分辨率限制了极短批次归因。[原始窗口](results/rotation/adjacent/windows.jsonl)保留 18 个合格窗口和 4 次负载排除，窗口内的批次共享进程。
+
+`033` 各窗口耗时比为 1.016 至 1.034，中位 1.025。`002` 也在 1.005 至 1.028 之间，中位 1.020。两个输入都能直接写完，证据尚不足以归因于 `033` 的语法或特定布局。`062` 为 0.244 至 0.272，中位 0.247。与六轮结果的差距提示观察窗口影响幅度。离线复算核对[当时的原文核验回执](results/rotation/adjacent/review.json)和各次排除，不能重新证明实际运行的二进制和每次调用的输出。
+
 ## 受控样例与反例
 
 - [模板与预选组](results/references/html/contrast.csv)中 Blunt 各项批均中位耗时也低于最快对手。预选文档的最快对手在两轮之间逐篇都发生了变化。`033` 在[预选组](results/references/html/timing.csv)和[共同组](results/references/documents/timing.csv)使用同一程序、原文与 HTML。预选组批均更低，单次 P95 却为 11.095 微秒，高于共同组的 1.895 微秒，也高于同场 MD4C 的 5.800 微秒。预选组第二轮出现连续慢调用，整段负载仍达标。
@@ -53,7 +59,7 @@ Windows 11，Ryzen 7 7840H，逻辑处理器 10。A 为旧版 `a4af507`，B 为�
 
 [共同组原始记录](results/references/documents/samples.jsonl)有 144 个有效位置，另排除 10 次。[模板与预选组](results/references/html/samples.jsonl)有 252 个有效位置，另排除 32 次。[轮换顺序](results/rotation/turns.jsonl)对应的[旧记录](results/rotation/before/samples.jsonl)与[新记录](results/rotation/after/samples.jsonl)各有 144 个有效位置，分别排除 6 和 4 次。每个位置保留首次通过[负载筛选](README.md)的结果。单次 P95 合并有效轮的单次调用。工作集取各有效进程峰值的最大值，私有字节取测量结束时各进程读数的中位数。两者均含运行时成本，不能替代转换器内部分配峰值。
 
-在 Blunt 根目录运行。先校验历史归档与轮换指纹，再从记录重算。对应检出的源码与构建凭据按[构建说明](README.md)独立核对。
+在含归档的 Blunt 检出根目录用 Windows 运行。先校验历史归档与轮换指纹，再从记录重算。对应检出的源码与构建凭据按[构建说明](README.md)独立核对。旧侧用 `a4af507`，新侧用 `43b0117`，向各自的 `provenance.py verify` 传入归档中 `source.json` 和采样目录的绝对路径。
 
 ```powershell
 $lab = 'experiments/compare'
@@ -63,4 +69,5 @@ python -B "$lab/paired_docs.py" "$lab/results/coverage" --peer all --review "$ru
 python -B "$lab/contrast.py" "$run/documents"
 python -B "$lab/contrast.py" "$run/html"
 python -B "$lab/rotation.py" "$lab/results/rotation"
+python -B "$lab/review_adjacent.py"
 ```

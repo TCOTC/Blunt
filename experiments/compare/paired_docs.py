@@ -17,13 +17,14 @@ import machine
 import real
 import recover
 import report
+from browser.audit import load
 
 PEERS = adapter.ENGINES[1:]
 
 
 def coverage(folder):
     history, _ = recover.records()
-    summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+    summary = load(folder / "summary.json")
     raw = (folder / "coverage.csv").read_bytes()
     if (summary["manifest"] != recover.MANIFEST_HASH or summary["history"] != bench.session_id(history)
             or summary["coverage_sha256"] != adapter.digest(raw) or summary["documents"] != len(history)
@@ -39,7 +40,11 @@ def coverage(folder):
         key, policy = source["id"], source["error"]
         h1 = "" if policy else source["h1"].lower()
         baseline = "rejected" if policy else "exact"
-        expected = dict(id=key, bytes=source["bytes"], input_sha256=source["sha256"].lower(),
+        prior = "common" if key in real.COMMON else "boundary" if key in real.BOUNDARIES else "additional"
+        origin = source["path"].split("/")[1] if source["path"].startswith(".tmp/") else "blunt"
+        if source["path"].startswith(recover.GO_PREFIX):
+            origin = source["revision"].split("@")[0]
+        expected = dict(id=key, origin=origin, prior=prior, bytes=source["bytes"], input_sha256=source["sha256"].lower(),
                         expected_rejection=policy, h1=h1, input="verified", baseline=baseline)
         docs[key] = entries = {}
         for engine in adapter.ENGINES:
@@ -60,7 +65,6 @@ def coverage(folder):
                         or exact != (r["actual_sha256"] == h1) or r["h1_match"] != str(exact)
                         or exact and engine != "blunt" and r["out"] != entries["blunt"]["out"]):
                     raise ValueError(f"{key} {engine}: invalid HTML evidence")
-            expected.update(origin=r["origin"], prior=r["prior"])
             group = "policy" if policy else r["prior"]
             totals.setdefault(group, {}).setdefault(engine, Counter())[status] += 1
             entries[engine] = r
@@ -155,15 +159,20 @@ def check_files(folder, docs, ids):
                 raise ValueError(f"replay file {status}: {path}")
 
 
-def review(folder, docs, digest, peer, *, verify_files=False):
+def checked_plan(folder, docs, digest, peer, *, verify_files):
     meta, _ = plan(docs, digest, peer)
-    recorded = json.loads((folder / "replay.json").read_text(encoding="utf-8"))
-    config = json.loads((folder / "build.json").read_text(encoding="utf-8"))
+    recorded = load(folder / "replay.json")
+    config = load(folder / "build.json")
     meta["build"] = bench.session_id({k: v for k, v in config.items() if k not in ("core", "checks", "rounds")})
     if recorded != meta or config["engines"] != meta["engines"] or config["checks"] != meta["checks"]:
         raise ValueError("paired session changed")
     if verify_files:
         check_files(folder, docs, meta["ids"])
+    return meta, config
+
+
+def review(folder, docs, digest, peer, *, verify_files=False):
+    meta, _ = checked_plan(folder, docs, digest, peer, verify_files=verify_files)
     with redirect_stdout(sys.stderr):
         rows = report.summary(folder, 2, allow_partial=False, include_rounds=True)
     times = {(r["case"], r["engine"]): r["round_ns"] for r in rows}

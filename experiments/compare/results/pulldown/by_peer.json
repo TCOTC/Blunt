@@ -1,0 +1,313 @@
+{
+  "coverage_sha256": "9bd15926e0b840382eb0f9de144134bb91fa9ebf176e092abff9f082c304700a",
+  "manifest_sha256": "8c4101cf623acfb7eb6556ce79006ffc61ca0370f8a63dcc6aa28468bfc9a68e",
+  "source_checksum": "ff5d45fcf28f202c7cda0a8b6237442b146610bc0e552fdf1140e4bf0450ea30",
+  "revision": "f8164ef81051206155d2661d4c9b4e919fdfcd15",
+  "session": "a481bf6b6f349e4260d93525a62d4b297b2053aed367d58c4096ba74ad6766a5",
+  "executable_sha256": "39bf257ab5d6199c37fc8ac35aec2ebe4fb611d8b8201aee24c694e3618ebab3",
+  "differences": [
+    {
+      "id": "018",
+      "input_sha256": "2a606d2ff59dab25d1bd3248e4e552eef4c1651d5e005cc04008579803115aab",
+      "blunt": "f6441a646fcad276e10dbd008d54dc43da337d1745cef6d934397b82dbf13191",
+      "pulldown": "10ef29032538c50bf16d29a0a4bea244a06efb4cfe1caa76978f7be0eb54ba9c",
+      "line": 1,
+      "first_byte": 1,
+      "reference_end": 62,
+      "actual_end": 51,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "markup",
+      "transform": [
+        "comment"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "019",
+      "input_sha256": "8b972b4ca2504e145a3e30964abfd5d47f2240d5259a4023d607c0d2536d344b",
+      "blunt": "c3a91d2445ed89bf246740bd2b5a95471c4f9804ee31f803a2f17af48dbd3446",
+      "pulldown": "2f7c2909d01a16bc8c8f9c6bcd194b1657543b6a3890a0c8e0cc9ab9f6523b1d",
+      "line": 3,
+      "first_byte": 47,
+      "reference_end": 60,
+      "actual_end": 51,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "dl",
+      "transform": [
+        "raw_block",
+        "span"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "020",
+      "input_sha256": "62f467108284ad7db0d619831a444aea28c8b14d7fd26e66936258dd0b317288",
+      "blunt": "68f28967c8ac7598469bde3274738cad9ebd3ba08c038ccd7258539182bfa87a",
+      "pulldown": "2981c2def12afa48f530424e480a36846c2e92b36d714fb63f2cd3f533ee337f",
+      "line": 3,
+      "first_byte": 444,
+      "reference_end": 618,
+      "actual_end": 582,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "lang",
+      "transform": [
+        "span"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "023",
+      "input_sha256": "f548f2983e0c7258b85f8a9258fad3114c1196ccdf412e192c362597216d8a6d",
+      "blunt": "0e8f081f83f9d77b57039300c9e41c0e98c1df333452daff914e8b53a2670955",
+      "pulldown": "9a55d50cc9d5e1e65622d4f35fb3293deff297b3ea829c63d2ba8eae454ac86b",
+      "line": 8,
+      "first_byte": 1218,
+      "reference_end": 1458,
+      "actual_end": 1446,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "lang",
+      "transform": [
+        "span"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "024",
+      "input_sha256": "027ea2b1f3af58559c8260f9cc3d6ce53c04986a12aea64862fe8fae6684edf6",
+      "blunt": "9e15fcc6ce3117c042d1de4e2a37a20b2e053ba18f2f977347f73694e0a42162",
+      "pulldown": "f103f5b4852964d7ea03195c99f69bcb5072e194385d5ffd888e3a8a6369dff9",
+      "line": 4,
+      "first_byte": 989,
+      "reference_end": 1210,
+      "actual_end": 1198,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "lang",
+      "transform": [
+        "span"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "027",
+      "input_sha256": "3d85fbeeaadb0c5326ca61b6a2e4e6d0be9169f138d2c4e510be20040038fc7e",
+      "blunt": "cd4a8ce43d7cc1ee567693b16d4ca904cecdcf6904707e3714bf52681b738ad7",
+      "pulldown": "11d3e0d811ee4f0743866be29e543be9d42dddeec4c3a75174ac171a73f44620",
+      "line": 4,
+      "first_byte": 1347,
+      "reference_end": 1608,
+      "actual_end": 1596,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "lang",
+      "transform": [
+        "span"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "028",
+      "input_sha256": "5dbe959de43a93f29d0d31326cc2f63b51bd88469773ff9f1c5e3d2b87d64265",
+      "blunt": "653bcb92c0a54e89ab13e08fa665bc58ba216d14469c6fa6c5333a24ed524719",
+      "pulldown": "b1454e24e7d17ad9c9a7df8c7cdb52639b32e96bc90334c4f627cd1c5549662b",
+      "line": 4,
+      "first_byte": 1289,
+      "reference_end": 1432,
+      "actual_end": 1396,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "lang",
+      "transform": [
+        "span"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "029",
+      "input_sha256": "b3f800b93be4188666b0f60b1bfbe640821f9d205d5f87ea5f696bfb7924aebb",
+      "blunt": "20ef6a05689907de5e8dc778812471492a6feec5fe990fc35dabdec0084a9535",
+      "pulldown": "f304e8f41d6898c15a7c10b302552a52c9b6dbf7640ae4f03242cafb925bb002",
+      "line": 4,
+      "first_byte": 1136,
+      "reference_end": 1361,
+      "actual_end": 1349,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "lang",
+      "transform": [
+        "span"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "030",
+      "input_sha256": "429199f07ac141441150c8f5b530ca1e5be07b05e76a61ea2a70263e5ad20ce3",
+      "blunt": "4f649c74479c8da3eee7b1fd465d0acd35d96814c0e94969fb7898b8d6abe6ab",
+      "pulldown": "4ef95c56b986a2024a0840dd6e85b173414e259cf5df7734c19dfab4b6e0e97d",
+      "line": 4,
+      "first_byte": 1194,
+      "reference_end": 1457,
+      "actual_end": 1445,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "lang",
+      "transform": [
+        "span"
+      ],
+      "match": "residual",
+      "residual_at": 10758
+    },
+    {
+      "id": "031",
+      "input_sha256": "d071d0e296d6601fb851b194973d295255cd57ab82a64c14fcda6a70f413e16a",
+      "blunt": "9c5fac82b2eac6b1cdbf87b58ad1512d9e20aab25d189759258a2474dab75eb0",
+      "pulldown": "06762f02543edb13d28e2d23e341750ab3d025650ad3b321e4608ca068eec833",
+      "line": 4,
+      "first_byte": 993,
+      "reference_end": 1232,
+      "actual_end": 1220,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "lang",
+      "transform": [
+        "span"
+      ],
+      "match": "residual",
+      "residual_at": 17720
+    },
+    {
+      "id": "049",
+      "input_sha256": "c82e560d1cf76b6c1f90421050b554262475ef94ad3f7b6429d16ee108849449",
+      "blunt": "e8da0c4c59474c454c5793e9d0d8135198d092dda6c2c014af77716a97c1a142",
+      "pulldown": "d2240ec0e86689f3b87a77e40f670879e0c378f51538630326c87d0b4e4c22e3",
+      "line": 3,
+      "first_byte": 177,
+      "reference_end": 181,
+      "actual_end": 183,
+      "token": 11,
+      "kind": "element",
+      "status": "different",
+      "signature_pair": "lf_vs_end_p",
+      "transform": [
+        "br_lf"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "051",
+      "input_sha256": "8d05e5f619e6bd0cc337fd14975969972a63a76552aa89f304bf8053da0a8997",
+      "blunt": "f05dbd5adaab81e4ad9a6d3652080a35626b9048db4da723fb697532c2bbda9f",
+      "pulldown": "7432c151b4390e1c3a439c837bac9010a0241c30dc64dfacc49c18a1c52621ce",
+      "line": 47,
+      "first_byte": 3375,
+      "reference_end": 3379,
+      "actual_end": 3425,
+      "token": 226,
+      "kind": "text",
+      "status": "different",
+      "signature_pair": "leading_lf",
+      "transform": [
+        "br_lf"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "063",
+      "input_sha256": "f46e25c74588e66cb80998533d72d019af6c65628d5416520aae58a466c3a30e",
+      "blunt": "6f709b63c6e424a967359a1030590ec37a0786305c42220e4716ebb11481c4b7",
+      "pulldown": "139bdd63594ebdd8eca474c8c0929e04d3de3e030f2180ff0778da111a971253",
+      "line": 72,
+      "first_byte": 3697,
+      "reference_end": 3726,
+      "actual_end": 3715,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "markup",
+      "transform": [
+        "comment"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "064",
+      "input_sha256": "b496572078f5e6dbcb7b56dfc0a513b4b2d6b02a387bedc0a0a17a856070d3e9",
+      "blunt": "4a5ad8f51df170eba03cfd9a3c250721d62cf1cd52c14c485df36199af2b88ca",
+      "pulldown": "0f31da607a0839484bdc3c1b6da0e6383b3b17aa5b32d8f00f5c7947c8fc7f8f",
+      "line": 38,
+      "first_byte": 1879,
+      "reference_end": 1908,
+      "actual_end": 1897,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "markup",
+      "transform": [
+        "comment"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "065",
+      "input_sha256": "cb634d1c9c5c2fed48845b8d9bc51405b669f66826df0e4e553e4f2446913de9",
+      "blunt": "a27ddfbd83ddef8860b37644d579055ec173389a8e92a5694dc922507fa039ce",
+      "pulldown": "8e3f77c020264b4c41e39ba2370af0385857388ae7e0642c76e4808f1ee42a30",
+      "line": 1,
+      "first_byte": 2,
+      "reference_end": 28,
+      "actual_end": 19,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "width",
+      "transform": [
+        "raw_block"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "066",
+      "input_sha256": "51f7d4eee4a159dac5acb832588c56d60dee056f2e354631ce88e2e8e5642ea8",
+      "blunt": "98a06c01267a2a1d792411481adc91a4e72c24565c478158e93100d192d3a816",
+      "pulldown": "9a153ea4e46236356def133fc33e24583ad8aa8377a407434b0278e881abc4cd",
+      "line": 1,
+      "first_byte": 2,
+      "reference_end": 30,
+      "actual_end": 21,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "target",
+      "transform": [
+        "raw_block"
+      ],
+      "match": "full"
+    },
+    {
+      "id": "067",
+      "input_sha256": "c39f3918e7727eb9b6fe482f1edd84be8e53b47067efcce02b70e9e246907ec5",
+      "blunt": "a53b13bdd42b299e3f63fcd17e762843d865dc089de6afdab84a9191491186b7",
+      "pulldown": "baa437358bbab8113b4239c3f4cdd7ac18bbe2e44ee757c586b624a19f7f49d1",
+      "line": 1,
+      "first_byte": 2,
+      "reference_end": 30,
+      "actual_end": 21,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "target",
+      "transform": [
+        "raw_block"
+      ],
+      "match": "full"
+    }
+  ],
+  "policy": [
+    {
+      "id": "050",
+      "input_sha256": "abe9fc5a5d424e7a52549976dd7e5972a0d8de5f15fd3fde9644a66ba1a65d5b",
+      "blunt": "Destination",
+      "pulldown": "81c5d33214c27a12f8d3b05eb938e034d66f93e58376c58a4d211838c5ad4e05",
+      "status": "rejected_vs_accepted"
+    }
+  ]
+}

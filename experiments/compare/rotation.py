@@ -28,10 +28,10 @@ def change(a, b):
 
 
 def metrics(row):
-    fields = ("round_ns", "median_ns", "mib_s", "single_p50_ns", "single_p95_ns", "peak_working_set",
+    fields = ("median_ns", "mib_s", "single_p50_ns", "single_p95_ns", "peak_working_set",
               "private_bytes", "excluded", "cpu_pct", "min_process_pct", "max_phase_cpu_pct")
     times = row["round_ns"]
-    return dict(range_ns=[min(times), max(times)], **{k: row[k] for k in fields})
+    return dict(range_ns=[min(times), max(times)], round_ns=list(times), **{k: row[k] for k in fields})
 
 
 def compare_case(a, b):

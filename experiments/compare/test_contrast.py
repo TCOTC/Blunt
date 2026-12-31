@@ -39,7 +39,8 @@ def analyze(rows, scale=False):
 
 class ContrastTests(unittest.TestCase):
     def test_archived_summaries(self):
-        for mode in ("html", "parse", "scale", "optimized", "documents"):
+        for mode in ("html", "parse", "scale", "optimized", "documents", "containers/documents",
+                     "containers/html", "references/documents", "references/html", "pulldown"):
             folder = Path(__file__).parent / "results" / mode
             tables = {"timing": contrast.report.summary(folder, 2), "contrast": contrast.analyze(folder)}
             if mode == "scale":

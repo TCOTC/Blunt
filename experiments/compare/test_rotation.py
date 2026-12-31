@@ -56,6 +56,18 @@ class RotationTests(unittest.TestCase):
                          "da67759ecad958ef4322d934b589503a082f3561b04ed5eb11380846b5defd9c")
         self.assertEqual([(result[s]["accepted"], result[s]["excluded"]) for s in SIDES], [(144, 6), (144, 4)])
         self.assertEqual(result["builds"]["controls"], ["md4c"])
+        root = rotation.ARCHIVE.parent
+        docs, sha = rotation.paired_docs.coverage(root / "coverage")
+        for side, archive in zip(SIDES, ("containers", "references"), strict=True):
+            folder = root / archive
+            manifest = folder / "source.json"
+            self.assertEqual(adapter.digest(manifest.read_bytes()), result[side]["source_sha256"])
+            source = load(manifest)
+            finished = datetime.fromisoformat(source["finished_at"])
+            traces = ("trace64", "trace256") if archive == "references" else ()
+            for group in ("html", "documents", "browser", *traces):
+                rotation.provenance.check_run(folder / group, source["artifacts"], finished)
+            rotation.paired_docs.review(folder / "documents", docs, sha, "all")
         blunt = result["cases"]["doc_062"]["blunt"]
         self.assertAlmostEqual(blunt["ratio"], 0.28220418)
         self.assertEqual(blunt["after"]["single_p95_ns"], 10875)

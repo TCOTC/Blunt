@@ -1,0 +1,115 @@
+{
+  "coverage_sha256": "9bd15926e0b840382eb0f9de144134bb91fa9ebf176e092abff9f082c304700a",
+  "manifest_sha256": "8c4101cf623acfb7eb6556ce79006ffc61ca0370f8a63dcc6aa28468bfc9a68e",
+  "source_checksum": "ff5d45fcf28f202c7cda0a8b6237442b146610bc0e552fdf1140e4bf0450ea30",
+  "revision": "f8164ef81051206155d2661d4c9b4e919fdfcd15",
+  "session": "a481bf6b6f349e4260d93525a62d4b297b2053aed367d58c4096ba74ad6766a5",
+  "executable_sha256": "39bf257ab5d6199c37fc8ac35aec2ebe4fb611d8b8201aee24c694e3618ebab3",
+  "differences": [
+    {
+      "id": "030",
+      "input_sha256": "429199f07ac141441150c8f5b530ca1e5be07b05e76a61ea2a70263e5ad20ce3",
+      "blunt": "4f649c74479c8da3eee7b1fd465d0acd35d96814c0e94969fb7898b8d6abe6ab",
+      "pulldown": "4ef95c56b986a2024a0840dd6e85b173414e259cf5df7734c19dfab4b6e0e97d",
+      "line": 4,
+      "first_byte": 1194,
+      "reference_end": 1457,
+      "actual_end": 1445,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "lang",
+      "transform": [
+        "span"
+      ],
+      "match": "residual",
+      "residual_at": 10758,
+      "div_check": {
+        "source_lines": [
+          128,
+          138,
+          140,
+          150,
+          152,
+          162,
+          211,
+          227,
+          229,
+          245,
+          247,
+          263
+        ],
+        "html_lines": [
+          77,
+          84,
+          85,
+          92,
+          93,
+          100,
+          136,
+          149,
+          150,
+          163,
+          164,
+          177
+        ],
+        "first_pair": "p_vs_d",
+        "adjusted_sha256": "4f649c74479c8da3eee7b1fd465d0acd35d96814c0e94969fb7898b8d6abe6ab",
+        "match": "full"
+      }
+    },
+    {
+      "id": "031",
+      "input_sha256": "d071d0e296d6601fb851b194973d295255cd57ab82a64c14fcda6a70f413e16a",
+      "blunt": "9c5fac82b2eac6b1cdbf87b58ad1512d9e20aab25d189759258a2474dab75eb0",
+      "pulldown": "06762f02543edb13d28e2d23e341750ab3d025650ad3b321e4608ca068eec833",
+      "line": 4,
+      "first_byte": 993,
+      "reference_end": 1232,
+      "actual_end": 1220,
+      "unsupported": "actual",
+      "status": "unclassified",
+      "limit": "lang",
+      "transform": [
+        "span"
+      ],
+      "match": "residual",
+      "residual_at": 17720,
+      "div_check": {
+        "source_lines": [
+          182,
+          193,
+          195,
+          206,
+          208,
+          219,
+          250,
+          266,
+          268,
+          284,
+          286,
+          302
+        ],
+        "html_lines": [
+          132,
+          140,
+          141,
+          149,
+          150,
+          158,
+          180,
+          193,
+          194,
+          207,
+          208,
+          221
+        ],
+        "first_pair": "p_vs_d",
+        "adjusted_sha256": "9c5fac82b2eac6b1cdbf87b58ad1512d9e20aab25d189759258a2474dab75eb0",
+        "match": "full"
+      }
+    }
+  ],
+  "policy": [],
+  "scope": "div_only",
+  "first_sha256": "9c281be4e65cc1f611691a79d340653813945aad0af2dca5e22b661dc06336db"
+}

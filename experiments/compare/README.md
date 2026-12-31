@@ -4,12 +4,17 @@
 
 ## 复算历史记录
 
-在仓库根目录使用 Windows、PowerShell 7.4 及以上版本、Python 3.11 及以上版本。离线复核读取 [历史归档](results)和[冻结清单](../convert/research/documents.tsv)。命令分别从原始记录核对命令行和浏览器汇总，并按历史覆盖表重建共同文档集合。此步只需仓库文件和 Python 标准库。
+在仓库根目录用 Python 3.11 及以上版本分别运行命令行和浏览器测试。测试用标准库读取[历史归档](results)和[冻结清单](../convert/research/documents.tsv)，用系统临时目录检查异常记录。可单独运行下列两条命令。
+
+```sh
+python -B -m unittest discover -s experiments/compare
+python -B -m unittest discover -s experiments/compare/browser
+```
+
+Windows 上可另用 PowerShell 7.4 及以上版本重建共同文档清单。命令行采集和报告脚本在导入时加载 Windows 主机计数接口。历史归档按原字节保留换行，避免重新保存。原始文档与 HTML 另行恢复后才能加 `--verify-files`。[逐帧核验](ReferenceBrowser.md)另需 Node.js。
 
 ```powershell
 $lab = 'experiments/compare'
-python -B -m unittest discover -s $lab
-python -B -m unittest discover -s "$lab/browser"
 python -B "$lab/paired_docs.py" "$lab/results/coverage"
 ```
 

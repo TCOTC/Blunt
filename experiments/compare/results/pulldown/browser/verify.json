@@ -1,0 +1,377 @@
+{
+  "page": "6768baa6-667f-478d-9a08-962c0ef2477c",
+  "mode": "all",
+  "started_at": "2026-12-31T13:01:47.706Z",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "isolated": true,
+  "build_sha256": {
+    "/": "c8fce511be463e5b2405ed05018a737f17eb88e4c54cb1a008e136eaae6cfbea",
+    "/style.css": "92ff5dff6dd09349834146b3cd2bab8e8e169b95f51ce44473d89987f0cc6303",
+    "/study.mjs": "e06a6d64ab56e6be4f20fd710818e480c3ee08f01c40cd970ce950f43497f444",
+    "/bridge.mjs": "fa64615fa8f5b7e618e1016d4e1271439ed0093451470b26ebc71c28a24335a2",
+    "/target/web/blunt.js": "269046c874bcc46d8eca545aee32bb4447f919fe182226d235698532c9433b7f",
+    "/target/web/blunt_bg.wasm": "063c60b6f9cd1a9b2b03d2319055904649d45eb242afdb7eb226f14f8cfd01d1",
+    "/markdown-it.mjs": "b3f1c42a8d418fd92e2007021f87e6e38b40a235eb377636f93d30627ce5723e",
+    "/marked.mjs": "a11b69ef5879d859679ce390dad18a481e57bbb34095d6b4634781add058fad9"
+  },
+  "hidden": false,
+  "focus_lost": false,
+  "samples": [
+    {
+      "group": "document",
+      "name": "doc_001",
+      "path": "/cases/0",
+      "md_bytes": 1707,
+      "html_bytes": 1890,
+      "md_sha256": "da197d792a3ed3746cd1f876de6d50161929089f862132e7af3828a72e7bc652",
+      "expected_sha256": "b977159ddc92e1a1a997a4c5d5e94af39928e08a80e5aa46a81250630c4b016f",
+      "checks_sha256": "b12200372a276425a4c18e0d2b90f5b18fa55331b69e7f77d0cf1db545fe382d",
+      "checked_engines": [
+        "blunt",
+        "cmark",
+        "cmark-gfm",
+        "comrak",
+        "lute",
+        "markdown-it",
+        "marked",
+        "md4c",
+        "pulldown"
+      ],
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1890,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1890,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1890,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1890,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "document",
+      "name": "doc_002",
+      "path": "/cases/1",
+      "md_bytes": 1378,
+      "html_bytes": 1489,
+      "md_sha256": "7fb5c3da91aedafdb9231319b51a123c647664d73ce092b6481349543b33c128",
+      "expected_sha256": "7552ddaedd687b884092a7b423bec0eafeacdb3b17e13255307075d535814b50",
+      "checks_sha256": "b12200372a276425a4c18e0d2b90f5b18fa55331b69e7f77d0cf1db545fe382d",
+      "checked_engines": [
+        "blunt",
+        "cmark",
+        "cmark-gfm",
+        "comrak",
+        "lute",
+        "markdown-it",
+        "marked",
+        "md4c",
+        "pulldown"
+      ],
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1489,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1489,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1489,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1489,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "document",
+      "name": "doc_003",
+      "path": "/cases/2",
+      "md_bytes": 1923,
+      "html_bytes": 2131,
+      "md_sha256": "6b3c220a443aad973ce94f6cc1dc2721250d427183a6da4ad0e1005af145f630",
+      "expected_sha256": "6bd44b3713642afe8e8b7813471131a12fecc5f0d791ad51659f51fa9a9447f3",
+      "checks_sha256": "b12200372a276425a4c18e0d2b90f5b18fa55331b69e7f77d0cf1db545fe382d",
+      "checked_engines": [
+        "blunt",
+        "cmark",
+        "cmark-gfm",
+        "comrak",
+        "lute",
+        "markdown-it",
+        "marked",
+        "md4c",
+        "pulldown"
+      ],
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 2131,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 2131,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 2131,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 2131,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "document",
+      "name": "doc_004",
+      "path": "/cases/3",
+      "md_bytes": 3357,
+      "html_bytes": 3795,
+      "md_sha256": "8ee050a807a7f4df5ac5b3a5df6c7e5d081d23f893a0a7838b6ad94d90d55774",
+      "expected_sha256": "7004ac01c90115cb19902ba52a207b82eb97b5ddfc56237045b0dd645ac57e23",
+      "checks_sha256": "b12200372a276425a4c18e0d2b90f5b18fa55331b69e7f77d0cf1db545fe382d",
+      "checked_engines": [
+        "blunt",
+        "cmark",
+        "cmark-gfm",
+        "comrak",
+        "lute",
+        "markdown-it",
+        "marked",
+        "md4c",
+        "pulldown"
+      ],
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 3795,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 3795,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 3795,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 3795,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "document",
+      "name": "doc_005",
+      "path": "/cases/4",
+      "md_bytes": 1074,
+      "html_bytes": 1161,
+      "md_sha256": "071e399aa714db5f3cece1f206b7f118e765ca640a76f1634b2ba5c7665c2155",
+      "expected_sha256": "a745e2b41aeea6ce16a2b2c73763b616d3ba2d3b73a0206e5f8267e983b2f4f6",
+      "checks_sha256": "b12200372a276425a4c18e0d2b90f5b18fa55331b69e7f77d0cf1db545fe382d",
+      "checked_engines": [
+        "blunt",
+        "cmark",
+        "cmark-gfm",
+        "comrak",
+        "lute",
+        "markdown-it",
+        "marked",
+        "md4c",
+        "pulldown"
+      ],
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1161,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1161,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1161,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1161,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "document",
+      "name": "doc_006",
+      "path": "/cases/5",
+      "md_bytes": 1994,
+      "html_bytes": 2097,
+      "md_sha256": "47772655e1682e496f76b102050f0d9216b340d7e12a1f94fb8892f9e4bb444d",
+      "expected_sha256": "fc086e9399b4ab410c90b9f413484f91e2b509e506d84c969f2acbbf0c186088",
+      "checks_sha256": "b12200372a276425a4c18e0d2b90f5b18fa55331b69e7f77d0cf1db545fe382d",
+      "checked_engines": [
+        "blunt",
+        "cmark",
+        "cmark-gfm",
+        "comrak",
+        "lute",
+        "markdown-it",
+        "marked",
+        "md4c",
+        "pulldown"
+      ],
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 2097,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 2097,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 2097,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 2097,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "document",
+      "name": "doc_033",
+      "path": "/cases/6",
+      "md_bytes": 1317,
+      "html_bytes": 1442,
+      "md_sha256": "186d4f18554565238fd61d8c3c157e4279e3a34c6013aa1b15da5a1d0010d048",
+      "expected_sha256": "fe117c493e4db1b1cce588359f727a66fdef1aa7bca2772f098ebe8f1bce28ee",
+      "checks_sha256": "b12200372a276425a4c18e0d2b90f5b18fa55331b69e7f77d0cf1db545fe382d",
+      "checked_engines": [
+        "blunt",
+        "cmark",
+        "cmark-gfm",
+        "comrak",
+        "lute",
+        "markdown-it",
+        "marked",
+        "md4c",
+        "pulldown"
+      ],
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 1442,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 1442,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 1442,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 1442,
+          "first_difference": null
+        }
+      ]
+    },
+    {
+      "group": "document",
+      "name": "doc_062",
+      "path": "/cases/7",
+      "md_bytes": 5443,
+      "html_bytes": 5642,
+      "md_sha256": "a223ac8a846587b62e84150b8a0a10d923c4c013b03862d7e47e097be3d03465",
+      "expected_sha256": "576f3874f42c4dc31360f3f4eb70188e2797f5b5a39c6b862e074aa691d94d3c",
+      "checks_sha256": "b12200372a276425a4c18e0d2b90f5b18fa55331b69e7f77d0cf1db545fe382d",
+      "checked_engines": [
+        "blunt",
+        "cmark",
+        "cmark-gfm",
+        "comrak",
+        "lute",
+        "markdown-it",
+        "marked",
+        "md4c",
+        "pulldown"
+      ],
+      "exact": true,
+      "checks": [
+        {
+          "id": "blunt",
+          "html_bytes": 5642,
+          "first_difference": null
+        },
+        {
+          "id": "blunt-bytes",
+          "html_bytes": 5642,
+          "first_difference": null
+        },
+        {
+          "id": "markdown-it",
+          "html_bytes": 5642,
+          "first_difference": null
+        },
+        {
+          "id": "marked",
+          "html_bytes": 5642,
+          "first_difference": null
+        }
+      ]
+    }
+  ],
+  "batches": [],
+  "completed": true,
+  "timing_valid": null,
+  "finished_at": "2026-12-31T13:01:47.903Z"
+}

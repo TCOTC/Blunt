@@ -1,5 +1,6 @@
 import csv
 import json
+import sys
 import tempfile
 import unittest
 from contextlib import nullcontext
@@ -7,7 +8,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import document_audit as audit
+with patch.dict(sys.modules, machine=SimpleNamespace()):
+    import document_audit as audit
 
 HTML = b"<p>a &amp; b</p>\n"
 ROW = dict(id="002", path="docs/test.md", bytes="2", sha256=audit.adapter.digest(b"a\n").upper(),
